@@ -4,7 +4,7 @@
 
 In Labs 3 and 4, we learned that stored procedures and functions package database operations behind a name. Every procedure and function we wrote accepted scalar parameters — one `int`, one `nvarchar`, one `money` at a time.
 
-But what happens when you need to pass **many** values in a single call? How do you insert an invoice header together with twenty line items? How do you delete multiple rows by ID? How do you accept the output of a web API that sends JSON?
+But what happens when you need to pass **many** values in a single call? How do you insert an invoice header together with twenty invoice items? How do you delete multiple rows by ID? How do you accept the output of a web API that sends JSON?
 
 This lab compares five approaches to handling collections of data, starting with unsafe SQL concatenation and moving to delimited strings, XML, JSON, and TVPs. By the end, you will know how each approach works and which to consider in different situations.
 

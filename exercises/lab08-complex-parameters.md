@@ -1232,7 +1232,7 @@ There is not one single "right" answer — the argument is what counts.
 
 1. **A .NET desktop app with strongly-typed model classes needs to insert 500 rows.**
 
-2. **A React frontend posts a new invoice via `fetch` with nested line items as JSON.**
+2. **A React frontend posts a new invoice via `fetch` with nested invoice items as JSON.**
 
 3. **A nightly batch job running in SQL Agent needs to delete 1,000 rows by ID, reading the IDs from a text file.**
 

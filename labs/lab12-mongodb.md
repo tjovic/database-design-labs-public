@@ -25,10 +25,11 @@ After completing this lab, you should be able to:
 - map relational terms (database, table, row, column, primary key) to MongoDB terms (database, collection, document, field, `_id`);
 - choose between an embedded document and a reference for a relationship;
 - connect to MongoDB from VS Code and run commands in a playground;
+- reach a collection whose name contains characters such as `-` with `db.getCollection()`;
 - insert documents with `insertOne` and `insertMany`, and explain why MongoDB accepts documents with different fields;
 - read documents with `find` and `findOne`, using filters, comparison and logical operators, and projections;
 - explain why a wrong field name, letter case or data type returns no documents instead of an error;
-- update documents with `updateOne` / `updateMany` and `$set`, and read `matchedCount` and `modifiedCount`;
+- update documents with `updateOne` / `updateMany`, add or change fields with `$set`, remove them with `$unset`, and read `matchedCount` and `modifiedCount`;
 - delete documents with `deleteOne` / `deleteMany`, and drop a collection and a database;
 - join two collections with `$lookup`, and explain the shape of its result;
 - flatten the result with `$unwind`, and keep unmatched documents with `preserveNullAndEmptyArrays`;
@@ -357,16 +358,56 @@ State
 
 `createCollection` is optional. Inserting a document into a collection that does not exist creates the collection automatically — Section 5 relies on this for `City` and `Customer`.
 
-## 4.4 Check your understanding
+## 4.4 Collection names with special characters
+
+A collection name may contain characters such as `-`. Create one:
+
+```javascript
+use('AdventureWorksENG');
+db.createCollection('Customer-Archive');
+```
+
+So far, every collection was reached as `db.<name>`. Try the same here:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer-Archive.find({});
+```
+
+```text
+ReferenceError: Archive is not defined
+```
+
+The playground runs JavaScript, and JavaScript reads `db.Customer-Archive` as `db.Customer` **minus** a variable named `Archive`, which does not exist.
+
+`db.getCollection()` takes the name as text, so any valid name works:
+
+```javascript
+use('AdventureWorksENG');
+db.getCollection('Customer-Archive').find({});   // NEW
+```
+
+Result: an empty list `[]` — the collection exists but has no documents. Every method you will see in this lab works the same way after `getCollection(...)`. Remove the collection; the rest of the lab does not use it:
+
+```javascript
+use('AdventureWorksENG');
+db.getCollection('Customer-Archive').drop();
+```
+
+Result: `true`.
+
+## 4.5 Check your understanding
 
 1. How do you create a database in MongoDB?
 2. Is `db.createCollection()` required before inserting documents?
+3. How do you read the documents of a collection named `Orders-2026`?
 
 <details>
 <summary>Show answers</summary>
 
 1. Choose it with `use(...)` and store something in it. MongoDB creates the database at the first write.
 2. No. The first insert into a collection creates it.
+3. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
 
 </details>
 
@@ -851,7 +892,41 @@ db.Customer.updateMany(             // NEW
 
 Result: `matchedCount: 4`, `modifiedCount: 4` — Kim Abercrombie (now in Zagreb), Humberto Acevedo (Split), Pilar Ackerman (Osijek), and Margaret Smith (Pula). Ivan Horvat has no `CityID`, so `$in` does not match him.
 
-## 7.4 Forgetting $set
+## 7.4 Removing a field with $unset
+
+`$set` adds or changes fields; **`$unset`** removes them. Customer 1, Gustavo Achong, no longer wants his phone number stored:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.updateOne(
+    { IDCustomer: 1 },
+    { $unset: { PhoneNumber: '' } } // NEW: remove the field
+);
+```
+
+Result: `matchedCount: 1`, `modifiedCount: 1`. The value after the field name (`''`) is ignored — only the name matters.
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.findOne({ IDCustomer: 1 });
+```
+
+Result:
+
+```javascript
+{
+  _id: ObjectId('6650a1f2c3d4e5f6a7b8c911'),
+  IDCustomer: 1,
+  FirstName: 'Gustavo',
+  LastName: 'Achong',
+  Email: 'gustavo0@adventure-works.com',
+  CityID: 9
+}
+```
+
+The document is still there; only the field is gone. Compare this with `$set: { PhoneNumber: null }`, which keeps the field and stores `null` in it — the counterpart of `UPDATE ... SET PhoneNumber = NULL` in SQL. After `$unset`, Gustavo looks like Ivan Horvat: the field simply does not exist, and `{ PhoneNumber: { $exists: false } }` finds him.
+
+## 7.5 Forgetting $set
 
 The update document must contain update operators such as `$set`. Without one, `updateOne` stops with an error:
 
@@ -869,11 +944,12 @@ MongoInvalidArgumentError: Update document requires atomic operators
 
 The error protects you: a document without operators would mean "replace the whole document with `{ CityID: 2 }`", and Kim Abercrombie would lose her name and e-mail address.
 
-## 7.5 Check your understanding
+## 7.6 Check your understanding
 
 1. What do `matchedCount` and `modifiedCount` report, and when do they differ?
 2. A filter matches five documents. How many does `updateOne` change? And `updateMany`?
 3. What does `$set` do with a field the document does not have?
+4. What is the difference between `{ $unset: { Email: '' } }` and `{ $set: { Email: null } }`?
 
 <details>
 <summary>Show answers</summary>
@@ -881,6 +957,7 @@ The error protects you: a document without operators would mean "replace the who
 1. How many documents matched the filter and how many actually changed. They differ when a matched document already has the new values.
 2. `updateOne` changes one (the first match); `updateMany` changes all five.
 3. It adds the field to the document.
+4. `$unset` removes the field from the document; `$set` with `null` keeps the field and stores `null` in it.
 
 </details>
 
@@ -1549,6 +1626,8 @@ Result: **8** documents, without Ivan Horvat.
 | `insertMany` without `[ ]` around the documents | Error — `insertMany` expects an array | Put the documents in an array |
 | Expecting a projection `{ FirstName: 1 }` to hide `_id` | `_id` is still returned | Add `_id: 0` |
 | Mixing `1` and `0` in one projection | Error: cannot do exclusion in inclusion projection | Either list the fields to include, or the fields to exclude (`_id` is the only exception) |
+| Deleting a document when only one field should go | The whole document is gone | Use `updateOne` with `$unset` |
+| Writing `db.Customer-Archive` for a name with `-` | Error — JavaScript reads `-` as a minus sign | Use `db.getCollection('Customer-Archive')` |
 | An update document without `$set` | Error: update document requires atomic operators | Wrap the changes in `{ $set: { ... } }` |
 | `updateOne` / `deleteOne` with a filter that matches several documents | Only the first match is changed or deleted | Filter on a unique field, or use `updateMany` / `deleteMany` |
 | Forgetting `$` in `$unwind: 'City'` | Error — `$unwind` needs a field path that starts with `$` | Write `'$City'` |
@@ -1581,7 +1660,7 @@ Result: **8** documents, without Ivan Horvat.
 - **Collection, document, field, `_id`** are the MongoDB counterparts of table, row, column, primary key. MongoDB adds an `ObjectId` `_id` to every document that does not have one.
 - **Embed or reference.** Embed what is read together; reference what is shared or changes on its own. MongoDB enforces neither.
 - **No schema means no checks.** A document can have any fields, and a wrong field name, letter case or data type returns no documents instead of an error.
-- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on the first match only.
+- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set` and `$unset`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on the first match only.
 - **`$lookup` joins like a `LEFT JOIN`** and returns the matches as an array.
 - **`$unwind` turns the array into an object** and drops documents with an empty array (`INNER JOIN`) — unless `preserveNullAndEmptyArrays: true` (`LEFT JOIN`).
 - **`$merge` saves the result into a collection,** matching on `_id`. It replaces and inserts, but never deletes — drop the target first when it should equal the result.

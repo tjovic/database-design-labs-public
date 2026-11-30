@@ -2,7 +2,7 @@
 
 **Database:** `AdventureWorksENG` in **MongoDB** — collections `Category`, `Subcategory`, and `Product`
 
-These exercises build on [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md). They use a small excerpt of the product catalog of `AdventureWorksENG` — the same IDs, names and prices as in SQL Server. Part A practises inserting and reading documents, Part B updating them, Part C joining collections, and Part D deleting documents and collections.
+These exercises build on [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md). They use a small excerpt of the product catalog of `AdventureWorksENG` — the same IDs, names and prices as in SQL Server. Part A practises inserting and reading documents, Part B updating them (adding, changing and removing fields), Part C joining collections, and Part D deleting documents and collections.
 
 The exercises run **in order**: later exercises use documents inserted or changed by earlier ones. Run every block in a VS Code playground connected to your MongoDB server, as in the lab's [Before you start](../labs/lab12-mongodb.md#before-you-start).
 
@@ -406,9 +406,42 @@ With `updateOne` instead of `updateMany`, only the first jersey (713) would have
 
 ---
 
+## Exercise 14 — Remove the sale mark [BEGINNER]
+
+The XL long-sleeve jersey (product `716`) is no longer on sale. Remove its `OnSale` field — the product itself must stay. Then show the names of all products that still have an `OnSale` field.
+
+<details>
+<summary>Hint</summary>
+
+`$unset` removes a field from a document (Lab 12, Section 7.4).
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```javascript
+use('AdventureWorksENG');
+db.Product.updateOne(
+    { IDProduct: 716 },
+    { $unset: { OnSale: '' } }
+);
+```
+
+```javascript
+use('AdventureWorksENG');
+db.Product.find({ OnSale: { $exists: true } }, { _id: 0, Name: 1 });
+```
+
+Expected result: `matchedCount: 1`, `modifiedCount: 1`, and then 7 products — all jerseys except `Long-Sleeve Logo Jersey, XL`. `deleteOne` would have removed the whole product, and `$set: { OnSale: false }` would have kept the field with a different value.
+
+</details>
+
+---
+
 # Part C – Joining collections
 
-## Exercise 14 — Products with their subcategory [BEGINNER]
+## Exercise 15 — Products with their subcategory [BEGINNER]
 
 Using `$lookup`, add to every product a field `Subcategory` with its subcategory from the `Subcategory` collection. How many documents does the result have, and what does the `Subcategory` field of `Adjustable Race` look like?
 
@@ -442,9 +475,9 @@ Expected result: 17 documents — every product. In each, `Subcategory` is an ar
 
 ---
 
-## Exercise 15 — Product and subcategory name [INTERMEDIATE]
+## Exercise 16 — Product and subcategory name [INTERMEDIATE]
 
-Extend Exercise 14 so that the result shows only the product name and the name of its subcategory, without `_id`, and with `Subcategory` as an object instead of an array. Which product is missing from the result, and why?
+Extend Exercise 15 so that the result shows only the product name and the name of its subcategory, without `_id`, and with `Subcategory` as an object instead of an array. Which product is missing from the result, and why?
 
 <details>
 <summary>Hint</summary>
@@ -486,9 +519,9 @@ Expected result: 16 documents, such as `{ Name: 'AWC Logo Cap, Black', Subcatego
 
 ---
 
-## Exercise 16 — Keep the product without a subcategory [INTERMEDIATE]
+## Exercise 17 — Keep the product without a subcategory [INTERMEDIATE]
 
-Change Exercise 15 so that `Adjustable Race` is also in the result. What does its document look like?
+Change Exercise 16 so that `Adjustable Race` is also in the result. What does its document look like?
 
 <details>
 <summary>Solution</summary>
@@ -526,7 +559,7 @@ Expected result: 17 documents. `Adjustable Race` appears as `{ Name: 'Adjustable
 
 ---
 
-## Exercise 17 — Subcategories and their products [INTERMEDIATE]
+## Exercise 18 — Subcategories and their products [INTERMEDIATE]
 
 Start from `Subcategory` and add to every subcategory an array `Products` with its products. Show only the subcategory name and the names of its products, without `_id`. Which subcategory has no products in our excerpt?
 
@@ -567,7 +600,7 @@ Expected result: 5 documents. `Caps` has 1 product, `Jerseys` 8, `Čarape` 4, `B
 
 ---
 
-## Exercise 18 — Product, subcategory and category [ADVANCED]
+## Exercise 19 — Product, subcategory and category [ADVANCED]
 
 For every product that has a subcategory, show the product name, the subcategory name, and the category name, without `_id`.
 
@@ -623,10 +656,10 @@ Expected result: 16 documents. Caps, jerseys and socks belong to `Clothes`; the 
 
 ---
 
-## Exercise 19 — Save the catalog, twice [ADVANCED]
+## Exercise 20 — Save the catalog, twice [ADVANCED]
 
-1. Save the result of the `LEFT JOIN` pipeline from Exercise 16, **without** the `$project` stage, into a new collection `ProductWithSubcategory` with `$merge`. How many documents does the collection have?
-2. Now run the `INNER JOIN` version (from Exercise 15, also without `$project`) into the same collection. Predict the number of documents before you look.
+1. Save the result of the `LEFT JOIN` pipeline from Exercise 17, **without** the `$project` stage, into a new collection `ProductWithSubcategory` with `$merge`. How many documents does the collection have?
+2. Now run the `INNER JOIN` version (from Exercise 16, also without `$project`) into the same collection. Predict the number of documents before you look.
 3. Make the collection contain exactly the result of the `INNER JOIN` version.
 
 <details>
@@ -736,7 +769,7 @@ Expected result: 16 documents, without `Adjustable Race`.
 
 # Part D – Deleting documents
 
-## Exercise 20 — Delete the first white product [BEGINNER]
+## Exercise 21 — Delete the first white product [BEGINNER]
 
 Delete the first product whose color is `Bijela`. Which product was deleted?
 
@@ -754,7 +787,7 @@ Expected result: `deletedCount: 1`. The deleted product is 709, `Mountain Bike S
 
 ---
 
-## Exercise 21 — Delete all products without a color [BEGINNER]
+## Exercise 22 — Delete all products without a color [BEGINNER]
 
 Delete every product that has no `Color` field. How many products remain in `Product`?
 
@@ -766,7 +799,7 @@ use('AdventureWorksENG');
 db.Product.deleteMany({ Color: { $exists: false } });
 ```
 
-Expected result: `deletedCount: 4` — the three bottle products and `Adjustable Race`. `Product` now has 12 documents (17 − 1 from Exercise 20 − 4).
+Expected result: `deletedCount: 4` — the three bottle products and `Adjustable Race`. `Product` now has 12 documents (17 − 1 from Exercise 21 − 4).
 
 `ProductWithSubcategory` still contains copies of these products: it is a separate collection, and nothing connects it to `Product`.
 
@@ -774,7 +807,7 @@ Expected result: `deletedCount: 4` — the three bottle products and `Adjustable
 
 ---
 
-## Exercise 22 — Remove the collections [BEGINNER]
+## Exercise 23 — Remove the collections [BEGINNER]
 
 Remove the collection `ProductWithSubcategory`, and then the whole `AdventureWorksENG` MongoDB database.
 

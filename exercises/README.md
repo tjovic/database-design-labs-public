@@ -165,7 +165,7 @@ All exercises are plain `SELECT` statements on `AdventureWorksENG`, except one t
 The collection is in [MongoDB Exercises](lab12-mongodb.md) and follows the learning goals in [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md):
 
 1. **Inserting and reading (Part A)** — `insertOne` and `insertMany` with documents that have different fields, `find` and `findOne`, comparison and logical operators, `$exists`, inclusion and exclusion projections, and debugging a query that fails because of letter case.
-2. **Updating (Part B)** — `updateOne` and `updateMany` with `$set`, `matchedCount` vs. `modifiedCount`.
+2. **Updating (Part B)** — `updateOne` and `updateMany` with `$set` and `$unset`, `matchedCount` vs. `modifiedCount`.
 3. **Joining collections (Part C)** — `$lookup` in both directions, `$unwind` with and without `preserveNullAndEmptyArrays`, `$project`, two joins in one pipeline, and why `$merge` does not remove old documents.
 4. **Deleting (Part D)** — `deleteOne`, `deleteMany`, `drop`, and `dropDatabase`.
 

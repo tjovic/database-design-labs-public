@@ -1,10 +1,10 @@
 # Database Design Labs
 
-Practical SQL Server lab materials for the **Database Design** course.
+Practical SQL Server lab materials for the **Database Design** course, with a closing lab on MongoDB.
 
 The repository is expanded during the course as new topics are introduced.
 
-Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases (see [About the database](#about-the-database)).
+Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases, and Lab 12 uses a small excerpt of `AdventureWorksENG` in MongoDB (see [About the database](#about-the-database)).
 
 > Each lab contains explanations, SQL examples, short knowledge checks, exercises, and hidden solutions.
 
@@ -19,6 +19,8 @@ You will need:
 - the `AdventureWorksENG` database
 
 Before starting the labs, make sure you can connect to SQL Server and access the training database.
+
+Lab 12 additionally needs a MongoDB server (a free MongoDB Atlas cluster or a local MongoDB Community Server) and Visual Studio Code with the **MongoDB for VS Code** extension; its *Before you start* section explains the setup.
 
 ---
 
@@ -38,10 +40,11 @@ Before starting the labs, make sure you can connect to SQL Server and access the
 | 09 | [Transactions](labs/lab09-transactions.md) | `BEGIN/COMMIT/ROLLBACK TRANSACTION`, ACID properties, write-ahead logging, checkpoints, savepoints, `@@TRANCOUNT`, combining transactions with `TRY/CATCH` and `THROW`, transaction ownership between a procedure and its caller |
 | 10 | [Concurrency and Isolation](labs/lab10-concurrency.md) | dirty reads, non-repeatable reads, phantom reads, the four isolation levels, two-session demos, shared/exclusive locks, `LOCK_TIMEOUT`, two-phase locking, lock granularity and escalation, deadlocks; additional reading: MVCC and `READ_COMMITTED_SNAPSHOT` |
 | 11 | [Advanced Grouping and Window Functions](labs/lab11-grouping-and-window-functions.md) | **Part A:** `GROUP BY ()` as the grand-total idiom, `ROLLUP`, `CUBE`, `GROUPING SETS`, rewriting `ROLLUP`/`CUBE` as `GROUPING SETS`, disambiguating grouping `NULL`s from data `NULL`s with `GROUPING()`; **Part B:** the `OVER` clause, ranking functions (`ROW_NUMBER`/`RANK`/`DENSE_RANK`/`NTILE`), aggregate windows and running totals, analytical functions (`LAG`/`LEAD`/`FIRST_VALUE`/`LAST_VALUE`), the `LAST_VALUE` default-frame trap, `ROWS`/`RANGE` frames |
+| 12 | [MongoDB and Document Databases](labs/lab12-mongodb.md) | **Part A:** NoSQL and the 3V, the four NoSQL families, ACID vs. BASE, collections, documents, `_id`/`ObjectId`, embedding vs. references; **Part B:** `insertOne`/`insertMany`, `find`/`findOne` with filters, operators and projections, case and type sensitivity, `updateOne`/`updateMany` with `$set`, `deleteOne`/`deleteMany`, `drop`, `dropDatabase`; **Part C:** the aggregation pipeline, `$lookup`, `$unwind` (`INNER` vs. `LEFT JOIN` with `preserveNullAndEmptyArrays`), `$project`, `$merge` |
 
 > Additional labs will be added as the course progresses.
 
-Practice exercises for the labs are collected in the [Exercise Collection](exercises/README.md) (T-SQL essentials, views, triggers, stored procedures, functions, CRUD operations, complex parameters, transactions, concurrency, physical storage, indexes, advanced grouping and window functions).
+Practice exercises for the labs are collected in the [Exercise Collection](exercises/README.md) (T-SQL essentials, views, triggers, stored procedures, functions, CRUD operations, complex parameters, transactions, concurrency, physical storage, indexes, advanced grouping and window functions, MongoDB).
 
 Lab 8 also has two optional, self-contained live demos — a SQL-injection attack against a running login form, and a REST API that posts JSON into a stored procedure — see [demos/README.md](demos/README.md).
 
@@ -87,6 +90,8 @@ Lab 09 – Transactions
 Lab 10 – Concurrency and Isolation
         ↓
 Lab 11 – Advanced Grouping and Window Functions
+        ↓
+Lab 12 – MongoDB and Document Databases
 ```
 
 A single lab may span more than one class session when the topic requires additional time.
@@ -111,7 +116,7 @@ Some examples intentionally produce SQL Server errors. These are part of the lea
 
 ## About the database
 
-Labs 00–04, 07, 08, 11, and 12 use `AdventureWorksENG`, a training database prepared for the course.
+Labs 00–04, 07, 08, and 11 use `AdventureWorksENG`, a training database prepared for the course.
 
 The examples create Views, tables, triggers, stored procedures, functions, and test rows, and the labs do not remove them at the end. Before each lab, drop `AdventureWorksENG` and recreate it from the backup, so every lab starts from the same, known state. Some labs contain short cleanup steps in the middle of the lab; run those, because later parts of the same lab depend on them.
 
@@ -120,6 +125,8 @@ Labs 05–06 use a separate generated database, `IndexLab`, built specifically t
 Lab 09 creates and uses its own small dedicated database, `TransactionsLab`, with a handful of fictional bank accounts. This keeps the transaction and rollback demonstrations fully isolated from `AdventureWorksENG` — nothing in Lab 09 reads or modifies the shared training database. The setup script is included at the start of the lab itself; no separate setup document is needed.
 
 Lab 10 continues to use `TransactionsLab` — its own *Before you start* section recreates the database fresh, so Lab 10 can be run on its own without requiring Lab 09 to have been run first. Lab 10 is also the first lab that needs **two** SSMS query windows connected at once, to demonstrate how two sessions interact.
+
+Lab 12 does not use SQL Server. It builds a small MongoDB database, also called `AdventureWorksENG`, with an excerpt of the same data (states, cities, and the first customers; the exercises add part of the product catalog), with the same IDs and values as in SQL Server. The lab and its exercises create all of it themselves.
 
 The two optional live demos linked from Lab 8 (see [demos/README.md](demos/README.md)) each use their own separate, dedicated database — neither touches `AdventureWorksENG`.
 

@@ -4,7 +4,7 @@
 
 This collection provides focused SQL Server exercises that build on the course labs. Each exercise should give students a clear goal, a chance to reason through the problem before writing SQL, and a way to check their work.
 
-The collection currently covers **T-SQL essentials**, **views**, **triggers**, **stored procedures**, **functions**, **CRUD operations**, **complex parameters**, **transactions**, **concurrency**, **physical storage**, **indexes**, **advanced grouping**, and **window functions**. Exercises use `AdventureWorksENG` unless an exercise says otherwise.
+The collection currently covers **T-SQL essentials**, **views**, **triggers**, **stored procedures**, **functions**, **CRUD operations**, **complex parameters**, **transactions**, **concurrency**, **physical storage**, **indexes**, **advanced grouping**, **window functions**, and **MongoDB**. Exercises use `AdventureWorksENG` unless an exercise says otherwise.
 
 ## Organization
 
@@ -160,6 +160,17 @@ The collection is in [Advanced Grouping and Window Function Exercises](lab11-gro
 
 All exercises are plain `SELECT` statements on `AdventureWorksENG`, except one that creates a small test table.
 
+### MongoDB
+
+The collection is in [MongoDB Exercises](lab12-mongodb.md) and follows the learning goals in [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md):
+
+1. **Inserting and reading (Part A)** — `insertOne` and `insertMany` with documents that have different fields, `find` and `findOne`, comparison and logical operators, `$exists`, inclusion and exclusion projections, and debugging a query that fails because of letter case.
+2. **Updating (Part B)** — `updateOne` and `updateMany` with `$set`, `matchedCount` vs. `modifiedCount`.
+3. **Joining collections (Part C)** — `$lookup` in both directions, `$unwind` with and without `preserveNullAndEmptyArrays`, `$project`, two joins in one pipeline, and why `$merge` does not remove old documents.
+4. **Deleting (Part D)** — `deleteOne`, `deleteMany`, `drop`, and `dropDatabase`.
+
+These exercises run in a MongoDB playground in VS Code, not in SSMS, and create their own small MongoDB database.
+
 ## Difficulty labels
 
 Every exercise uses one of these labels:
@@ -212,4 +223,6 @@ The index exercises are a deliberate, narrow exception to "prefer isolated test 
 - [Index Exercises](lab06-indexes.md)
 - [Lab 11 – Advanced Grouping and Window Functions](../labs/lab11-grouping-and-window-functions.md)
 - [Advanced Grouping and Window Function Exercises](lab11-grouping-and-window-functions.md)
+- [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md)
+- [MongoDB Exercises](lab12-mongodb.md)
 - [Repository overview](../README.md)

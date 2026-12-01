@@ -51,6 +51,13 @@ Lab 8 also has two optional, self-contained live demos — a SQL-injection attac
 
 ---
 
+## Reference documents
+
+- [Schema Reference](SCHEMA-REFERENCE.md) – a recap of the `AdventureWorksENG` database: its tables and how they are related.
+- [XML and JSON – A Short Primer](XML-JSON-PRIMER.md) – the two text formats used in Lab 08, with practice quizzes.
+
+---
+
 ## Exams
 
 What to expect on each midterm, with points per task type and where to practice:

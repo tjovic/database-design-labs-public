@@ -766,7 +766,7 @@ In Section 1.2, we described the 1:N insert problem: an invoice header together 
 </Invoice>
 ```
 
-The `Invoice` element is the parent; its attributes hold the header values. The `<Lines>` element groups the child `Line` elements, one for each invoice item.
+The `Invoice` element is the parent; its attributes hold the header values. The `<Lines>` element groups the child `Line` elements, one for each invoice item. This is the same 1:N relationship as between the `Invoice` and `InvoiceItem` tables, but in XML an item belongs to its invoice by being **inside** it, not through a foreign key (see the [XML and JSON Primer](../XML-JSON-PRIMER.md#15-elements-or-attributes)).
 
 ### Step 1 – Read the invoice header
 

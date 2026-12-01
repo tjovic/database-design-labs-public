@@ -161,17 +161,50 @@ The same data can often be written either way:
 
 In both versions, each `Customer` element is one customer, and the root element `Customers` holds them all. Only the way the values inside a customer are written is different.
 
-Both are valid XML and contain the same information. There is no single correct choice, but these guidelines are widely used:
+Both are valid XML and contain the same information. There is no single correct choice, but four questions about each value help you decide.
 
-| Use an **attribute** when the value is… | Use an **element** when the value… |
-|---|---|
-| a simple, single value | can repeat (a customer with several e-mail addresses) |
-| an identifier, code, or flag (`ID`, `Type`, `Currency`) | has its own internal structure (an address with street, city, and postal code) |
-| *about* the data — metadata | *is* the data itself |
-| short | may be long text |
-| certain never to need a structure later | may need to be extended later |
+**1. Can the value appear more than once?** → use an **element**.
 
-A useful test: **could this value ever need its own children, or appear more than once?** If yes, use an element. Attributes cannot be repeated and cannot contain other elements, so changing an attribute into an element later means changing every program that reads the document.
+```xml
+<Customer ID="1">
+    <Email>ana.horvat@example.com</Email>
+    <Email>ana@work.example.com</Email>
+</Customer>
+```
+
+An attribute cannot do this: `<Customer Email="..." Email="...">` is not well-formed, because an attribute cannot appear twice in one element.
+
+**2. Does the value have its own parts?** → use an **element**.
+
+```xml
+<Customer ID="1">
+    <Address>
+        <Street>Ilica 1</Street>
+        <City>Zagreb</City>
+        <PostalCode>10000</PostalCode>
+    </Address>
+</Customer>
+```
+
+An attribute value is plain text, so it cannot contain `Street`, `City`, and `PostalCode` as separate parts.
+
+**3. Is the value a long text?** → use an **element**.
+
+```xml
+<Invoice ID="43659">
+    <Comment>Deliver after 5 PM. Call the customer "Ana" before delivery.</Comment>
+</Invoice>
+```
+
+In an element, a long text is easy to read, and quotes need no escaping. In an attribute, the same text would be one very long line, and every `"` would have to be written as `&quot;`.
+
+**4. Is the value one short item, such as an ID, a code, or a quantity?** → use an **attribute**.
+
+```xml
+<Item ProductID="776" Quantity="3" Currency="EUR" />
+```
+
+Questions 1 and 2 are the important ones: if the answer is yes, an attribute is not possible. Decide early, because changing an attribute into an element later means changing every program that reads the document.
 
 A common, balanced style uses attributes for identifiers and elements for the content:
 

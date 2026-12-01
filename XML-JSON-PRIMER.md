@@ -498,3 +498,244 @@ When you can choose freely:
 8. **Repeated elements** — A collection in XML is a sequence of repeated elements with the same name, usually inside a wrapper element, such as `<Items><Item /><Item /></Items>`.
 
 </details>
+
+---
+
+## Practice quiz
+
+Choose one correct answer for each question. The answers are at the end.
+
+### XML
+
+**Question 1**
+
+```xml
+<Student id="101" status="active">
+    <Name>Marko</Name>
+    <Age>22</Age>
+</Student>
+```
+
+How many elements and attributes does this XML contain?
+
+- A) 2 elements and 2 attributes
+- B) 3 elements and 2 attributes
+- C) 3 elements and 3 attributes
+- D) 2 elements and 3 attributes
+
+**Question 2**
+
+```xml
+<Books>
+    <Book id="1">
+        <Title>SQL Basics</Title>
+        <Author>John</Author>
+    </Book>
+    <Book id="2">
+        <Title>XML Basics</Title>
+        <Author>Mary</Author>
+    </Book>
+</Books>
+```
+
+How many elements and attributes does this XML contain in total?
+
+- A) 5 elements and 2 attributes
+- B) 6 elements and 2 attributes
+- C) 7 elements and 2 attributes
+- D) 7 elements and 4 attributes
+
+**Question 3**
+
+```xml
+<Product id="100" category="IT">
+    <Name>Laptop</Name>
+    <Price currency="EUR">1200</Price>
+</Product>
+```
+
+Which statement is true?
+
+- A) `currency` is an element, and `Price` is an attribute.
+- B) `Product` has three attributes.
+- C) `Price` is an element with one attribute.
+- D) `1200` is an attribute of the `Price` element.
+
+**Question 4**
+
+```xml
+<Student>
+    <Name>Marko</Name>
+    <Age>22</Age>
+    <Phone type="mobile"/>
+</Student>
+```
+
+Is this XML well-formed?
+
+- A) Yes.
+- B) No, the `Phone` element needs an end tag `</Phone>`.
+- C) No, an empty element cannot have an attribute.
+- D) No, every element must contain text.
+
+**Question 5**
+
+```xml
+<Customer id="101">
+    <Name>Ana</Name>
+    <Address>
+        <City>Zagreb</City>
+        <Country>Croatia</Country>
+    </Address>
+</Customer>
+```
+
+Which statement is true?
+
+- A) `Address` is an attribute of the `Customer` element.
+- B) `City` and `Country` are attributes of the `Address` element.
+- C) `Address` is an element that contains two nested elements.
+- D) The XML is not well-formed because elements cannot contain other elements.
+
+**Question 6**
+
+```xml
+<Student id="101" id="102">
+    <Name>Marko</Name>
+</Student>
+```
+
+Is this XML well-formed?
+
+- A) Yes, an element can have several attributes with the same name.
+- B) No, the attribute `id` cannot appear twice in the same start tag.
+- C) No, attributes must be defined after the elements.
+- D) Yes, but only if the attributes have different values.
+
+**Question 7**
+
+```xml
+<Student>
+    <Name>Marko</name>
+</Student>
+```
+
+Is this XML well-formed?
+
+- A) Yes.
+- B) No, names are case-sensitive, so `</name>` does not close `<Name>`.
+- C) No, the `Student` element must have an attribute.
+- D) No, the `Name` element cannot contain text.
+
+**Question 8**
+
+```xml
+<Student>
+    <Name>Marko</Student>
+</Name>
+```
+
+Is this XML well-formed?
+
+- A) Yes, the order of end tags does not matter.
+- B) Yes, because the document has only one root element.
+- C) No, the element opened last must be closed first.
+- D) No, the `Name` element must be empty.
+
+### JSON
+
+**Question 9**
+
+```json
+{
+    "FirstName": "Ana",
+    "LastName": "Horvat",
+    "Age": 22
+}
+```
+
+How many properties does this object have?
+
+- A) 1
+- B) 2
+- C) 3
+- D) 6
+
+**Question 10**
+
+```json
+[
+    { "FirstName": "Ana", "LastName": "Horvat" },
+    { "FirstName": "Marko", "LastName": "Kovač" }
+]
+```
+
+Which statement describes this JSON?
+
+- A) One object with two properties.
+- B) An array with two objects.
+- C) Two arrays with two elements each.
+- D) An object that contains an array.
+
+**Question 11**
+
+```json
+{ "Active": true, "Phone": null }
+```
+
+Is this JSON valid?
+
+- A) Yes.
+- B) No, `true` must be in quotes.
+- C) No, `null` is not an allowed value.
+- D) No, Boolean values are allowed only in arrays.
+
+**Question 12**
+
+```json
+{
+    "Customer": { "FirstName": "Ana" },
+    "Items": [ { "ProductID": 776 }, { "ProductID": 777 } ]
+}
+```
+
+Which statement is true?
+
+- A) `Customer` and `Items` are both arrays.
+- B) `Customer` is an object, and `Items` is an array of two objects.
+- C) `Customer` is an array, and `Items` is an object.
+- D) The JSON is not valid because an object cannot contain an array.
+
+**Question 13**
+
+```xml
+<Customer FirstName="Ana" LastName="Horvat" />
+```
+
+Which JSON represents the same data?
+
+- A) `{ "Customer": { "FirstName": "Ana", "LastName": "Horvat" } }`
+- B) `[ "Customer", "Ana", "Horvat" ]`
+- C) `{ Customer: FirstName = "Ana", LastName = "Horvat" }`
+- D) `{ "Customer" = [ "FirstName", "LastName" ] }`
+
+<details>
+<summary>Show answers</summary>
+
+| Question | Answer | Explanation |
+|---|---|---|
+| 1 | B | `Student`, `Name`, and `Age` are elements; `id` and `status` are attributes. |
+| 2 | C | `Books` is an element too, and every occurrence of an element is counted separately. |
+| 3 | C | `Price` has the attribute `currency` and the text content `1200`. |
+| 4 | A | An empty element can have attributes and use a self-closing tag. |
+| 5 | C | `Address` contains two child elements: `City` and `Country`. |
+| 6 | B | Attribute names must be unique within one start tag. |
+| 7 | B | XML names are case-sensitive. SQL Server reports "end tag does not match start tag". |
+| 8 | C | Elements must be properly nested: `Name` is opened inside `Student`, so it must be closed before it. |
+| 9 | C | The object has three name–value pairs: `FirstName`, `LastName`, and `Age`. |
+| 10 | B | `[ ]` marks an array and `{ }` marks objects. The array contains two objects. |
+| 11 | A | `true`, `false`, and `null` are allowed values and are written without quotes. |
+| 12 | B | `{ }` is an object and `[ ]` is an array; an object can contain arrays and other objects. |
+| 13 | A | An element becomes an object, and its attributes become its properties. |
+
+</details>

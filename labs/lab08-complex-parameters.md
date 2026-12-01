@@ -583,7 +583,7 @@ We have the XML document from Section 4.1, and we want an ordinary table:
 | Nina | Novak | nina.novak@example.com |
 | Ivan | Horvat | ivan.horvat@example.com |
 
-SQL Server reads XML with **methods** of the `xml` data type. We need two of them: `.value()` and `.nodes()`.
+SQL Server reads XML with **methods** of the `xml` data type. A method belongs to a data type and is called on a value of that type, with a dot, like a method of an object in a programming language: `@Customers.value(...)`. The `xml` type has five methods (`value`, `nodes`, `query`, `exist`, and `modify`). We need two of them: `.value()` and `.nodes()`.
 
 ### Step 1 – Read one value with `.value()`
 
@@ -1230,6 +1230,8 @@ Unlike XML, JSON had no data type of its own before SQL Server 2025, so it is st
 </details>
 
 ## 5.2 Reading a Single Value – JSON_VALUE
+
+Unlike XML, JSON is read with ordinary **functions**, not methods: the JSON is passed as an argument, as in `JSON_VALUE(@Customer, ...)`. JSON is usually stored as `nvarchar`, and `nvarchar` has no methods.
 
 Let's read the values of the customer object from Section 5.1:
 

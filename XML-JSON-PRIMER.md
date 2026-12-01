@@ -136,18 +136,30 @@ The same data can often be written either way:
 **Using attributes:**
 
 ```xml
-<Customer ID="1" FirstName="Ana" LastName="Horvat" />
+<Customers>
+    <Customer ID="1" FirstName="Ana" LastName="Horvat" />
+    <Customer ID="2" FirstName="Marko" LastName="Kovač" />
+</Customers>
 ```
 
 **Using elements:**
 
 ```xml
-<Customer>
-    <ID>1</ID>
-    <FirstName>Ana</FirstName>
-    <LastName>Horvat</LastName>
-</Customer>
+<Customers>
+    <Customer>
+        <ID>1</ID>
+        <FirstName>Ana</FirstName>
+        <LastName>Horvat</LastName>
+    </Customer>
+    <Customer>
+        <ID>2</ID>
+        <FirstName>Marko</FirstName>
+        <LastName>Kovač</LastName>
+    </Customer>
+</Customers>
 ```
+
+In both versions, each `Customer` element is one customer, and the root element `Customers` holds them all. Only the way the values inside a customer are written is different.
 
 Both are valid XML and contain the same information. There is no single correct choice, but these guidelines are widely used:
 

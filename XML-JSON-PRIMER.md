@@ -179,6 +179,18 @@ Notice the `Items` wrapper element. It groups the repeating `Item` elements and 
 > [!NOTE]
 > Lab 08 uses both styles. Section 4.5 shows how the choice affects the way a value is read: `@Name` for an attribute, `.` for element text.
 
+**The same question as in relational design.** Deciding between an attribute and an element is the question you ask when you design tables: *can this value repeat?*
+
+| XML | Relational database |
+|---|---|
+| Attribute (`Quantity="3"`) | Column: one single value |
+| Repeated element (`<Item>` several times) | Child table in a **1:N** relationship (`InvoiceItem`) |
+| Wrapper element (`<Items>`) | No equivalent; it only groups the "many" side |
+| Nested element that does not repeat (`<Address>`) | Columns in the same table, or a 1:1 table |
+| Reference by ID (`ProductID="776"`) | Foreign key to a table that is not nested |
+
+There is one important difference. In XML, the 1:N relationship needs no foreign key: an item belongs to an invoice because it is **inside** it. When you insert the document into a database, you must turn that position back into a foreign key. Lab 08, Section 4.4 does exactly that.
+
 ### 1.6 Data types in XML
 
 On its own, XML has **no data types**. Everything is text:

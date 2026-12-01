@@ -576,33 +576,44 @@ SQL Server has a built-in `xml` data type for storing and processing XML documen
 
 ## 4.2 Reading XML in SQL Server
 
-SQL Server provides several methods for working with XML. In this lab, we use three:
+We have the XML document from Section 4.1, and we want an ordinary table:
 
-| Method | Purpose |
-|---|---|
-| `.nodes()` | Converts matching XML elements into rows |
-| `.value()` | Extracts one value from an XML element or attribute and converts it to a SQL type |
-| `.query()` | Returns part of an XML document as XML; we use it only to display what `.nodes()` produced |
+| FirstName | LastName | Email |
+|---|---|---|
+| Nina | Novak | nina.novak@example.com |
+| Ivan | Horvat | ivan.horvat@example.com |
 
-### Step 1 – Convert XML elements into rows
+SQL Server reads XML with **methods** of the `xml` data type. We need two of them: `.value()` and `.nodes()`.
 
-We want one row for each `Customer` element. The `.nodes()` method does that:
+### Step 1 – Read one value with `.value()`
+
+The `.value()` method reads one value from XML and converts it to a SQL type. Let's try to read the first names directly from the document:
 
 ```sql
-FROM @Customers.nodes('/Customers/Customer') AS tbl(col)
+DECLARE @Customers xml = N'
+<Customers>
+    <Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com" />
+    <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
+</Customers>';
+
+SELECT @Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)') AS FirstName;
 ```
 
-The expression `@Customers.nodes('/Customers/Customer')` selects every `Customer` element inside the root `Customers` element.
+The query fails:
 
-`.nodes()` is used in the `FROM` clause because it returns a **table**:
+*"XQuery [value()]: 'value()' requires a singleton (or empty sequence), found operand of type 'xdt:untypedAtomic \*'"*
 
-- The table always has **one column** of type `xml`.
-- Each row of that column holds one matching element.
-- We **must** name the table and its column with an alias: `AS tbl(col)` names the table `tbl` and its column `col`.
+In plain words: **`.value()` returns exactly one value, but the path matches two customers.** We first need to split the document so that each customer is in its own row.
 
-The names `tbl` and `col` are our choice — any valid names work.
+> [!NOTE]
+> The path in quotes is an **XPath** expression, the standard way to point to parts of an XML document:
+>
+> - `/Customers/Customer` — all `Customer` elements inside the root element `Customers`.
+> - `@FirstName` — the `FirstName` attribute. The `@` marks an attribute.
 
-For our document, `.nodes()` turns one XML value into a table with two rows:
+### Step 2 – One row per customer with `.nodes()`
+
+The `.nodes()` method turns every element that matches a path into a **row**. It returns a table, so it is used in the `FROM` clause:
 
 ```text
 @Customers (one xml value)                 tbl (one row per Customer)
@@ -614,24 +625,10 @@ For our document, `.nodes()` turns one XML value into a table with two rows:
 </Customers>                               └───────────────────────────────────┘
 ```
 
-Let's look at these rows:
+- The table has **one column**, and each row holds one `Customer` element.
+- We **must** name the table and its column: `AS tbl(col)`. The names are our choice.
 
-```sql
-DECLARE @Customers xml = N'
-<Customers>
-    <Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com" />
-    <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
-</Customers>';
-
-SELECT *
-FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
-```
-
-The query fails:
-
-*"The column 'col' that was returned from the nodes() method cannot be used directly. It can only be used with one of the four XML data type methods, exist(), nodes(), query(), and value(), or in IS NULL and IS NOT NULL checks."*
-
-`col` is not a standalone XML value: it points to one element inside `@Customers`. We can use it only through an XML method. To display the element, use `.query('.')`:
+In each row, `tbl.col` is now **one** customer, so `.value()` finds exactly one `FirstName`:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -641,30 +638,22 @@ DECLARE @Customers xml = N'
 </Customers>';
 
 SELECT
-    tbl.col.query('.') AS CustomerXml -- NEW: display the element as XML
-FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
+    tbl.col.value('@FirstName', 'nvarchar(50)') AS FirstName -- one value per row
+FROM @Customers.nodes('/Customers/Customer') AS tbl(col);    -- NEW: one row per Customer
 ```
 
 Result:
 
-| CustomerXml |
+| FirstName |
 |---|
-| `<Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com"/>` |
-| `<Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com"/>` |
+| Nina |
+| Ivan |
 
-These are the two rows from the diagram. In each row, `tbl.col` is one `Customer` element, and `.query('.')` returns that element (`.`) as XML.
+The path in `.value()` is now just `@FirstName`: it starts from the current customer, not from the top of the document.
 
-> [!NOTE]
-> The path `/Customers/Customer` is an **XPath** expression. XPath is part of **XQuery**, the W3C standard language for querying XML; the `xml` methods in SQL Server support a subset of it:
->
-> - `/Customers` — the root element.
-> - `/Customers/Customer` — all `Customer` elements inside `Customers`.
-> - `@FirstName` — the `FirstName` attribute of the current element.
-> - `.` — the current element. `.query('.')` returns it as XML; `.value('.', ...)` returns its text as a SQL value (Section 4.5).
+### Step 3 – Read all columns
 
-### Step 2 – Extract values using `.value()`
-
-Instead of XML fragments, we usually want ordinary SQL values:
+The query is the same as in Step 2, with two more `.value()` calls:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -675,8 +664,8 @@ DECLARE @Customers xml = N'
 
 SELECT
     tbl.col.value('@FirstName', 'nvarchar(50)') AS FirstName,
-    tbl.col.value('@LastName', 'nvarchar(50)') AS LastName,
-    tbl.col.value('@Email', 'nvarchar(50)') AS Email
+    tbl.col.value('@LastName', 'nvarchar(50)') AS LastName, -- NEW
+    tbl.col.value('@Email', 'nvarchar(50)') AS Email        -- NEW
 FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
 ```
 
@@ -693,15 +682,28 @@ Result:
 2. In each row, `tbl.col` points to that customer's element.
 3. `tbl.col.value('@FirstName', 'nvarchar(50)')` reads the `FirstName` attribute of that element and converts it to `nvarchar(50)`.
 
-This process is sometimes called **XML shredding**.
+This process is called **XML shredding**.
 
 > [!WARNING]
 > **XML names are case-sensitive.** The path `/customers/customer` does not match `<Customers><Customer>`, so the query returns **no rows** — without an error. Similarly, a misspelled attribute such as `@Firstname` returns `NULL`.
 >
 > If you get an empty result or unexpected `NULL` values, first check the letter case of every element and attribute name.
 
-> [!NOTE]
-> Always read values from the elements returned by `.nodes()`, as in the example above. If you call `.value()` directly on the whole document, for example `@Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)')`, SQL Server reports that `'value()' requires a singleton`, because the path could match several elements.
+> [!TIP]
+> **How do I see what `.nodes()` returned?** `SELECT *` does not work: the column `col` can be used only through an XML method. Use a third method, `.query('.')`, which returns the current element (`.`) as XML:
+>
+> ```sql
+> DECLARE @Customers xml = N'
+> <Customers>
+>     <Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com" />
+>     <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
+> </Customers>';
+>
+> SELECT tbl.col.query('.') AS CustomerXml
+> FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
+> ```
+>
+> Each row shows one `<Customer ... />` element, as in the diagram in Step 2. This is useful when a path returns fewer rows than you expect.
 
 ## 4.3 Passing XML to a Stored Procedure
 
@@ -1349,7 +1351,7 @@ The columns represent:
 - `value` — the array element itself; here, a whole customer object as JSON text.
 - `type` — a numeric code describing the JSON value type (`5` means object).
 
-This is similar to `.nodes()` in Section 4.2, Step 1: one row per customer, but each row still holds the whole customer, not separate values.
+This is similar to `.nodes()` in Section 4.2: one row per customer, but each row still holds the whole customer, not separate values.
 
 ### Step 2 – Define columns with WITH
 
@@ -1387,7 +1389,7 @@ The `WITH` clause defines, for every column:
 
 For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named `FirstName`, convert its value to `nvarchar(50)`, and read it from the `FirstName` property.
 
-**The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 2.
+**The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 3.
 
 > [!WARNING]
 > **JSON property names are case-sensitive.** The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row — without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`.

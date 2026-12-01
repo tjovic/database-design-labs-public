@@ -60,7 +60,17 @@ An **attribute** is a name–value pair written inside the start tag:
 <Product ID="776" Color="Black">Mountain-100 Black, 42</Product>
 ```
 
-This element has two attributes, `ID` and `Color`, and its text content is the product name.
+This element has two attributes, `ID` and `Color`, and its text content is the product name:
+
+```text
+<Product ID="776" Color="Black">Mountain-100 Black, 42</Product>
+         └─────────┬──────────┘ └─────────┬──────────┘
+                   │                      │
+                   │                      └── element text
+                   └── attributes
+```
+
+An element can have attributes and text at the same time. The text between the start tag and the end tag is called the **element text**.
 
 Rules for attributes:
 
@@ -160,6 +170,14 @@ The same data can often be written either way:
 ```
 
 In both versions, each `Customer` element is one customer, and the root element `Customers` holds them all. Only the way the values inside a customer are written is different.
+
+A third, common style combines both: an attribute describes the value, and the element text holds the value itself:
+
+```xml
+<Price Currency="EUR">1200</Price>
+```
+
+Here `Currency` is an attribute, and `1200` is the element text.
 
 Both are valid XML and contain the same information. There is no single correct choice, but four questions about each value help you decide.
 

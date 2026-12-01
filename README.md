@@ -41,10 +41,11 @@ Lab 12 additionally needs a MongoDB server (a free MongoDB Atlas cluster or a lo
 | 10 | [Concurrency and Isolation](labs/lab10-concurrency.md) | dirty reads, non-repeatable reads, phantom reads, the four isolation levels, two-session demos, shared/exclusive locks, `LOCK_TIMEOUT`, two-phase locking, lock granularity and escalation, deadlocks; additional reading: MVCC and `READ_COMMITTED_SNAPSHOT` |
 | 11 | [Advanced Grouping and Window Functions](labs/lab11-grouping-and-window-functions.md) | **Part A:** `GROUP BY ()` as the grand-total idiom, `ROLLUP`, `CUBE`, `GROUPING SETS`, rewriting `ROLLUP`/`CUBE` as `GROUPING SETS`, disambiguating grouping `NULL`s from data `NULL`s with `GROUPING()`; **Part B:** the `OVER` clause, ranking functions (`ROW_NUMBER`/`RANK`/`DENSE_RANK`/`NTILE`), aggregate windows and running totals, analytical functions (`LAG`/`LEAD`/`FIRST_VALUE`/`LAST_VALUE`), the `LAST_VALUE` default-frame trap, `ROWS`/`RANGE` frames |
 | 12 | [MongoDB and Document Databases](labs/lab12-mongodb.md) | **Part A:** NoSQL and the 3V, the four NoSQL families, ACID vs. BASE, collections, documents, `_id`/`ObjectId`, embedding vs. references; **Part B:** `insertOne`/`insertMany`, `find`/`findOne` with filters, operators and projections, case and type sensitivity, `updateOne`/`updateMany` with `$set` and `$unset`, `db.getCollection()` for names such as `Orders-2026`, `deleteOne`/`deleteMany`, `drop`, `dropDatabase`; **Part C:** the aggregation pipeline, `$lookup`, `$unwind` (`INNER` vs. `LEFT JOIN` with `preserveNullAndEmptyArrays`), `$project`, `$merge` |
+| 13 | [Course Review](labs/lab13-review.md) | No new material. **Part A:** choosing the tool for a requirement (View, function, procedure, trigger, constraint), how results reach the caller, passing collections, the layers that keep changes correct, SARGable conditions, `GROUP BY` vs. window functions, relational vs. document; **Part B:** ideas and mistakes that recur across the labs; mixed exercises that do not say which lab they need |
 
 > Additional labs will be added as the course progresses.
 
-Practice exercises for the labs are collected in the [Exercise Collection](exercises/README.md) (T-SQL essentials, views, triggers, stored procedures, functions, CRUD operations, complex parameters, transactions, concurrency, physical storage, indexes, advanced grouping and window functions, MongoDB).
+Practice exercises for the labs are collected in the [Exercise Collection](exercises/README.md) (T-SQL essentials, views, triggers, stored procedures, functions, CRUD operations, complex parameters, transactions, concurrency, physical storage, indexes, advanced grouping and window functions, MongoDB, course review).
 
 Lab 8 also has two optional, self-contained live demos — a SQL-injection attack against a running login form, and a REST API that posts JSON into a stored procedure — see [demos/README.md](demos/README.md).
 
@@ -92,6 +93,8 @@ Lab 10 – Concurrency and Isolation
 Lab 11 – Advanced Grouping and Window Functions
         ↓
 Lab 12 – MongoDB and Document Databases
+        ↓
+Lab 13 – Course Review
 ```
 
 A single lab may span more than one class session when the topic requires additional time.

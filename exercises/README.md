@@ -4,7 +4,7 @@
 
 This collection provides focused SQL Server exercises that build on the course labs. Each exercise should give students a clear goal, a chance to reason through the problem before writing SQL, and a way to check their work.
 
-The collection currently covers **T-SQL essentials**, **views**, **triggers**, **stored procedures**, **functions**, **CRUD operations**, **complex parameters**, **transactions**, **concurrency**, **physical storage**, **indexes**, **advanced grouping**, **window functions**, and **MongoDB**. Exercises use `AdventureWorksENG` unless an exercise says otherwise.
+The collection currently covers **T-SQL essentials**, **views**, **triggers**, **stored procedures**, **functions**, **CRUD operations**, **complex parameters**, **transactions**, **concurrency**, **physical storage**, **indexes**, **advanced grouping**, **window functions**, **MongoDB**, and a **course review**. Exercises use `AdventureWorksENG` unless an exercise says otherwise.
 
 ## Organization
 
@@ -171,6 +171,10 @@ The collection is in [MongoDB Exercises](lab12-mongodb.md) and follows the learn
 
 These exercises run in a MongoDB playground in VS Code, not in SSMS, and create their own small MongoDB database.
 
+### Course review
+
+The collection is in [Course Review Exercises](lab13-review.md) and goes with [Lab 13 – Course Review](../labs/lab13-review.md). Unlike the other collections, its exercises **do not say which lab or tool they need**: each one describes a requirement, and choosing the tool is part of the task. Every solution explains why the chosen tool fits and why the alternatives do not. The exercises cover reading data, protecting it, reacting to changes, reporting outcomes, passing collections, keeping changes together, concurrent changes, reports, and a MongoDB document.
+
 ## Difficulty labels
 
 Every exercise uses one of these labels:
@@ -225,4 +229,6 @@ The index exercises are a deliberate, narrow exception to "prefer isolated test 
 - [Advanced Grouping and Window Function Exercises](lab11-grouping-and-window-functions.md)
 - [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md)
 - [MongoDB Exercises](lab12-mongodb.md)
+- [Lab 13 – Course Review](../labs/lab13-review.md)
+- [Course Review Exercises](lab13-review.md)
 - [Repository overview](../README.md)

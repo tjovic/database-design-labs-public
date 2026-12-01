@@ -16,6 +16,8 @@ Throughout this primer we will use the same small piece of data from `AdventureW
 
 **XML (Extensible Markup Language)** describes data with **tags**. The format does not define any tag names in advance — every document uses its own names, which is what *extensible* means.
 
+**A little history.** XML was created by the **World Wide Web Consortium (W3C)**, the organization that also develops the HTML standard. The XML 1.0 specification became a W3C Recommendation in **1998**. XML is a simplified version of the much older and more complex **SGML** (an ISO standard from 1986), the same family of markup languages that HTML belongs to, which is why XML tags look like HTML tags. In the early 2000s, XML became the main format for exchanging data between systems. SQL Server has had a dedicated `xml` data type since **SQL Server 2005**.
+
 ### 1.1 Elements
 
 An **element** consists of a start tag, content, and an end tag:
@@ -426,6 +428,8 @@ Is this XML well-formed?
 ## Part 2 – JSON
 
 **JSON (JavaScript Object Notation)** describes data with **objects** and **arrays**. It started as a subset of JavaScript syntax but is now independent of any programming language. It is the standard format of most web APIs.
+
+**A little history.** JSON was described by **Douglas Crockford** in the early **2000s** as a lighter alternative to XML for sending data between a web server and a browser. Because it uses the same syntax as JavaScript objects, a browser could read it with almost no extra work. JSON became an official standard much later: **ECMA-404** (2013) and **RFC 8259** (2017) define its syntax. With web and mobile applications, JSON replaced XML as the most common format of web APIs. SQL Server added JSON functions in **SQL Server 2016** and a native `json` data type in **SQL Server 2025**.
 
 ### 2.1 Objects
 

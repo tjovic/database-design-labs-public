@@ -557,6 +557,23 @@ Elements can also contain other elements, so XML can describe **nested** data, s
 
 SQL Server has a built-in `xml` data type for storing and processing XML documents.
 
+**Check your understanding**
+
+1. How many elements and how many attributes does the XML document above contain in total?
+2. Rewrite the first customer so that `FirstName` is a child element instead of an attribute.
+3. Why can an invoice with several items not be described with attributes alone?
+4. What must every XML document have at the top level?
+
+<details>
+<summary>Show answers</summary>
+
+1. **3 elements** (`Customers` and two `Customer` elements) and **6 attributes** (three for each customer). The root element counts too, and every occurrence of an element is counted separately.
+2. `<Customer LastName="Novak" Email="nina.novak@example.com"><FirstName>Nina</FirstName></Customer>`
+3. An attribute holds a single value, and an element cannot have two attributes with the same name. Each item needs its own child element, which can repeat and contain its own values.
+4. **One root element** that contains all other elements, such as `<Customers>`.
+
+</details>
+
 ## 4.2 Reading XML in SQL Server
 
 SQL Server provides several methods for working with XML. In this lab, we use three:
@@ -1192,6 +1209,23 @@ Unlike XML, JSON had no data type of its own before SQL Server 2025, so it is st
 
 > [!NOTE]
 > SQL Server 2025 adds a native `json` data type, which checks the text when it is assigned. `DECLARE @Json json = N'{"a": 1';` fails at once because the closing `}` is missing. An `nvarchar(max)` variable accepts the same text without an error, because to SQL Server it is just a string. The JSON functions do not always catch the mistake later either: `JSON_VALUE(@Json, '$.a')` still returns `1`. All JSON functions in this lab work with both types.
+
+**Check your understanding**
+
+1. What is the difference between `{}` and `[]` in JSON?
+2. In `{"Age": "22", "Points": 22}`, which value is a string and which is a number?
+3. The second customer has no email address. How do you show that in JSON?
+4. Why does an `nvarchar(max)` variable accept the text `{"a": 1` without an error?
+
+<details>
+<summary>Show answers</summary>
+
+1. `{}` is an **object** with named properties. `[]` is an **array**, an ordered list of values, for example several objects.
+2. `"22"` is a **string** because it is in double quotes. `22` is a **number**.
+3. Use `null`: `"Email": null`. You can also leave the property out.
+4. To SQL Server, `nvarchar(max)` is just text. Only the `json` data type checks that the text is valid JSON.
+
+</details>
 
 ## 5.2 Reading a Single Value – JSON_VALUE
 

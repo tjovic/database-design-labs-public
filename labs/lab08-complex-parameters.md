@@ -1319,7 +1319,7 @@ Result:
 |---|
 | NULL |
 
-The root of this document is an array, not an object, so `$.FirstName` matches nothing and `JSON_VALUE` returns `NULL`, without an error. We could name one element by its index, for example `$[0].FirstName` returns `Nina`, but we would need a separate call for every element, and we do not know in advance how many elements the array has.
+The root of this document is an array, not an object, so `$.FirstName` matches nothing and `JSON_VALUE` returns `NULL`, without an error. This is different from XML: in Section 4.2, Step 1, `.value()` on several customers raised an error. Here, the result is simply `NULL`, which is easy to miss. We could name one element by its index, for example `$[0].FirstName` returns `Nina`, but we would need a separate call for every element, and we do not know in advance how many elements the array has.
 
 ## 5.3 Converting JSON Arrays into Rows – OPENJSON
 

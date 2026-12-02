@@ -1351,7 +1351,7 @@ The columns represent:
 
 - `key` — the array index, starting at zero.
 - `value` — the array element itself; here, a whole customer object as JSON text.
-- `type` — a numeric code describing the JSON value type (`5` means object).
+- `type` — a numeric code for the JSON value type: `0` = null, `1` = string, `2` = number, `3` = true/false, `4` = array, `5` = object. Here every element is an object, so the type is `5`.
 
 This is similar to `.nodes()` in Section 4.2: one row per customer, but each row still holds the whole customer, not separate values.
 

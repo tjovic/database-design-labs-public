@@ -1039,14 +1039,15 @@ The result is the same as in Section 4.2, Step 4: only the way the values are wr
 
 ### Step 2 – Text of the element itself
 
-An element can also have an attribute **and** text at the same time:
+An element can also have an attribute **and** text at the same time. Unlike the customers in Section 4.2, this element has text, so it cannot use the short form `<City ... />`. It needs a start tag and an end tag, and the attribute is written inside the start tag:
 
 ```text
 <City PostalCode="10000">Zagreb</City>
-      └───────┬────────┘ └─┬──┘
-              │            │
-              │            └── element text: read with '.'
-              └── attribute: read with '@PostalCode'
+└───────────┬───────────┘└─┬──┘└──┬──┘
+            │              │      │
+            │              │      └── end tag
+            │              └── text: read with '.'
+            └── start tag with the attribute PostalCode: read with '@PostalCode'
 ```
 
 This time `.nodes()` returns the `City` elements themselves, so the value we want is the text of the element in the row, not of a child element. In a path, a dot (`.`) means **this element**, and `.value('.')` returns its text:

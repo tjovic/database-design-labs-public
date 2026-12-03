@@ -691,7 +691,7 @@ Result:
 
 The query does not depend on the number of customers: `.nodes()` returns as many rows as there are `Customer` elements.
 
-### Step 4 – Read all columns
+### Step 4 – Read all columns: the pattern to use
 
 The query is the same as in Step 3, with two more `.value()` calls:
 
@@ -723,6 +723,18 @@ Result:
 3. `tbl.col.value('@FirstName', 'nvarchar(50)')` reads the `FirstName` attribute of that element and converts it to `nvarchar(50)`.
 
 This process is called **XML shredding**.
+
+> [!IMPORTANT]
+> **This is the way to read XML into rows.** Steps 1 and 2 showed why the other ways do not work. Use this pattern whenever XML holds several elements of the same kind:
+>
+> ```sql
+> SELECT
+>     tbl.col.value('@Attribute1', 'data type') AS Column1,
+>     tbl.col.value('@Attribute2', 'data type') AS Column2
+> FROM @Xml.nodes('/Root/Element') AS tbl(col);
+> ```
+>
+> `.nodes()` gives one row per element, and `.value()` with a path that starts with `@` reads the attributes of that element.
 
 > [!WARNING]
 > **XML names are case-sensitive.** The path `/customers/customer` does not match `<Customers><Customer>`, so the query returns **no rows** — without an error. Similarly, a misspelled attribute such as `@Firstname` returns `NULL`.

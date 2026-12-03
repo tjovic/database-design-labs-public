@@ -385,6 +385,9 @@ FROM STRING_SPLIT('1,2,3', ',');
 
 Now the result contains integer values that can be compared with integer columns in the database.
 
+> [!NOTE]
+> `STRING_SPLIT` was introduced in **SQL Server 2016**, and it works only when the database compatibility level is 130 or higher. Before that, every application had to write its own splitter with `WHILE`, `CHARINDEX`, and `SUBSTRING`. [Exercise 3 – Manual String Splitter](../exercises/lab08-complex-parameters.md#exercise-3--manual-string-splitter-advanced) builds one, so you can see how much work the built-in function saves.
+
 ## 3.2 Using STRING_SPLIT in a Query
 
 In Section 2.1, the IDs were written directly into the query: `WHERE IDProduct IN (1, 2, 3)`. Now we take them from the string instead:

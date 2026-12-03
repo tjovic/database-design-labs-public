@@ -993,13 +993,15 @@ DECLARE @Customers xml = N'
 </Customers>';
 
 SELECT
-    tbl.col.value('FirstName', 'nvarchar(50)') AS FirstName -- NEW: child element, no @
+    tbl.col.value('FirstName', 'nvarchar(50)') AS FirstName, -- NEW: child element, no @
+    tbl.col.value('LastName', 'nvarchar(50)') AS LastName,
+    tbl.col.value('Email', 'nvarchar(50)') AS Email
 FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
 ```
 
 The query fails with the same error as in Section 4.2, Step 2: *"'value()' requires a singleton"*.
 
-The reason is the difference between an attribute and an element. An element cannot have the same attribute twice, so `@FirstName` is always one value. A **child element can repeat** — a customer could have two `<Email>` elements — so the path `FirstName` could return several values. As in Section 4.2, Step 1, we say which one we want with `[1]`:
+The reason is the difference between an attribute and an element. An element cannot have the same attribute twice, so `@FirstName` is always one value. A **child element can repeat** — a customer could have two `<Email>` elements — so a path such as `FirstName` could return several values. As in Section 4.2, Step 1, we say which one we want with `[1]`:
 
 ```sql
 DECLARE @Customers xml = N'

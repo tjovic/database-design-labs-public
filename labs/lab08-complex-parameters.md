@@ -588,33 +588,9 @@ We have the XML document from Section 4.1, and we want an ordinary table:
 
 SQL Server reads XML with **methods** of the `xml` data type. A method belongs to a data type and is called on a value of that type, with a dot, like a method of an object in a programming language: `@Customers.value(...)`. The `xml` type has five methods (`value`, `nodes`, `query`, `exist`, and `modify`). We need two of them: `.value()` and `.nodes()`.
 
-### Step 1 – Read values with `.value()`
+### Step 1 – Read one value with `.value()`
 
-The `.value()` method reads **one** value from XML and converts it to a SQL type. Let's try to read the first names:
-
-```sql
-DECLARE @Customers xml = N'
-<Customers>
-    <Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com" />
-    <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
-</Customers>';
-
-SELECT @Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)') AS FirstName;
-```
-
-The query fails:
-
-*"XQuery [value()]: 'value()' requires a singleton (or empty sequence), found operand of type 'xdt:untypedAtomic \*'"*
-
-In plain words: **`.value()` returns exactly one value, but the path `/Customers/Customer/@FirstName` can return many** — one for each customer.
-
-> [!NOTE]
-> The path in quotes is an **XPath** expression, the standard way to point to parts of an XML document:
->
-> - `/Customers/Customer` — all `Customer` elements inside the root element `Customers`.
-> - `@FirstName` — the `FirstName` attribute. The `@` marks an attribute.
-
-To get one value, we must say **which** one. Put the path in parentheses and add the position in square brackets: `[1]` is the first value, `[2]` the second:
+The `.value()` method reads **one** value from XML and converts it to a SQL type. The document has two customers, so we must say **which** first name we want: we write the path in parentheses and add the position in square brackets, `[1]` for the first value and `[2]` for the second:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -624,8 +600,8 @@ DECLARE @Customers xml = N'
 </Customers>';
 
 SELECT
-    @Customers.value('(/Customers/Customer/@FirstName)[1]', 'nvarchar(50)') AS FirstCustomer,  -- NEW: [1]
-    @Customers.value('(/Customers/Customer/@FirstName)[2]', 'nvarchar(50)') AS SecondCustomer; -- NEW: [2]
+    @Customers.value('(/Customers/Customer/@FirstName)[1]', 'nvarchar(50)') AS FirstCustomer,
+    @Customers.value('(/Customers/Customer/@FirstName)[2]', 'nvarchar(50)') AS SecondCustomer;
 ```
 
 Result:
@@ -634,9 +610,36 @@ Result:
 |---|---|
 | Nina | Ivan |
 
-This works, but it does not give us rows. Every customer needs a separate call and a separate column, and we do not know in advance how many customers the document contains. A position that does not exist, such as `[3]`, simply returns `NULL`.
+> [!NOTE]
+> The path in quotes is an **XPath** expression, the standard way to point to parts of an XML document:
+>
+> - `/Customers/Customer` — all `Customer` elements inside the root element `Customers`.
+> - `@FirstName` — the `FirstName` attribute. The `@` marks an attribute.
+> - `(...)[1]` — the first value that the path in parentheses returns.
 
-### Step 2 – One row per customer with `.nodes()`
+This works, but it is not practical. Every customer needs a separate call and a separate column, and we do not know in advance how many customers the document contains. To read every customer this way, we would need a loop: count the customers, then call `.value()` for position 1, 2, 3, … SQL works best with **sets**, not loops. We want all customers at once, as rows.
+
+### Step 2 – Remove the position
+
+Let's try the obvious idea: remove the position, so that the path returns all first names:
+
+```sql
+DECLARE @Customers xml = N'
+<Customers>
+    <Customer FirstName="Nina" LastName="Novak" Email="nina.novak@example.com" />
+    <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
+</Customers>';
+
+SELECT @Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)') AS FirstName; -- NEW: no position
+```
+
+The query fails:
+
+*"XQuery [value()]: 'value()' requires a singleton (or empty sequence), found operand of type 'xdt:untypedAtomic \*'"*
+
+In plain words: **`.value()` always returns exactly one value, but this path can return many.** `.value()` cannot turn a document into rows. For that we need another method.
+
+### Step 3 – One row per customer with `.nodes()`
 
 The `.nodes()` method turns every element that matches a path into a **row**. It returns a table, so it is used in the `FROM` clause:
 
@@ -653,7 +656,7 @@ The `.nodes()` method turns every element that matches a path into a **row**. It
 - The table has **one column**, and each row holds one `Customer` element.
 - We **must** name the table and its column: `AS tbl(col)`. The names are our choice.
 
-In a row, `tbl.col` is **one** customer, and `@FirstName` means "the `FirstName` attribute of this customer". An element cannot have the same attribute twice, so this path returns exactly one value, and no `[1]` is needed:
+In a row, `tbl.col` is **one** customer, and `@FirstName` means "the `FirstName` attribute of this customer". An element cannot have the same attribute twice, so this path returns exactly one value, and no position is needed:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -676,9 +679,9 @@ Result:
 
 The query does not depend on the number of customers: `.nodes()` returns as many rows as there are `Customer` elements.
 
-### Step 3 – Read all columns
+### Step 4 – Read all columns
 
-The query is the same as in Step 2, with two more `.value()` calls:
+The query is the same as in Step 3, with two more `.value()` calls:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -728,7 +731,7 @@ This process is called **XML shredding**.
 > FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
 > ```
 >
-> Each row shows one `<Customer ... />` element, as in the diagram in Step 2. This is useful when a path returns fewer rows than you expect.
+> Each row shows one `<Customer ... />` element, as in the diagram in Step 3. This is useful when a path returns fewer rows than you expect.
 
 ## 4.3 Passing XML to a Stored Procedure
 
@@ -1344,7 +1347,7 @@ Result:
 |---|
 | NULL |
 
-The root of this document is an array, not an object, so `$.FirstName` matches nothing and `JSON_VALUE` returns `NULL`, without an error. This is different from XML: in Section 4.2, Step 1, `.value()` raised an error for a path that could return several values. Here, the result is simply `NULL`, which is easy to miss. We could name one element by its index, as with `[1]` in XML. Note that JSON counts from 0: `$[0].FirstName` returns `Nina`, but we would need a separate call for every element, and we do not know in advance how many elements the array has.
+The root of this document is an array, not an object, so `$.FirstName` matches nothing and `JSON_VALUE` returns `NULL`, without an error. This is different from XML: in Section 4.2, Step 2, `.value()` raised an error for a path that could return several values. Here, the result is simply `NULL`, which is easy to miss. We could name one element by its index, as with `[1]` in XML. Note that JSON counts from 0: `$[0].FirstName` returns `Nina`, but we would need a separate call for every element, and we do not know in advance how many elements the array has.
 
 ## 5.3 Converting JSON Arrays into Rows – OPENJSON
 
@@ -1416,7 +1419,7 @@ The `WITH` clause defines, for every column:
 
 For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named `FirstName`, convert its value to `nvarchar(50)`, and read it from the `FirstName` property.
 
-**The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 3.
+**The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 4.
 
 > [!WARNING]
 > **JSON property names are case-sensitive.** The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row — without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`.

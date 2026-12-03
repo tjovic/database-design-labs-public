@@ -736,10 +736,7 @@ This process is called **XML shredding**.
 >
 > `.nodes()` gives one row per element, and `.value()` with a path that starts with `@` reads the attributes of that element.
 
-> [!WARNING]
-> **XML names are case-sensitive.** The path `/customers/customer` does not match `<Customers><Customer>`, so the query returns **no rows** — without an error. Similarly, a misspelled attribute such as `@Firstname` returns `NULL`.
->
-> If you get an empty result or unexpected `NULL` values, first check the letter case of every element and attribute name.
+XML names are **case-sensitive**. The path `/customers/customer` does not match `<Customers><Customer>`, so the query returns no rows, without an error, and a misspelled attribute such as `@Firstname` returns `NULL`. If you get an empty result or unexpected `NULL` values, first check the letter case of every name.
 
 > [!TIP]
 > **How do I see what `.nodes()` returned?** `SELECT *` does not work: the column `col` can be used only through an XML method. Use a third method, `.query('.')`, which returns the current element (`.`) as XML:

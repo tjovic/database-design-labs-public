@@ -630,7 +630,7 @@ This gives the table we want, but it is not practical. Two customers with three 
 
 ### Step 2 – Remove the position
 
-Let's try the obvious idea: remove the position, so that the path returns all first names:
+Let's try the obvious idea: keep one `SELECT` from Step 1, but remove the parentheses and the position, so that each path points to **all** customers:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -639,14 +639,17 @@ DECLARE @Customers xml = N'
     <Customer FirstName="Ivan" LastName="Horvat" Email="ivan.horvat@example.com" />
 </Customers>';
 
-SELECT @Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)') AS FirstName; -- NEW: no position
+SELECT
+    @Customers.value('/Customers/Customer/@FirstName', 'nvarchar(50)') AS FirstName, -- NEW: no position
+    @Customers.value('/Customers/Customer/@LastName', 'nvarchar(50)') AS LastName,
+    @Customers.value('/Customers/Customer/@Email', 'nvarchar(50)') AS Email;
 ```
 
 The query fails:
 
 *"XQuery [value()]: 'value()' requires a singleton (or empty sequence), found operand of type 'xdt:untypedAtomic \*'"*
 
-In plain words: **`.value()` always returns exactly one value, but this path can return many.** `.value()` cannot turn a document into rows. For that we need another method.
+In plain words: **`.value()` always returns exactly one value, but these paths can return many**, one for each customer. `.value()` cannot turn a document into rows. For that we need another method.
 
 ### Step 3 – One row per customer with `.nodes()`
 

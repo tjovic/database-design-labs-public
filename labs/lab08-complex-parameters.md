@@ -1047,11 +1047,6 @@ Result:
 
 The result is the same as in Section 4.2, Step 4: only the way the values are written in the XML is different.
 
-| Value stored as | Path in `.value()` |
-|---|---|
-| Attribute: `<Customer FirstName="Nina" />` | `'@FirstName'` |
-| Child element: `<Customer><FirstName>Nina</FirstName></Customer>` | `'(FirstName)[1]'` |
-
 ### Step 2 – Text of the element itself
 
 An element can also have an attribute **and** text at the same time. Unlike the customers in Section 4.2, this element has text, so it cannot use the short form `<City ... />`. It needs a start tag and an end tag, and the attribute is written inside the start tag:
@@ -1089,10 +1084,19 @@ Result:
 | Split | 21000 |
 | Osijek | 31000 |
 
-In each row, `tbl.col` is one `City` element:
+In each row, `tbl.col` is one `City` element: `.` reads its text, and `@PostalCode` reads its attribute. Neither needs `[1]`.
 
-- `.` reads the text of that element. It is always one value, so no `[1]` is needed.
-- `@PostalCode` reads its attribute.
+### Summary – when is `[1]` needed?
+
+In every row, `tbl.col` is the element returned by `.nodes()`, and the path in `.value()` starts from that element:
+
+| Path in `.value()` | Points to | How many can there be? | `[1]` needed? |
+|---|---|---|---|
+| `'.'` | the element itself | always one | No |
+| `'@PostalCode'` | an attribute of the element | zero or one | No |
+| `'(FirstName)[1]'` | a child element | zero, one, or more | **Yes** |
+
+`[1]` is needed only when the path goes **down** to a child element.
 
 ## 4.6 Generating XML with FOR XML PATH
 

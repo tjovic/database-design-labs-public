@@ -1308,6 +1308,9 @@ SQL Server can read JSON, convert it into relational rows, and generate JSON fro
 
 In this section, we will learn how to use JSON as a stored procedure parameter.
 
+> [!TIP]
+> For a short introduction to JSON, its syntax, and how it compares with XML, see [Part 2 of the XML and JSON Primer](../XML-JSON-PRIMER.md#part-2--json).
+
 ## 5.1 What Is JSON?
 
 JSON is a text-based format for representing structured data.
@@ -2204,12 +2207,6 @@ GO
 
 The body of the procedure is the same as in Sections 4.4 and 5.5: insert the header, read `SCOPE_IDENTITY()`, then insert all items with one `INSERT ... SELECT`. Only the input is new: the header arrives as three scalar parameters, and the items arrive as typed rows in `@Lines`, so the procedure reads them with a plain `FROM @Lines`.
 
-| | 4.4 – XML | 5.5 – JSON | 6.4 – TVP |
-|---|---|---|---|
-| Header | `.value()` reads three attributes | `JSON_VALUE` reads three properties | Three scalar parameters |
-| Items | `.nodes('/Invoice/Lines/Line')` and `.value()` | `OPENJSON(@Json, '$.Invoice.Lines') WITH (...)` | `FROM @Lines` |
-| Data types checked | When the procedure shreds the XML | When the procedure shreds the JSON | When the caller fills the TVP |
-
 The same simplified mapping as in Section 4.4 applies: `UnitPrice` becomes `InitialPrice`, `Discount` is `0`, and `TotalPrice` is `Quantity * UnitPrice`.
 
 As in Sections 4.4 and 5.5, if inserting the items fails, the invoice header remains in the database; Lab 9 fixes this with a transaction.
@@ -2283,6 +2280,16 @@ Anything else, for example a missing column           ───►  error: the p
 The rows travel as **typed values, not text**: each value travels in its own data type, so `199.00` arrives as a `money` value, not as the characters `1`, `9`, `9`, `.`, `0`, `0`. SQL Server does not have to split or convert anything, as it did with `STRING_SPLIT`, XML, and JSON, and no value can ever become SQL code.
 
 The table type is a contract between the application and the procedure: if you add a column to `dbo.InvoiceLineInput`, every application that fills it must change too.
+
+### Comparing the three versions
+
+We have now inserted the same invoice in three ways. The procedure body is the same; only the way the input arrives is different:
+
+| | 4.4 – XML | 5.5 – JSON | 6.4 – TVP |
+|---|---|---|---|
+| Header | `.value()` reads three attributes | `JSON_VALUE` reads three properties | Three scalar parameters |
+| Items | `.nodes('/Invoice/Lines/Line')` and `.value()` | `OPENJSON(@Json, '$.Invoice.Lines') WITH (...)` | `FROM @Lines` |
+| Data types checked | When the procedure shreds the XML | When the procedure shreds the JSON | When the caller fills the TVP |
 
 ## 6.5 Advantages and Limitations of TVPs
 

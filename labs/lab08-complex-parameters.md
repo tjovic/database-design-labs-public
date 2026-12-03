@@ -590,7 +590,9 @@ SQL Server reads XML with **methods** of the `xml` data type. A method belongs t
 
 ### Step 1 – Read one value with `.value()`
 
-The `.value()` method reads **one** value from XML and converts it to a SQL type. The document has two customers, so we must say **which** first name we want: we write the path in parentheses and add the position in square brackets, `[1]` for the first value and `[2]` for the second:
+The `.value()` method reads **one** value from XML and converts it to a SQL type. The document has two customers, so we must say **which** customer we mean: we write the path to the customers in parentheses and add the position in square brackets, `[1]` for the first customer and `[2]` for the second. Then `/@FirstName` reads the attribute of that customer.
+
+To build our table, each customer needs its own `SELECT` with one `.value()` call for each column, and `UNION ALL` combines the rows:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -600,24 +602,31 @@ DECLARE @Customers xml = N'
 </Customers>';
 
 SELECT
-    @Customers.value('(/Customers/Customer/@FirstName)[1]', 'nvarchar(50)') AS FirstCustomer,
-    @Customers.value('(/Customers/Customer/@FirstName)[2]', 'nvarchar(50)') AS SecondCustomer;
+    @Customers.value('(/Customers/Customer)[1]/@FirstName', 'nvarchar(50)') AS FirstName,
+    @Customers.value('(/Customers/Customer)[1]/@LastName', 'nvarchar(50)') AS LastName,
+    @Customers.value('(/Customers/Customer)[1]/@Email', 'nvarchar(50)') AS Email
+UNION ALL
+SELECT
+    @Customers.value('(/Customers/Customer)[2]/@FirstName', 'nvarchar(50)'),
+    @Customers.value('(/Customers/Customer)[2]/@LastName', 'nvarchar(50)'),
+    @Customers.value('(/Customers/Customer)[2]/@Email', 'nvarchar(50)');
 ```
 
 Result:
 
-| FirstCustomer | SecondCustomer |
-|---|---|
-| Nina | Ivan |
+| FirstName | LastName | Email |
+|---|---|---|
+| Nina | Novak | nina.novak@example.com |
+| Ivan | Horvat | ivan.horvat@example.com |
 
 > [!NOTE]
 > The path in quotes is an **XPath** expression, the standard way to point to parts of an XML document:
 >
 > - `/Customers/Customer` — all `Customer` elements inside the root element `Customers`.
+> - `(/Customers/Customer)[1]` — the first of those `Customer` elements.
 > - `@FirstName` — the `FirstName` attribute. The `@` marks an attribute.
-> - `(...)[1]` — the first value that the path in parentheses returns.
 
-This works, but it is not practical. Every customer needs a separate call and a separate column, and we do not know in advance how many customers the document contains. To read every customer this way, we would need a loop: count the customers, then call `.value()` for position 1, 2, 3, … SQL works best with **sets**, not loops. We want all customers at once, as rows.
+This gives the table we want, but it is not practical. Two customers with three columns already need six `.value()` calls, every new customer needs another `SELECT`, and we do not know in advance how many customers the document contains. To read every customer this way, we would need a loop: count the customers, then read position 1, 2, 3, … SQL works best with **sets**, not loops. We want all customers at once, as rows.
 
 ### Step 2 – Remove the position
 

@@ -240,7 +240,7 @@ A common, balanced style uses attributes for identifiers and elements for the co
 Notice the `Items` wrapper element. It groups the repeating `Item` elements and makes it obvious where the collection begins and ends.
 
 > [!NOTE]
-> Lab 08 uses both styles. Section 4.5 shows how the choice affects the way a value is read: `@Name` for an attribute, `.` for element text.
+> Lab 08 uses both styles. Section 4.5 shows how the choice affects the way a value is read: `@Name` for an attribute, `(Name)[1]` for a child element, and `.` for the text of the element itself.
 
 **The same question as in relational design.** Deciding between an attribute and an element is the question you ask when you design tables: *can this value repeat?*
 

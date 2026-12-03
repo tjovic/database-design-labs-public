@@ -971,14 +971,85 @@ As noted in Section 1.2, if inserting the items fails, the invoice header remain
 
 ## 4.5 Reading Element Text
 
-So far, every value was stored in an **attribute**. An element can also store a value as its **text**, and it can have both at the same time:
+So far, every value was stored in an **attribute**. The [XML and JSON Primer](../XML-JSON-PRIMER.md#15-elements-or-attributes) shows the other style: each value in its own **child element**. This section reads that style, and an element that has both an attribute and text.
+
+### Step 1 – Values in child elements
+
+The customers from Section 4.2, written with child elements:
+
+```sql
+DECLARE @Customers xml = N'
+<Customers>
+    <Customer>
+        <FirstName>Nina</FirstName>
+        <LastName>Novak</LastName>
+        <Email>nina.novak@example.com</Email>
+    </Customer>
+    <Customer>
+        <FirstName>Ivan</FirstName>
+        <LastName>Horvat</LastName>
+        <Email>ivan.horvat@example.com</Email>
+    </Customer>
+</Customers>';
+
+SELECT
+    tbl.col.value('FirstName', 'nvarchar(50)') AS FirstName -- NEW: child element, no @
+FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
+```
+
+The query fails with the same error as in Section 4.2, Step 2: *"'value()' requires a singleton"*.
+
+The reason is the difference between an attribute and an element. An element cannot have the same attribute twice, so `@FirstName` is always one value. A **child element can repeat** — a customer could have two `<Email>` elements — so the path `FirstName` could return several values. As in Section 4.2, Step 1, we say which one we want with `[1]`:
+
+```sql
+DECLARE @Customers xml = N'
+<Customers>
+    <Customer>
+        <FirstName>Nina</FirstName>
+        <LastName>Novak</LastName>
+        <Email>nina.novak@example.com</Email>
+    </Customer>
+    <Customer>
+        <FirstName>Ivan</FirstName>
+        <LastName>Horvat</LastName>
+        <Email>ivan.horvat@example.com</Email>
+    </Customer>
+</Customers>';
+
+SELECT
+    tbl.col.value('(FirstName)[1]', 'nvarchar(50)') AS FirstName, -- NEW: (FirstName)[1]
+    tbl.col.value('(LastName)[1]', 'nvarchar(50)') AS LastName,
+    tbl.col.value('(Email)[1]', 'nvarchar(50)') AS Email
+FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
+```
+
+Result:
+
+| FirstName | LastName | Email |
+|---|---|---|
+| Nina | Novak | nina.novak@example.com |
+| Ivan | Horvat | ivan.horvat@example.com |
+
+The result is the same as in Section 4.2, Step 4: only the way the values are written in the XML is different.
+
+| Value stored as | Path in `.value()` |
+|---|---|
+| Attribute: `<Customer FirstName="Nina" />` | `'@FirstName'` |
+| Child element: `<Customer><FirstName>Nina</FirstName></Customer>` | `'(FirstName)[1]'` |
+
+### Step 2 – Text of the element itself
+
+An element can also have an attribute **and** text at the same time:
 
 ```text
 <City PostalCode="10000">Zagreb</City>
       └───────┬────────┘ └─┬──┘
-              │            └── element text: read with .
-              └── attribute: read with @PostalCode
+              │            │
+              │            └── element text: read with '.'
+              └── attribute: read with '@PostalCode'
 ```
+
+This time `.nodes()` returns the `City` elements themselves, so the value we want is the text of the element in the row, not of a child element. In a path, a dot (`.`) means **this element**, and `.value('.')` returns its text:
 
 ```sql
 DECLARE @Cities xml = N'
@@ -989,7 +1060,7 @@ DECLARE @Cities xml = N'
 </Cities>';
 
 SELECT
-    tbl.col.value('.', 'nvarchar(50)') AS CityName,
+    tbl.col.value('.', 'nvarchar(50)') AS CityName,              -- NEW: . = this element
     tbl.col.value('@PostalCode', 'nvarchar(10)') AS PostalCode
 FROM @Cities.nodes('/Cities/City') AS tbl(col);
 ```
@@ -1004,7 +1075,7 @@ Result:
 
 In each row, `tbl.col` is one `City` element:
 
-- `.` reads the text of that element.
+- `.` reads the text of that element. It is always one value, so no `[1]` is needed.
 - `@PostalCode` reads its attribute.
 
 ## 4.6 Generating XML with FOR XML PATH

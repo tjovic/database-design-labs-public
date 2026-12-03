@@ -1001,7 +1001,20 @@ FROM @Customers.nodes('/Customers/Customer') AS tbl(col);
 
 The query fails with the same error as in Section 4.2, Step 2: *"'value()' requires a singleton"*.
 
-The reason is the difference between an attribute and an element. An element cannot have the same attribute twice, so `@FirstName` is always one value. A **child element can repeat** — a customer could have two `<Email>` elements — so a path such as `FirstName` could return several values. As in Section 4.2, Step 1, we say which one we want with `[1]`:
+Why did `@Email` work in Section 4.2, but `Email` does not work here?
+
+- An **attribute** can appear only once in an element, so `@Email` is always one value.
+- A **child element** can repeat. A customer with two e-mail addresses, for example, is valid XML:
+
+```xml
+<Customer>
+    <FirstName>Nina</FirstName>
+    <Email>nina.novak@example.com</Email>
+    <Email>nina@work.example.com</Email>
+</Customer>
+```
+
+SQL Server cannot know in advance that every customer has only one `Email`, so `.value()` refuses the path. The same rule applies to `FirstName` and `LastName`: any child element could repeat. As in Section 4.2, Step 1, we say which one we want with `[1]`:
 
 ```sql
 DECLARE @Customers xml = N'

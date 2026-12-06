@@ -216,22 +216,19 @@ Both return `1500`. They differ only on an empty input:
 
 ## 2.1 The algorithm
 
-`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right), and groups repeatedly — dropping the rightmost column each time — until it reaches the grand total:
+`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right). It groups by all of them, then drops the rightmost column and groups again, and repeats until no column is left — the grand total. The results of all these groupings are stacked into one result.
 
-```text
-GROUP BY ROLLUP (a, b, c)
+`ROLLUP (Country, City)` gives three grouping levels:
 
-is equivalent to:
+| Level | The same as | Rows |
+|---|---|---|
+| `(Country, City)` | `GROUP BY Country, City` | one per city |
+| `(Country)` | `GROUP BY Country` | one per country |
+| `()` | no `GROUP BY` | the grand total |
 
-  GROUP BY (a, b, c)     -- full detail
-  GROUP BY (a, b)        -- drop the rightmost column
-  GROUP BY (a)           -- drop another
-  GROUP BY ()            -- grand total
-```
+These are exactly the three parts of the `UNION ALL` query in Section 1.1.
 
-Four grouping levels for three columns: start on the left with everything, peel off the rightmost column, group again, repeat until you're grouping by nothing.
-
-For two columns, `ROLLUP (Country, City)` gives `(Country, City)`, `(Country)`, and `()` — exactly the three levels of the report in Section 1.
+With three columns, `ROLLUP (a, b, c)` gives four levels: `(a, b, c)`, `(a, b)`, `(a)`, and `()`. Drop the rightmost column, group again, repeat.
 
 ## 2.2 Demo: the same report in one query
 
@@ -254,13 +251,9 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
-These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, reading the table once. Three kinds of row come back:
+These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, reading the table once. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
 
-| Row shape | Meaning |
-|---|---|
-| `Country` and `City` both filled in | Detail — revenue for that one city |
-| `Country` filled in, `City` is `NULL` | Subtotal — revenue for that whole country |
-| Both `Country` and `City` are `NULL` | Grand total — revenue across everything |
+![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
 
 ## 2.3 The NULL warning
 
@@ -295,17 +288,17 @@ You cannot tell these apart from the value alone. Section 5 shows the problem an
 `CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it produces every possible combination of the grouping columns:
 
 ```text
-GROUP BY CUBE (a, b, c)
+CUBE (a, b, c) gives these grouping levels:
 
-is equivalent to:
-
-  GROUP BY (a, b, c)
-  GROUP BY (a, b)   GROUP BY (a, c)   GROUP BY (b, c)
-  GROUP BY (a)      GROUP BY (b)      GROUP BY (c)
-  GROUP BY ()
+  (a, b, c)                   all three columns
+  (a, b)   (a, c)   (b, c)    any two
+  (a)      (b)      (c)       any one
+  ()                          none: the grand total
 
 8 grouping levels for 3 columns. For n columns: 2^n levels.
 ```
+
+Each level is one `GROUP BY` with those columns; `()` is no `GROUP BY` at all.
 
 `ROLLUP` with three columns gave four levels; `CUBE` gives eight. The difference is the "middle" combinations `CUBE` includes — group by `(b, c)` while skipping `a` entirely, group by just `b`, and so on. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations.
 

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">The rows of ROLLUP (Country, City)</title>
+  <desc id="svgDesc">The seven rows of GROUP BY ROLLUP (Country, City), colored by grouping level. Four city rows come from GROUP BY Country, City; two country subtotals come from GROUP BY Country, with City rolled away to NULL; one grand total comes from grouping by nothing, with both columns rolled away to NULL. ORDER BY Country, City puts the NULL rows first.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1240" height="680" fill="#ffffff"/>
+  <rect x="30" y="30" width="1180" height="620" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="385.0" y="52" width="470" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="620.0" y="80" text-anchor="middle" fill="#334155">ONE RESULT, THREE GROUPINGS</text>
+  <text class="mono body" x="70" y="122" text-anchor="start" fill="#334155" style="font-weight:700;font-size:16px;" xml:space="preserve">GROUP BY ROLLUP (Country, City)</text>
+  <text class="mono body" x="70" y="146" text-anchor="start" fill="#334155" style="font-weight:700;font-size:16px;" xml:space="preserve">ORDER BY Country, City</text>
+  <rect x="70" y="176" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="155.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">Country</text>
+  <rect x="244" y="176" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="329.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">City</text>
+  <rect x="418" y="176" width="130" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="483.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">Revenue</text>
+  <rect x="70" y="222" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="82" y="248.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="244" y="222" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="248.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="222" width="130" height="40" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font body" x="536" y="248.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">1500</text>
+  <path class="arrow" d="M554 242.0 L582 242.0" stroke="#6d28d9" stroke-width="2"/>
+  <rect x="588" y="225" width="300" height="34" rx="17" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="mono" x="738" y="248.0" text-anchor="middle" style="fill:#6d28d9;font-weight:700;font-size:15px">no GROUP BY</text>
+  <text class="font" x="904" y="248.0" text-anchor="start" style="fill:#6d28d9;font-weight:650;font-size:15px">grand total</text>
+  <rect x="70" y="268" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="82" y="294.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="268" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="294.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="268" width="130" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="536" y="294.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">700</text>
+  <path class="arrow" d="M554 288.0 L582 288.0" stroke="#0369a1" stroke-width="2"/>
+  <rect x="588" y="271" width="300" height="34" rx="17" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="738" y="294.0" text-anchor="middle" style="fill:#0369a1;font-weight:700;font-size:15px">GROUP BY Country</text>
+  <text class="font" x="904" y="294.0" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">country subtotal</text>
+  <rect x="70" y="314" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="340.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="314" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="340.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Split</text>
+  <rect x="418" y="314" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="340.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">400</text>
+  <path class="arrow" d="M554 334.0 L582 334.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="317" width="300" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="738" y="340.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, City</text>
+  <text class="font" x="904" y="340.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: one city</text>
+  <rect x="70" y="360" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="386.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="360" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="386.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Zagreb</text>
+  <rect x="418" y="360" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="386.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">300</text>
+  <path class="arrow" d="M554 380.0 L582 380.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="363" width="300" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="738" y="386.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, City</text>
+  <text class="font" x="904" y="386.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: one city</text>
+  <rect x="70" y="406" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="82" y="432.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="406" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="432.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="406" width="130" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="536" y="432.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">800</text>
+  <path class="arrow" d="M554 426.0 L582 426.0" stroke="#0369a1" stroke-width="2"/>
+  <rect x="588" y="409" width="300" height="34" rx="17" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="738" y="432.0" text-anchor="middle" style="fill:#0369a1;font-weight:700;font-size:15px">GROUP BY Country</text>
+  <text class="font" x="904" y="432.0" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">country subtotal</text>
+  <rect x="70" y="452" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="478.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="452" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="478.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Berlin</text>
+  <rect x="418" y="452" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="478.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">600</text>
+  <path class="arrow" d="M554 472.0 L582 472.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="455" width="300" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="738" y="478.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, City</text>
+  <text class="font" x="904" y="478.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: one city</text>
+  <rect x="70" y="498" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="524.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="498" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="524.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Munich</text>
+  <rect x="418" y="498" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="524.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">200</text>
+  <path class="arrow" d="M554 518.0 L582 518.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="501" width="300" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="738" y="524.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, City</text>
+  <text class="font" x="904" y="524.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: one city</text>
+  <rect x="70" y="558" width="24" height="24" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font" x="106" y="576" text-anchor="start" style="fill:#15803d;font-weight:700;font-size:15px">4 rows: one per city</text>
+  <rect x="440" y="558" width="24" height="24" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font" x="476" y="576" text-anchor="start" style="fill:#0369a1;font-weight:700;font-size:15px">2 rows: one per country</text>
+  <rect x="810" y="558" width="24" height="24" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font" x="846" y="576" text-anchor="start" style="fill:#6d28d9;font-weight:700;font-size:15px">1 row: the grand total</text>
+  <rect x="70" y="598" width="24" height="24" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font body" x="106" y="616" text-anchor="start" fill="#475569" style="font-weight:650;font-size:15px;">NULL: the column was rolled away at this level — it is not part of the grouping</text>
+</svg>

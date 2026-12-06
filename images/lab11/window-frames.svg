@@ -34,27 +34,27 @@
   <rect x="50" y="246" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <text class="font body" x="60" y="271.0" text-anchor="start" fill="#334155" style="font-size:14px;">Patch Kit/8 Patches</text>
   <rect x="253" y="246" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="323" y="271.0" text-anchor="end" fill="#334155" style="font-size:14px;">2.2900</text>
+  <text class="font body" x="323" y="271.0" text-anchor="end" fill="#334155" style="font-size:14px;">2.29</text>
   <rect x="50" y="290" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <text class="font body" x="60" y="315.0" text-anchor="start" fill="#334155" style="font-size:14px;">Road Tire Tube</text>
   <rect x="253" y="290" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="323" y="315.0" text-anchor="end" fill="#334155" style="font-size:14px;">3.9900</text>
+  <text class="font body" x="323" y="315.0" text-anchor="end" fill="#334155" style="font-size:14px;">3.99</text>
   <rect x="50" y="334" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <text class="font body" x="60" y="359.0" text-anchor="start" fill="#334155" style="font-size:14px;">Touring Tire Tube</text>
   <rect x="253" y="334" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="323" y="359.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.9900</text>
+  <text class="font body" x="323" y="359.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.99</text>
   <rect x="50" y="378" width="200" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
   <text class="font body" x="60" y="403.0" text-anchor="start" fill="#334155" style="font-weight:700;font-size:14px;">Mountain Tire Tube</text>
   <rect x="253" y="378" width="80" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-  <text class="font body" x="323" y="403.0" text-anchor="end" fill="#334155" style="font-weight:700;font-size:14px;">4.9900</text>
+  <text class="font body" x="323" y="403.0" text-anchor="end" fill="#334155" style="font-weight:700;font-size:14px;">4.99</text>
   <rect x="50" y="422" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <text class="font body" x="60" y="447.0" text-anchor="start" fill="#334155" style="font-size:14px;">Water Bottle - 30 oz.</text>
   <rect x="253" y="422" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="323" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.9900</text>
+  <text class="font body" x="323" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.99</text>
   <rect x="50" y="466" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
   <text class="font body" x="60" y="491.0" text-anchor="start" fill="#334155" style="font-size:14px;">Bike Wash - Dissolver</text>
   <rect x="253" y="466" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="323" y="491.0" text-anchor="end" fill="#334155" style="font-size:14px;">7.9500</text>
+  <text class="font body" x="323" y="491.0" text-anchor="end" fill="#334155" style="font-size:14px;">7.95</text>
   <text class="mono body" x="50" y="186" text-anchor="start" fill="#334155" style="font-weight:700;font-size:14px;" xml:space="preserve">ORDER BY PriceWithoutVAT</text>
   <text class="font small" x="190" y="538" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:15px;">current row: Mountain Tire Tube</text>
   <text class="font body" x="427.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">Running total</text>
@@ -141,7 +141,7 @@
   <rect x="1178" y="422" width="158" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
   <text class="font body" x="1257.0" y="448.0" text-anchor="middle" fill="#d97706" style="font-weight:800;font-size:17px;">✓</text>
   <rect x="1178" y="466" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font small" x="1257.0" y="538" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">3 rows tie on 4.9900:</text>
+  <text class="font small" x="1257.0" y="538" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">3 rows tie on 4.99:</text>
   <text class="font small" x="1257.0" y="558" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">RANGE takes all of them</text>
   <text class="font small" x="1257.0" y="584" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">LAST_VALUE → Water Bottle</text>
   <text class="font small" x="763.0" y="538" text-anchor="middle" fill="#15803d" style="font-weight:650;font-size:15px;">SUM over the ✓ rows gives a running total, a grand total, a moving sum …</text>

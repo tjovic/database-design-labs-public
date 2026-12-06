@@ -40,9 +40,26 @@ After completing this lab, you should be able to:
 
 ## 1.1 The request
 
-Management asks for a revenue report: revenue for every city, a subtotal for every country, and a grand total.
+Management asks for a revenue report: revenue for every city, a subtotal for every country, and a grand total. They want it to look like this:
 
-With the tools you already know, each level is a separate query. `UNION ALL` stacks them into one result:
+> The result tables in this lab show amounts rounded to two decimal places. SSMS shows more: four for prices, and six for sums of `TotalPrice`.
+
+| Country | City | Revenue |
+|---|---|---:|
+| Croatia | Osijek | 8033930.58 |
+| Croatia | Pula | 7959271.67 |
+| Croatia | Rijeka | 8808797.44 |
+| Croatia | Split | 11539959.82 |
+| Croatia | Zagreb | 9310550.36 |
+| **Croatia** | **Total** | **45652509.87** |
+| ... | ... | ... |
+| **Grand total** | | **109846381.40** |
+
+If you have used a pivot table in Excel, this is its familiar shape: detail rows, a subtotal under each group, and a grand total at the bottom.
+
+It is **one** table. The report goes to Excel, to a reporting tool, or to a grid in an application, and each of them takes a single result and shows its rows in order. Three separate queries would return three separate results, and someone would have to merge them and put every subtotal under the right cities.
+
+With the tools you already know, each level is a separate `GROUP BY`. To get one result, you stack them with `UNION ALL`:
 
 ```sql
 -- Level 1: one row per city
@@ -74,26 +91,12 @@ FROM InvoiceItem ii
 ORDER BY Country, City;
 ```
 
-Result (first 7 of 17 rows):
-
-> The result tables in this lab show amounts rounded to two decimal places. SSMS shows more: four for prices, and six for sums of `TotalPrice`.
-
-| Country | City | Revenue |
-|---|---|---:|
-| NULL | NULL | 109846381.40 |
-| Croatia | NULL | 45652509.87 |
-| Croatia | Osijek | 8033930.58 |
-| Croatia | Pula | 7959271.67 |
-| Croatia | Rijeka | 8808797.44 |
-| Croatia | Split | 11539959.82 |
-| Croatia | Zagreb | 9310550.36 |
-| ... | ... | ... |
-
-The report is correct, but the query is not good:
+The query returns the 17 numbers of the report, but it is not good:
 
 - the same `FROM` and `JOIN`s are written twice, and the grand total is a third query;
 - every level needs its own `SELECT`, so a report with four levels needs four queries;
-- `NULL` fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns.
+- `NULL` fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
+- the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities. Section 5.2 shows how to put the totals at the bottom.
 
 Each part is the same aggregate at a different **grouping level**: `(Country, City)`, `(Country)`, and no grouping columns at all.
 
@@ -172,7 +175,20 @@ GROUP BY ROLLUP (s.Name, c.Name) -- NEW: three levels in one GROUP BY
 ORDER BY s.Name, c.Name;
 ```
 
-Result: the same 17 rows as the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
+Result (first 7 of 17 rows):
+
+| Country | City | Revenue |
+|---|---|---:|
+| NULL | NULL | 109846381.40 |
+| Croatia | NULL | 45652509.87 |
+| Croatia | Osijek | 8033930.58 |
+| Croatia | Pula | 7959271.67 |
+| Croatia | Rijeka | 8808797.44 |
+| Croatia | Split | 11539959.82 |
+| Croatia | Zagreb | 9310550.36 |
+| ... | ... | ... |
+
+These are the same 17 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
 
 | Row shape | Meaning |
 |---|---|

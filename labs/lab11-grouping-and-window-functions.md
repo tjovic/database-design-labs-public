@@ -74,9 +74,9 @@ FROM InvoiceItem ii
 ORDER BY Country, City;
 ```
 
-Result:
+Result (first 7 of 17 rows):
 
-> `TotalPrice` has six decimal places, so SSMS shows six decimals in the sums too. The result tables in this lab round them to two.
+> The result tables in this lab show amounts rounded to two decimal places. SSMS shows more: four for prices, and six for sums of `TotalPrice`.
 
 | Country | City | Revenue |
 |---|---|---:|
@@ -87,16 +87,7 @@ Result:
 | Croatia | Rijeka | 8808797.44 |
 | Croatia | Split | 11539959.82 |
 | Croatia | Zagreb | 9310550.36 |
-| Germany | NULL | 21906402.65 |
-| Germany | Berlin | 6151941.82 |
-| Germany | Dresden | 7196759.42 |
-| Germany | Frankfurt | 8557701.41 |
-| Italy | NULL | 42287468.88 |
-| Italy | Certaldo | 7371640.41 |
-| Italy | Milano | 6436199.16 |
-| Italy | Napoli | 9819896.95 |
-| Italy | Rome | 9008852.92 |
-| Italy | Venice | 9650879.45 |
+| ... | ... | ... |
 
 The report is correct, but the query is not good:
 
@@ -181,20 +172,7 @@ GROUP BY ROLLUP (s.Name, c.Name) -- NEW: three levels in one GROUP BY
 ORDER BY s.Name, c.Name;
 ```
 
-Result (first 7 of 17 rows):
-
-| Country | City | Revenue |
-|---|---|---:|
-| NULL | NULL | 109846381.40 |
-| Croatia | NULL | 45652509.87 |
-| Croatia | Osijek | 8033930.58 |
-| Croatia | Pula | 7959271.67 |
-| Croatia | Rijeka | 8808797.44 |
-| Croatia | Split | 11539959.82 |
-| Croatia | Zagreb | 9310550.36 |
-| ... | ... | ... |
-
-The 17 rows are exactly the rows of the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
+Result: the same 17 rows as the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
 
 | Row shape | Meaning |
 |---|---|
@@ -423,18 +401,13 @@ JOIN InvoiceItem ii ON ii.ProductID = p.IDProduct
 GROUP BY ROLLUP (p.Color);
 ```
 
-Result:
+Result (the first two and the last two of 10 rows):
 
 | Color | InvoiceItems | Revenue |
 |---|---:|---:|
 | NULL | 34145 | 1099318.91 |
 | Bijela | 1429 | 29745.13 |
-| Crna | 30099 | 38247018.63 |
-| Crvena | 13065 | 21623269.54 |
-| Plava | 9044 | 9602850.96 |
-| Srebrna | 10654 | 19777339.95 |
-| Srebrna/Crna | 1517 | 147483.91 |
-| Šarena | 8502 | 649849.16 |
+| ... | ... | ... |
 | Žuta | 12862 | 18669505.22 |
 | NULL | 121317 | 109846381.40 |
 
@@ -459,18 +432,13 @@ GROUP BY ROLLUP (p.Color)
 ORDER BY GROUPING(p.Color), p.Color;
 ```
 
-Result:
+Result (the first two and the last two of 10 rows):
 
 | Color | ColorIsGroupingNull | InvoiceItems | Revenue |
 |---|---:|---:|---:|
 | (no color) | 0 | 34145 | 1099318.91 |
 | Bijela | 0 | 1429 | 29745.13 |
-| Crna | 0 | 30099 | 38247018.63 |
-| Crvena | 0 | 13065 | 21623269.54 |
-| Plava | 0 | 9044 | 9602850.96 |
-| Srebrna | 0 | 10654 | 19777339.95 |
-| Srebrna/Crna | 0 | 1517 | 147483.91 |
-| Šarena | 0 | 8502 | 649849.16 |
+| ... | ... | ... | ... |
 | Žuta | 0 | 12862 | 18669505.22 |
 | ALL | 1 | 121317 | 109846381.40 |
 
@@ -519,19 +487,15 @@ SELECT Name, Color, PriceWithoutVAT,
 FROM Product;
 ```
 
-The grouped query returns 10 rows, one per color. Its `Plava` row is:
-
-| Color | ColorTotal |
-|---|---:|
-| Plava | 24015.6600 |
+The grouped query returns 10 rows, one per color. Its `Plava` row has `ColorTotal` = `24015.66`.
 
 The windowed query returns all 504 products. Every one of the 26 `Plava` products carries the same `ColorTotal`; three of them:
 
 | Name | Color | PriceWithoutVAT | ColorTotal |
 |---|---|---:|---:|
-| Classic Vest, L | Plava | 63.5000 | 24015.6600 |
-| Classic Vest, M | Plava | 63.5000 | 24015.6600 |
-| HL Touring Frame - Blue, 46 | Plava | 1003.9100 | 24015.6600 |
+| Classic Vest, L | Plava | 63.50 | 24015.66 |
+| Classic Vest, M | Plava | 63.50 | 24015.66 |
+| HL Touring Frame - Blue, 46 | Plava | 1003.91 | 24015.66 |
 
 Same aggregate, same partitioning by color. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in this lab is a variation on that one pattern.
 
@@ -613,7 +577,6 @@ NTILE(n)        bucket rows into n groups
 ```sql
 SELECT
     p.Name,
-    p.Color,
     p.PriceWithoutVAT,
     ROW_NUMBER() OVER (ORDER BY p.PriceWithoutVAT DESC) AS RN,
     RANK()       OVER (ORDER BY p.PriceWithoutVAT DESC) AS RK,
@@ -624,22 +587,18 @@ WHERE p.PriceWithoutVAT > 0
 ORDER BY p.PriceWithoutVAT DESC;
 ```
 
-Result (first 12 of 304 rows):
+Result (the first 10 of 304 rows, with the middle of each tie cut):
 
-| Name | Color | PriceWithoutVAT | RN | RK | DR | Quartile |
-|---|---|---:|---:|---:|---:|---:|
-| Road-150 Red, 62 | Crvena | 3578.2700 | 1 | 1 | 1 | 1 |
-| Road-150 Red, 44 | Crvena | 3578.2700 | 2 | 1 | 1 | 1 |
-| Road-150 Red, 48 | Crvena | 3578.2700 | 3 | 1 | 1 | 1 |
-| Road-150 Red, 52 | Crvena | 3578.2700 | 4 | 1 | 1 | 1 |
-| Road-150 Red, 56 | Crvena | 3578.2700 | 5 | 1 | 1 | 1 |
-| Mountain-100 Silver, 38 | Srebrna | 3399.9900 | 6 | 6 | 2 | 1 |
-| Mountain-100 Silver, 42 | Srebrna | 3399.9900 | 7 | 6 | 2 | 1 |
-| Mountain-100 Silver, 44 | Srebrna | 3399.9900 | 8 | 6 | 2 | 1 |
-| Mountain-100 Silver, 48 | Srebrna | 3399.9900 | 9 | 6 | 2 | 1 |
-| Mountain-100 Black, 38 | Crna | 3374.9900 | 10 | 10 | 3 | 1 |
-| Mountain-100 Black, 42 | Crna | 3374.9900 | 11 | 10 | 3 | 1 |
-| Mountain-100 Black, 44 | Crna | 3374.9900 | 12 | 10 | 3 | 1 |
+| Name | PriceWithoutVAT | RN | RK | DR | Quartile |
+|---|---:|---:|---:|---:|---:|
+| Road-150 Red, 62 | 3578.27 | 1 | 1 | 1 | 1 |
+| Road-150 Red, 44 | 3578.27 | 2 | 1 | 1 | 1 |
+| ... | ... | ... | ... | ... | ... |
+| Road-150 Red, 56 | 3578.27 | 5 | 1 | 1 | 1 |
+| Mountain-100 Silver, 38 | 3399.99 | 6 | 6 | 2 | 1 |
+| ... | ... | ... | ... | ... | ... |
+| Mountain-100 Silver, 48 | 3399.99 | 9 | 6 | 2 | 1 |
+| Mountain-100 Black, 38 | 3374.99 | 10 | 10 | 3 | 1 |
 
 The five `Road-150 Red` bikes have the same price. `ROW_NUMBER` still numbers them 1 to 5; `RANK` and `DENSE_RANK` give all five `1`. The next price differs in the two: `RANK` continues with `6` (five rows were ahead), `DENSE_RANK` with `2` (one distinct price was ahead). `NTILE(4)` puts the first 76 of the 304 rows into quartile `1`.
 
@@ -663,14 +622,14 @@ Result (first 8 rows):
 
 | Name | Color | PriceWithoutVAT | RankInColor |
 |---|---|---:|---:|
-| Mountain Bike Socks, M | Bijela | 9.5000 | 1 |
-| Mountain Bike Socks, L | Bijela | 9.5000 | 2 |
-| Racing Socks, M | Bijela | 8.9900 | 3 |
-| Racing Socks, L | Bijela | 8.9900 | 4 |
-| Mountain-100 Black, 38 | Crna | 3374.9900 | 1 |
-| Mountain-100 Black, 42 | Crna | 3374.9900 | 2 |
-| Mountain-100 Black, 44 | Crna | 3374.9900 | 3 |
-| Mountain-100 Black, 48 | Crna | 3374.9900 | 4 |
+| Mountain Bike Socks, M | Bijela | 9.50 | 1 |
+| Mountain Bike Socks, L | Bijela | 9.50 | 2 |
+| Racing Socks, M | Bijela | 8.99 | 3 |
+| Racing Socks, L | Bijela | 8.99 | 4 |
+| Mountain-100 Black, 38 | Crna | 3374.99 | 1 |
+| Mountain-100 Black, 42 | Crna | 3374.99 | 2 |
+| Mountain-100 Black, 44 | Crna | 3374.99 | 3 |
+| Mountain-100 Black, 48 | Crna | 3374.99 | 4 |
 
 Adding `PARTITION BY p.Color` makes `RankInColor` restart at `1` for every new color — "the most expensive Crna product", "the most expensive Plava product", all in one query. The same pattern applies to `RANK`, `DENSE_RANK`, and `NTILE`.
 
@@ -694,7 +653,7 @@ GROUP BY s.Name, c.Name
 ORDER BY Country, RankInCountry;
 ```
 
-Result:
+Result (Croatia and the first row of Germany, out of 13 rows):
 
 | Country | City | Revenue | RankInCountry |
 |---|---|---:|---:|
@@ -704,13 +663,7 @@ Result:
 | Croatia | Osijek | 8033930.58 | 4 |
 | Croatia | Pula | 7959271.67 | 5 |
 | Germany | Frankfurt | 8557701.41 | 1 |
-| Germany | Dresden | 7196759.42 | 2 |
-| Germany | Berlin | 6151941.82 | 3 |
-| Italy | Napoli | 9819896.95 | 1 |
-| Italy | Venice | 9650879.45 | 2 |
-| Italy | Rome | 9008852.92 | 3 |
-| Italy | Certaldo | 7371640.41 | 4 |
-| Italy | Milano | 6436199.16 | 5 |
+| ... | ... | ... | ... |
 
 This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 13 rows. That is why its `ORDER BY` can use `SUM(ii.TotalPrice)` — the same aggregate as in the `SELECT` list.
 
@@ -770,10 +723,10 @@ Result (first 4 of 304 rows):
 
 | Name | PriceWithoutVAT | TotalOfAllPrices |
 |---|---:|---:|
-| LL Mountain Seat Assembly | 133.3400 | 221087.7900 |
-| ML Mountain Seat Assembly | 147.1400 | 221087.7900 |
-| HL Mountain Seat Assembly | 196.9200 | 221087.7900 |
-| LL Road Seat Assembly | 133.3400 | 221087.7900 |
+| LL Mountain Seat Assembly | 133.34 | 221087.79 |
+| ML Mountain Seat Assembly | 147.14 | 221087.79 |
+| HL Mountain Seat Assembly | 196.92 | 221087.79 |
+| LL Road Seat Assembly | 133.34 | 221087.79 |
 
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
@@ -873,11 +826,11 @@ Result (first 5 of 304 rows):
 
 | Name | PriceWithoutVAT | PrevPrice | DeltaFromPrev |
 |---|---:|---:|---:|
-| Patch Kit/8 Patches | 2.2900 | NULL | NULL |
-| Road Tire Tube | 3.9900 | 2.2900 | 1.7000 |
-| Touring Tire Tube | 4.9900 | 3.9900 | 1.0000 |
-| Mountain Tire Tube | 4.9900 | 4.9900 | .0000 |
-| Water Bottle - 30 oz. | 4.9900 | 4.9900 | .0000 |
+| Patch Kit/8 Patches | 2.29 | NULL | NULL |
+| Road Tire Tube | 3.99 | 2.29 | 1.70 |
+| Touring Tire Tube | 4.99 | 3.99 | 1.00 |
+| Mountain Tire Tube | 4.99 | 4.99 | .0000 |
+| Water Bottle - 30 oz. | 4.99 | 4.99 | .0000 |
 
 `PrevPrice` is the previous product's price on every row; the first row's `PrevPrice` is `NULL`, because nothing precedes it — that's `LAG`'s default at the edge of a partition. `DeltaFromPrev` is how much more this product costs than the one before it. "Compare each row to the one before it" is one of the most common analytical patterns in real code.
 
@@ -897,9 +850,9 @@ Result (first 3 of 304 rows):
 
 | Name | PriceWithoutVAT | NextPrice |
 |---|---:|---:|
-| Patch Kit/8 Patches | 2.2900 | 3.9900 |
-| Road Tire Tube | 3.9900 | 4.9900 |
-| Touring Tire Tube | 4.9900 | 4.9900 |
+| Patch Kit/8 Patches | 2.29 | 3.99 |
+| Road Tire Tube | 3.99 | 4.99 |
+| Touring Tire Tube | 4.99 | 4.99 |
 
 Same idea, mirrored: the last row's `NextPrice` is `NULL`, since nothing follows it. Common use: "when does the next event happen after this one" — timestamps, schedules, version history.
 
@@ -919,10 +872,10 @@ Result (first 4 of 304 rows):
 
 | Name | PriceWithoutVAT | CheapestProduct |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.2900 | Patch Kit/8 Patches |
-| Road Tire Tube | 3.9900 | Patch Kit/8 Patches |
-| Touring Tire Tube | 4.9900 | Patch Kit/8 Patches |
-| Mountain Tire Tube | 4.9900 | Patch Kit/8 Patches |
+| Patch Kit/8 Patches | 2.29 | Patch Kit/8 Patches |
+| Road Tire Tube | 3.99 | Patch Kit/8 Patches |
+| Touring Tire Tube | 4.99 | Patch Kit/8 Patches |
+| Mountain Tire Tube | 4.99 | Patch Kit/8 Patches |
 
 Every row shows the name of the cheapest product — the first row of the ordered window. `LAST_VALUE` looks symmetric, but is not, with default settings:
 
@@ -939,12 +892,12 @@ Result (first 4 of 304 rows):
 
 | Name | PriceWithoutVAT | LastValueDefault |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.2900 | Patch Kit/8 Patches |
-| Road Tire Tube | 3.9900 | Road Tire Tube |
-| Touring Tire Tube | 4.9900 | Water Bottle - 30 oz. |
-| Mountain Tire Tube | 4.9900 | Water Bottle - 30 oz. |
+| Patch Kit/8 Patches | 2.29 | Patch Kit/8 Patches |
+| Road Tire Tube | 3.99 | Road Tire Tube |
+| Touring Tire Tube | 4.99 | Water Bottle - 30 oz. |
+| Mountain Tire Tube | 4.99 | Water Bottle - 30 oz. |
 
-`LastValueDefault` is not the most expensive product. It is "the last value seen so far". The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4), so the window ends at the current row: on the first two rows, `LastValueDefault` is the row's own `Name`. On the rows priced `4.9900`, it is `Water Bottle - 30 oz.`, the last of the products with that price — with `RANGE`, "current row" includes every row that ties on the `ORDER BY` value (Section 10.1).
+`LastValueDefault` is not the most expensive product. It is "the last value seen so far". The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4), so the window ends at the current row: on the first two rows, `LastValueDefault` is the row's own `Name`. On the rows priced `4.99`, it is `Water Bottle - 30 oz.`, the last of the products with that price — with `RANGE`, "current row" includes every row that ties on the `ORDER BY` value (Section 10.1).
 
 The fix is an explicit frame covering the whole partition:
 
@@ -965,10 +918,10 @@ Result (first 4 of 304 rows):
 
 | Name | PriceWithoutVAT | ActuallyMostExpensive |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.2900 | Road-150 Red, 56 |
-| Road Tire Tube | 3.9900 | Road-150 Red, 56 |
-| Touring Tire Tube | 4.9900 | Road-150 Red, 56 |
-| Mountain Tire Tube | 4.9900 | Road-150 Red, 56 |
+| Patch Kit/8 Patches | 2.29 | Road-150 Red, 56 |
+| Road Tire Tube | 3.99 | Road-150 Red, 56 |
+| Touring Tire Tube | 4.99 | Road-150 Red, 56 |
+| Mountain Tire Tube | 4.99 | Road-150 Red, 56 |
 
 Now the window covers the whole partition, and every row shows a product with the highest price. Five products share that price, so which of them appears depends on the order of the tied rows.
 
@@ -1054,11 +1007,11 @@ Result (first 5 of 304 rows):
 
 | Name | PriceWithoutVAT | Moving3Avg |
 |---|---:|---:|
-| Patch Kit/8 Patches | 2.2900 | 2.2900 |
-| Road Tire Tube | 3.9900 | 3.1400 |
-| Touring Tire Tube | 4.9900 | 3.7566 |
-| Mountain Tire Tube | 4.9900 | 4.6566 |
-| Water Bottle - 30 oz. | 4.9900 | 4.9900 |
+| Patch Kit/8 Patches | 2.29 | 2.29 |
+| Road Tire Tube | 3.99 | 3.14 |
+| Touring Tire Tube | 4.99 | 3.76 |
+| Mountain Tire Tube | 4.99 | 4.66 |
+| Water Bottle - 30 oz. | 4.99 | 4.99 |
 
 The first row's window has just 1 row (nothing precedes it), so the average equals that row's own price. The second row's window has 2 rows; the third row onward, 3. This is the standard shape for smoothing a time series with a moving average.
 

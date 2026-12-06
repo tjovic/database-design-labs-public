@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">The three pieces of OVER</title>
-  <desc id="svgDesc">PARTITION BY splits the rows into independent groups, ORDER BY orders the rows inside each group, and the frame decides which rows the current row sees. For Headlights - Dual-Beam, a running-total frame covers the first two rows of Svjetla, so the sum is 48.98.</desc>
+  <desc id="svgDesc">PARTITION BY splits the rows into independent groups, ORDER BY orders the rows inside each group, and the frame decides which rows the current row sees. For Headlights - Dual-Beam, a running-total frame covers the first two rows of Lights, so the sum is 48.98.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
       <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
@@ -29,7 +29,7 @@
   <text class="font section" x="245.0" y="80" text-anchor="middle" fill="#6d28d9">1 · PARTITION BY</text>
   <text class="mono body" x="245.0" y="110" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">PARTITION BY Subcategory</text>
   <text class="font small" x="245.0" y="138" text-anchor="middle" style="font-weight:600;font-size:15px;">splits the rows into independent groups</text>
-  <text class="font subheading" x="60" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Kacige</text>
+  <text class="font subheading" x="60" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Helmets</text>
   <rect x="60" y="192" width="250" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="185.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
   <rect x="313" y="192" width="110" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
@@ -46,7 +46,7 @@
   <text class="font body" x="70" y="321.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Blue</text>
   <rect x="313" y="300" width="110" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="413" y="321.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
-  <text class="font subheading" x="60" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Svjetla</text>
+  <text class="font subheading" x="60" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
   <rect x="60" y="390" width="250" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="185.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
   <rect x="313" y="390" width="110" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
@@ -68,7 +68,7 @@
   <text class="font section" x="700.0" y="80" text-anchor="middle" fill="#0369a1">2 · ORDER BY</text>
   <text class="mono body" x="700.0" y="110" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">ORDER BY Price</text>
   <text class="font small" x="700.0" y="138" text-anchor="middle" style="font-weight:600;font-size:15px;">orders the rows inside each group</text>
-  <text class="font subheading" x="515" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Kacige</text>
+  <text class="font subheading" x="515" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Helmets</text>
   <rect x="515" y="192" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="535.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
   <rect x="558" y="192" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
@@ -93,7 +93,7 @@
   <text class="font body" x="568" y="321.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Blue</text>
   <rect x="791" y="300" width="90" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="871" y="321.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
-  <text class="font subheading" x="515" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Svjetla</text>
+  <text class="font subheading" x="515" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
   <rect x="515" y="390" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="535.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
   <rect x="558" y="390" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
@@ -125,7 +125,7 @@
   <text class="mono body" x="1155.0" y="104" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:14.5px;" xml:space="preserve">ROWS BETWEEN UNBOUNDED PRECEDING</text>
   <text class="mono body" x="1155.0" y="124" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:14.5px;" xml:space="preserve">AND CURRENT ROW</text>
   <text class="font small" x="1155.0" y="150" text-anchor="middle" style="font-weight:600;font-size:15px;">decides which rows the current row sees</text>
-  <text class="font subheading" x="970" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Svjetla</text>
+  <text class="font subheading" x="970" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
   <rect x="970" y="390" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="990.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
   <rect x="1013" y="390" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
@@ -152,7 +152,7 @@
   <text class="font body" x="1326" y="519.0" text-anchor="end" fill="#334155" style="font-size:14px;">44.99</text>
   <path d="M962 468 L962 504" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/>
   <text class="font body" x="970" y="200" text-anchor="start" fill="#15803d" style="font-weight:700;font-size:15px;">current row: Headlights - Dual-Beam</text>
-  <text class="font body" x="970" y="228" text-anchor="start" fill="#334155" style="font-size:15px;">frame: rows 1 and 2 of Svjetla</text>
+  <text class="font body" x="970" y="228" text-anchor="start" fill="#334155" style="font-size:15px;">frame: rows 1 and 2 of Lights</text>
   <text class="font body" x="970" y="262" text-anchor="start" fill="#334155" style="font-size:15px;">SUM(Price) = 13.99 + 34.99</text>
   <text class="font heading" x="970" y="296" text-anchor="start" fill="#15803d" style="font-weight:700;font-size:24px;">= 48.98</text>
   <text class="font small" x="1155.0" y="560" text-anchor="middle" fill="#15803d" style="font-weight:650;font-size:15px;">the frame moves with the current row</text>

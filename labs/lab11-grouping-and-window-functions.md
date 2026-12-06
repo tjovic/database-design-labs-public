@@ -74,12 +74,12 @@ CREATE TABLE Product
 
 INSERT INTO Product (Name, Subcategory, Price)
 VALUES
-    ('Sport-100 Helmet, Red',        'Kacige',  34.99),
-    ('Sport-100 Helmet, Black',      'Kacige',  34.99),
-    ('Sport-100 Helmet, Blue',       'Kacige',  34.99),
-    ('Taillights - Battery-Powered', 'Svjetla', 13.99),
-    ('Headlights - Dual-Beam',       'Svjetla', 34.99),
-    ('Headlights - Weatherproof',    'Svjetla', 44.99);
+    ('Sport-100 Helmet, Red',        'Helmets', 34.99),
+    ('Sport-100 Helmet, Black',      'Helmets', 34.99),
+    ('Sport-100 Helmet, Blue',       'Helmets', 34.99),
+    ('Taillights - Battery-Powered', 'Lights',  13.99),
+    ('Headlights - Dual-Beam',       'Lights',  34.99),
+    ('Headlights - Weatherproof',    'Lights',  44.99);
 ```
 
 `Sale` holds seven sales in two countries, three cities and two years. Part A builds reports from it.
@@ -98,12 +98,12 @@ VALUES
 
 | IDProduct | Name | Subcategory | Price |
 |---:|---|---|---:|
-| 1 | Sport-100 Helmet, Red | Kacige | 34.99 |
-| 2 | Sport-100 Helmet, Black | Kacige | 34.99 |
-| 3 | Sport-100 Helmet, Blue | Kacige | 34.99 |
-| 4 | Taillights - Battery-Powered | Svjetla | 13.99 |
-| 5 | Headlights - Dual-Beam | Svjetla | 34.99 |
-| 6 | Headlights - Weatherproof | Svjetla | 44.99 |
+| 1 | Sport-100 Helmet, Red | Helmets | 34.99 |
+| 2 | Sport-100 Helmet, Black | Helmets | 34.99 |
+| 3 | Sport-100 Helmet, Blue | Helmets | 34.99 |
+| 4 | Taillights - Battery-Powered | Lights | 13.99 |
+| 5 | Headlights - Dual-Beam | Lights | 34.99 |
+| 6 | Headlights - Weatherproof | Lights | 44.99 |
 
 ---
 
@@ -692,7 +692,7 @@ OVER
 
 A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame (Section 10) defines a sliding window inside the ordered strip.
 
-![The three pieces of OVER on six products: PARTITION BY Subcategory splits them into Kacige and Svjetla; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Headlights - Dual-Beam the sum 13.99 + 34.99 = 48.98](../images/lab11/window-anatomy.svg)
+![The three pieces of OVER on six products: PARTITION BY Subcategory splits them into Helmets and Lights; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Headlights - Dual-Beam the sum 13.99 + 34.99 = 48.98](../images/lab11/window-anatomy.svg)
 
 Which pieces you need depends on the function:
 
@@ -793,12 +793,12 @@ Result:
 
 | Name | Subcategory | Price | RankInSubcategory |
 |---|---|---:|---:|
-| Sport-100 Helmet, Red | Kacige | 34.99 | 1 |
-| Sport-100 Helmet, Black | Kacige | 34.99 | 1 |
-| Sport-100 Helmet, Blue | Kacige | 34.99 | 1 |
-| Headlights - Weatherproof | Svjetla | 44.99 | 1 |
-| Headlights - Dual-Beam | Svjetla | 34.99 | 2 |
-| Taillights - Battery-Powered | Svjetla | 13.99 | 3 |
+| Sport-100 Helmet, Red | Helmets | 34.99 | 1 |
+| Sport-100 Helmet, Black | Helmets | 34.99 | 1 |
+| Sport-100 Helmet, Blue | Helmets | 34.99 | 1 |
+| Headlights - Weatherproof | Lights | 44.99 | 1 |
+| Headlights - Dual-Beam | Lights | 34.99 | 2 |
+| Taillights - Battery-Powered | Lights | 13.99 | 3 |
 
 Adding `PARTITION BY Subcategory` makes the ranking restart at `1` for every subcategory — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern applies to `ROW_NUMBER`, `DENSE_RANK`, and `NTILE`.
 

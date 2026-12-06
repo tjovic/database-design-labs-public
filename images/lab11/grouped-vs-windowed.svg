@@ -36,37 +36,37 @@
   <rect x="50" y="150" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="60" y="173.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Red</text>
   <rect x="293" y="150" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="303" y="173.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <text class="font body" x="303" y="173.0" text-anchor="start" fill="#334155" style="font-size:15px;">Helmets</text>
   <rect x="416" y="150" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="506" y="173.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.99</text>
   <rect x="50" y="190" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="60" y="213.0" text-anchor="start" fill="#334155" style="font-size:15px;">Taillights - Battery-Powered</text>
   <rect x="293" y="190" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="303" y="213.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <text class="font body" x="303" y="213.0" text-anchor="start" fill="#334155" style="font-size:15px;">Lights</text>
   <rect x="416" y="190" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="506" y="213.0" text-anchor="end" fill="#334155" style="font-size:15px;">13.99</text>
   <rect x="50" y="230" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="60" y="253.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Black</text>
   <rect x="293" y="230" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="303" y="253.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <text class="font body" x="303" y="253.0" text-anchor="start" fill="#334155" style="font-size:15px;">Helmets</text>
   <rect x="416" y="230" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="506" y="253.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.99</text>
   <rect x="50" y="270" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="60" y="293.0" text-anchor="start" fill="#334155" style="font-size:15px;">Headlights - Dual-Beam</text>
   <rect x="293" y="270" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="303" y="293.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <text class="font body" x="303" y="293.0" text-anchor="start" fill="#334155" style="font-size:15px;">Lights</text>
   <rect x="416" y="270" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="506" y="293.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.99</text>
   <rect x="50" y="310" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="60" y="333.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Blue</text>
   <rect x="293" y="310" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="303" y="333.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <text class="font body" x="303" y="333.0" text-anchor="start" fill="#334155" style="font-size:15px;">Helmets</text>
   <rect x="416" y="310" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="506" y="333.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.99</text>
   <rect x="50" y="350" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="60" y="373.0" text-anchor="start" fill="#334155" style="font-size:15px;">Headlights - Weatherproof</text>
   <rect x="293" y="350" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="303" y="373.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <text class="font body" x="303" y="373.0" text-anchor="start" fill="#334155" style="font-size:15px;">Lights</text>
   <rect x="416" y="350" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="506" y="373.0" text-anchor="end" fill="#334155" style="font-size:15px;">44.99</text>
   <text class="font small" x="290" y="420" text-anchor="middle" style="font-weight:650;font-size:16px;">six products, two subcategories</text>
@@ -79,11 +79,11 @@
   <rect x="803" y="128" width="160" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
   <text class="font body" x="883.0" y="151.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">SUM(Price)</text>
   <rect x="600" y="168" width="200" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="610" y="191.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <text class="font body" x="610" y="191.0" text-anchor="start" fill="#334155" style="font-size:15px;">Helmets</text>
   <rect x="803" y="168" width="160" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="953" y="191.0" text-anchor="end" fill="#334155" style="font-size:15px;">104.97</text>
   <rect x="600" y="208" width="200" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="610" y="231.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <text class="font body" x="610" y="231.0" text-anchor="start" fill="#334155" style="font-size:15px;">Lights</text>
   <rect x="803" y="208" width="160" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="953" y="231.0" text-anchor="end" fill="#334155" style="font-size:15px;">93.97</text>
   <text class="font subheading" x="1000" y="180" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:18px;">2 rows:</text>
@@ -103,7 +103,7 @@
   <rect x="600" y="474" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="610" y="496.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Red</text>
   <rect x="823" y="474" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="833" y="496.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <text class="font body" x="833" y="496.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmets</text>
   <rect x="936" y="474" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="1011" y="496.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
   <rect x="1024" y="474" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
@@ -111,7 +111,7 @@
   <rect x="600" y="512" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="610" y="534.0" text-anchor="start" fill="#334155" style="font-size:14px;">Taillights - Battery-Powered</text>
   <rect x="823" y="512" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="833" y="534.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <text class="font body" x="833" y="534.0" text-anchor="start" fill="#334155" style="font-size:14px;">Lights</text>
   <rect x="936" y="512" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="1011" y="534.0" text-anchor="end" fill="#334155" style="font-size:14px;">13.99</text>
   <rect x="1024" y="512" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
@@ -119,7 +119,7 @@
   <rect x="600" y="550" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="610" y="572.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Black</text>
   <rect x="823" y="550" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="833" y="572.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <text class="font body" x="833" y="572.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmets</text>
   <rect x="936" y="550" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="1011" y="572.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
   <rect x="1024" y="550" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
@@ -127,7 +127,7 @@
   <rect x="600" y="588" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="610" y="610.0" text-anchor="start" fill="#334155" style="font-size:14px;">Headlights - Dual-Beam</text>
   <rect x="823" y="588" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="833" y="610.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <text class="font body" x="833" y="610.0" text-anchor="start" fill="#334155" style="font-size:14px;">Lights</text>
   <rect x="936" y="588" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="1011" y="610.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
   <rect x="1024" y="588" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
@@ -135,7 +135,7 @@
   <rect x="600" y="626" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="610" y="648.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Blue</text>
   <rect x="823" y="626" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="833" y="648.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <text class="font body" x="833" y="648.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmets</text>
   <rect x="936" y="626" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
   <text class="font body" x="1011" y="648.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.99</text>
   <rect x="1024" y="626" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
@@ -143,7 +143,7 @@
   <rect x="600" y="664" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="610" y="686.0" text-anchor="start" fill="#334155" style="font-size:14px;">Headlights - Weatherproof</text>
   <rect x="823" y="664" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="833" y="686.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <text class="font body" x="833" y="686.0" text-anchor="start" fill="#334155" style="font-size:14px;">Lights</text>
   <rect x="936" y="664" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
   <text class="font body" x="1011" y="686.0" text-anchor="end" fill="#334155" style="font-size:14px;">44.99</text>
   <rect x="1024" y="664" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>

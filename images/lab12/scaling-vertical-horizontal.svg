@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Vertical and horizontal scaling</title>
+  <desc id="svgDesc">Vertical scaling replaces one server with a stronger one, from 1 CPU and 8 GB RAM to 3 CPUs and 24 GB RAM. Horizontal scaling adds more servers of the same size, from one to three.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="560" fill="#ffffff"/>
+  <rect x="30" y="30" width="655" height="500" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="192.5" y="52" width="330" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="357.5" y="80" text-anchor="middle" fill="#0369a1">VERTICAL — SCALE UP</text>
+  <rect x="95" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="107" y="314" width="46" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="107" y="330" width="46" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="107" y="346" width="46" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <circle cx="147" cy="392" r="5" fill="#0369a1"/>
+  <circle cx="131" cy="392" r="5" fill="#38bdf8"/>
+  <text class="font body" x="130.0" y="444" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;">1 CPU · 8 GB RAM</text>
+  <rect x="290" y="240" width="95" height="170" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="302" y="254" width="71" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="302" y="270" width="71" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="302" y="286" width="71" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <circle cx="367" cy="392" r="5" fill="#0369a1"/>
+  <circle cx="351" cy="392" r="5" fill="#38bdf8"/>
+  <text class="font body" x="337.5" y="444" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;">2 CPU · 16 GB RAM</text>
+  <rect x="500" y="170" width="120" height="240" rx="12" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="512" y="184" width="96" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="512" y="200" width="96" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <rect x="512" y="216" width="96" height="8" rx="4" fill="#38bdf8" opacity="0.45"/>
+  <circle cx="602" cy="392" r="5" fill="#0369a1"/>
+  <circle cx="586" cy="392" r="5" fill="#38bdf8"/>
+  <text class="font body" x="560.0" y="444" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;">3 CPU · 24 GB RAM</text>
+  <path d="M185 355 L265 355" class="arrow"/>
+  <path d="M405 355 L480 355" class="arrow"/>
+  <text class="font small" x="357" y="480" text-anchor="middle" fill="#334155" style="font-weight:650;font-size:16px;">one server, made stronger</text>
+  <rect x="715" y="30" width="655" height="500" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <rect x="862.5" y="52" width="360" height="42" rx="21" fill="#dcfce7"/>
+  <text class="font section" x="1042.5" y="80" text-anchor="middle" fill="#15803d">HORIZONTAL — SCALE OUT</text>
+  <rect x="760" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="772" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="772" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="772" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="812" cy="392" r="5" fill="#15803d"/>
+  <circle cx="796" cy="392" r="5" fill="#4ade80"/>
+  <rect x="925" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="937" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="937" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="937" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="977" cy="392" r="5" fill="#15803d"/>
+  <circle cx="961" cy="392" r="5" fill="#4ade80"/>
+  <rect x="1001" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="1013" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1013" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1013" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="1053" cy="392" r="5" fill="#15803d"/>
+  <circle cx="1037" cy="392" r="5" fill="#4ade80"/>
+  <rect x="1132" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="1144" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1144" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1144" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="1184" cy="392" r="5" fill="#15803d"/>
+  <circle cx="1168" cy="392" r="5" fill="#4ade80"/>
+  <rect x="1208" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="1220" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1220" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1220" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="1260" cy="392" r="5" fill="#15803d"/>
+  <circle cx="1244" cy="392" r="5" fill="#4ade80"/>
+  <rect x="1284" y="300" width="70" height="110" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2.5" filter="url(#shadow)"/>
+  <rect x="1296" y="314" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1296" y="330" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <rect x="1296" y="346" width="46" height="8" rx="4" fill="#4ade80" opacity="0.45"/>
+  <circle cx="1336" cy="392" r="5" fill="#15803d"/>
+  <circle cx="1320" cy="392" r="5" fill="#4ade80"/>
+  <text class="font body" x="795.0" y="444" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;">1 server</text>
+  <text class="font body" x="998.0" y="444" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;">2 servers</text>
+  <text class="font body" x="1243.0" y="444" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;">3 servers</text>
+  <path d="M845 355 L912 355" class="arrow"/>
+  <path d="M1086 355 L1120 355" class="arrow"/>
+  <text class="font small" x="1042" y="480" text-anchor="middle" fill="#334155" style="font-weight:650;font-size:16px;">more servers of the same size: 1 CPU · 8 GB RAM each</text>
+</svg>

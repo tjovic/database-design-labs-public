@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Replication and sharding</title>
+  <desc id="svgDesc">Replication: three servers each hold all customers; one primary receives the writes and copies them to two secondaries. Sharding: customers 1 to 9,999 are on server A and customers 10,000 to 19,977 on server B, and a router sends each query to the right server.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="640" fill="#ffffff"/>
+  <rect x="30" y="30" width="655" height="580" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="182.5" y="52" width="350" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="357.5" y="80" text-anchor="middle" fill="#0369a1">REPLICATION — COPIES</text>
+  <rect x="232.0" y="118.0" width="250" height="64" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="357" y="142" text-anchor="middle" fill="#1e293b" style="font-weight:750;font-size:17px;">Application</text>
+  <text class="font small" x="357" y="168" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">writes and reads</text>
+  <rect x="222.0" y="280.0" width="270" height="80" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font body" x="357" y="312" text-anchor="middle" fill="#0369a1" style="font-weight:750;font-size:17px;">Primary</text>
+  <text class="font small" x="357" y="338" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">Customers 1 – 19,977</text>
+  <rect x="70.0" y="460.0" width="240" height="80" rx="16" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="190" y="492" text-anchor="middle" fill="#0369a1" style="font-weight:750;font-size:17px;">Secondary</text>
+  <text class="font small" x="190" y="518" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">Customers 1 – 19,977</text>
+  <rect x="405.0" y="460.0" width="240" height="80" rx="16" fill="#ffffff" stroke="#7dd3fc" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="525" y="492" text-anchor="middle" fill="#0369a1" style="font-weight:750;font-size:17px;">Secondary</text>
+  <text class="font small" x="525" y="518" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">Customers 1 – 19,977</text>
+  <path d="M357 184 L357 272" stroke="#0369a1" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="372" y="232" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">writes</text>
+  <path d="M290 362 L215 452" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="222" y="405" text-anchor="end" fill="#64748b" style="font-weight:700;font-size:14px;">copies</text>
+  <path d="M424 362 L500 452" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="492" y="405" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:14px;">copies</text>
+  <text class="font small" x="357" y="590" text-anchor="middle" fill="#0369a1" style="font-weight:650;font-size:16px;">every server holds all the data</text>
+  <rect x="715" y="30" width="655" height="580" rx="22" fill="#fffbeb" stroke="#fde68a" stroke-width="2.5"/>
+  <rect x="882.5" y="52" width="320" height="42" rx="21" fill="#fef3c7"/>
+  <text class="font section" x="1042.5" y="80" text-anchor="middle" fill="#b45309">SHARDING — SPLIT</text>
+  <rect x="877.0" y="118.0" width="330" height="64" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="1042" y="142" text-anchor="middle" fill="#1e293b" style="font-weight:750;font-size:17px;">find({ IDCustomer: 70 })</text>
+  <text class="font small" x="1042" y="168" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">from the application</text>
+  <rect x="917.0" y="280.0" width="250" height="80" rx="16" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="1042" y="312" text-anchor="middle" fill="#b45309" style="font-weight:750;font-size:17px;">Router</text>
+  <text class="font small" x="1042" y="338" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">knows which shard has what</text>
+  <rect x="750.0" y="460.0" width="250" height="80" rx="16" fill="#dcfce7" stroke="#2e7d32" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font body" x="875" y="492" text-anchor="middle" fill="#14532d" style="font-weight:750;font-size:17px;">Shard A</text>
+  <text class="font small" x="875" y="518" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">Customers 1 – 9,999</text>
+  <rect x="1085.0" y="460.0" width="250" height="80" rx="16" fill="#ffffff" stroke="#fcd34d" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font body" x="1210" y="492" text-anchor="middle" fill="#b45309" style="font-weight:750;font-size:17px;">Shard B</text>
+  <text class="font small" x="1210" y="518" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:15px;">Customers 10,000 – 19,977</text>
+  <path d="M1042 184 L1042 272" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <path d="M975 362 L900 452" stroke="#2e7d32" stroke-width="3.5" fill="none" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <text class="font tiny" x="928" y="398" text-anchor="end" fill="#2e7d32" style="font-weight:700;font-size:14px;">customer 70</text>
+  <path d="M1109 362 L1185 452" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="6 6" fill="none"/>
+  <text class="font tiny" x="1158" y="398" text-anchor="start" fill="#94a3b8" style="font-weight:700;font-size:14px;">not asked</text>
+  <text class="font small" x="1042" y="590" text-anchor="middle" fill="#b45309" style="font-weight:650;font-size:16px;">each server holds part of the data</text>
+</svg>

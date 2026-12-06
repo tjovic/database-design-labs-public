@@ -21,6 +21,7 @@ After completing this lab, you should be able to:
 
 - explain the 3V (volume, velocity, variety) and why they push systems toward NoSQL databases;
 - name the four families of NoSQL databases, give an example of each, and say which kind of question each answers best;
+- explain vertical and horizontal scaling, and the difference between replication and sharding;
 - compare ACID and BASE, and decide when a relational or a document database is the better fit;
 - map relational terms (database, table, row, column, primary key) to MongoDB terms (database, collection, document, field, `_id`);
 - choose between an embedded document and a reference for a relationship;
@@ -318,7 +319,31 @@ In [Lab 9](lab09-transactions.md) you met the four promises of a relational tran
 | **Isolation** | Concurrent transactions do not see each other's unfinished work |
 | **Durability** | Committed data survives a crash |
 
-## 2.2 BASE
+## 2.2 Scaling up or out
+
+A database server that becomes too slow — too many users, too much data — can grow in two directions.
+
+![Vertical scaling replaces one server with a stronger one, from 1 CPU and 8 GB RAM to 3 CPUs and 24 GB RAM; horizontal scaling adds more servers of the same size, from one to three](../images/lab12/scaling-vertical-horizontal.svg)
+
+| | Vertical scaling (*scale up*) | Horizontal scaling (*scale out*) |
+|---|---|---|
+| **How** | A stronger server: more CPUs, more memory, faster disks | More servers that share the work |
+| **Advantage** | Simple: the application and the database do not change | Almost no upper limit; one failed server does not stop the system |
+| **Price** | There is a largest server you can buy, and the price grows faster than the power; one server is one point of failure | The data must be copied or split across the servers — and kept correct |
+| **Typical for** | Relational databases, including SQL Server in this course | NoSQL databases, including MongoDB |
+
+Horizontal scaling has two basic forms. Both are shown here with the customers of `AdventureWorksENG`:
+
+![Replication: three servers each hold all customers, one primary receives the writes and copies them to two secondaries. Sharding: customers 1 to 9,999 are on server A and customers 10,000 to 19,977 on server B, and a router sends each query to the right server](../images/lab12/replication-vs-sharding.svg)
+
+- **Replication** keeps **copies** of the same data on several servers. In MongoDB, this is a *replica set*: one server (the *primary*) receives the writes and copies them to the others (*secondaries*). If the primary fails, a secondary takes over. Replication helps with **availability** and with many reads.
+- **Sharding** **splits** the data: each server (*shard*) holds part of the documents, chosen by a field such as `IDCustomer`. A query for customer 70 goes to server A only. Sharding helps when the data or the writes no longer fit on one server. The `config` database from Section 3.4 records which data lives on which shard.
+
+Large systems combine both: every shard is itself a replica set. SQL Server can also keep copies for reading, but it is usually scaled vertically.
+
+Both forms raise the same question: what happens when one copy has received a write and another has not yet? The next section is the answer that many NoSQL databases give.
+
+## 2.3 BASE
 
 Many NoSQL databases describe themselves with a different acronym, **BASE**:
 
@@ -328,11 +353,11 @@ Many NoSQL databases describe themselves with a different acronym, **BASE**:
 | **Soft state** | The data on a server can change even without new writes, because copies on other servers are still being synchronized |
 | **Eventual consistency** | When the writes stop, all copies eventually become the same |
 
-BASE makes sense for databases that keep **copies of the data on several servers**. MongoDB runs as a *replica set*: one server receives the writes and copies them to the others. A server that has just joined the set, or has lost its network connection for a while, still answers reads, but its data may be behind the others — it is in a *soft state* until it catches up.
+BASE makes sense for databases that keep **copies of the data on several servers** — the replicas from Section 2.2. The primary of a MongoDB replica set receives a write and copies it to the secondaries a moment later. A secondary that has just joined the set, or has lost its network connection for a while, still answers reads, but its data may be behind the others — it is in a *soft state* until it catches up.
 
 The trade-off: ACID prefers **consistency** (better to refuse a request than to return a wrong answer); BASE prefers **availability** (better to return a slightly old answer than none at all).
 
-## 2.3 Relational and document databases side by side
+## 2.4 Relational and document databases side by side
 
 | | Relational database | Document database (MongoDB) |
 |---|---|---|
@@ -345,18 +370,24 @@ The trade-off: ACID prefers **consistency** (better to refuse a request than to 
 | **Language** | SQL (a standard) | No standard; each database has its own API (MongoDB Query API) |
 | **Mapping to application objects** | Needs mapping code or an ORM | A document maps directly to an object in the application code |
 
-## 2.4 Check your understanding
+## 2.5 Check your understanding
 
-1. What does "eventual consistency" promise, and what does it not promise?
-2. Why does BASE only make sense when data is copied to several servers?
-3. Does MongoDB support transactions?
+1. Why does vertical scaling have an upper limit, and what is its risk besides the limit?
+2. A web shop has many more reads than writes, and must stay online when one server fails. Replication or sharding?
+3. Why does horizontal scaling lead to the question that BASE answers?
+4. What does "eventual consistency" promise, and what does it not promise?
+5. Why does BASE only make sense when data is copied to several servers?
+6. Does MongoDB support transactions?
 
 <details>
 <summary>Show answers</summary>
 
-1. It promises that all copies of the data become the same once writes stop. It does not promise that every read returns the latest write.
-2. With one server there is only one copy, so there is nothing to be "eventually" consistent with. Soft state and eventual consistency describe copies that are temporarily different.
-3. Yes. A write to a single document is always atomic, and since version 4.0 MongoDB also supports multi-document ACID transactions. Most NoSQL databases do not.
+1. There is a largest server one can buy, and its price grows faster than its power. And one server is one point of failure: when it stops, everything stops.
+2. Replication: every copy can answer reads, and a secondary takes over when the primary fails. Sharding helps when the data itself does not fit on one server.
+3. As soon as data is copied or split across servers, a write reaches the servers at different moments. The database must decide whether to wait until all copies agree (consistency) or to answer from the copy it has (availability).
+4. It promises that all copies of the data become the same once writes stop. It does not promise that every read returns the latest write.
+5. With one server there is only one copy, so there is nothing to be "eventually" consistent with. Soft state and eventual consistency describe copies that are temporarily different.
+6. Yes. A write to a single document is always atomic, and since version 4.0 MongoDB also supports multi-document ACID transactions. Most NoSQL databases do not.
 
 </details>
 

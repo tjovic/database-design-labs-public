@@ -79,16 +79,18 @@ DROP FUNCTION dbo.fn_PriceList;
 
 Expected results:
 
+> SSMS shows these amounts with more decimal places; the tables round them to two.
+
 | Name | PriceWithVAT |
 |---|---:|
-| Taillights - Battery-Powered | 17.487500 |
-| Headlights - Dual-Beam | 43.737500 |
+| Taillights - Battery-Powered | 17.49 |
+| Headlights - Dual-Beam | 43.74 |
 
 | Name | PriceWithVAT | QuantitySold |
 |---|---:|---:|
-| Sport-100 Helmet, Blue | 43.737500 | 6743 |
-| Sport-100 Helmet, Black | 43.737500 | 6532 |
-| Sport-100 Helmet, Red | 43.737500 | 6266 |
+| Sport-100 Helmet, Blue | 43.74 | 6743 |
+| Sport-100 Helmet, Black | 43.74 | 6532 |
+| Sport-100 Helmet, Red | 43.74 | 6266 |
 
 **Why this tool:** An **inline table-valued function** takes the subcategory as a parameter and returns a table that can be filtered, sorted and joined. A View has no parameter, so every caller would have to repeat the filter. A procedure's result cannot be used in `FROM` or `JOIN`. A scalar function returns one value, not a list.
 
@@ -692,11 +694,13 @@ ORDER BY i.InvoiceDate;
 
 Expected result:
 
+> SSMS shows these amounts with more decimal places; the tables round them to two.
+
 | IDInvoice | InvoiceDate | InvoiceTotal | PreviousInvoiceDate | ChangeFromPrevious | RunningTotal |
 |---:|---|---:|---|---:|---:|
-| 51872 | 2003-08-01 | 356.898000 | NULL | NULL | 356.898000 |
-| 57189 | 2003-11-01 | 1466.010000 | 2003-08-01 | 1109.112000 | 1822.908000 |
-| 63292 | 2004-02-01 | 1466.010000 | 2003-11-01 | 0.000000 | 3288.918000 |
+| 51872 | 2003-08-01 | 356.90 | NULL | NULL | 356.90 |
+| 57189 | 2003-11-01 | 1466.01 | 2003-08-01 | 1109.11 | 1822.91 |
+| 63292 | 2004-02-01 | 1466.01 | 2003-11-01 | 0.00 | 3288.92 |
 
 **Why this tool:** `GROUP BY` runs first and produces one row per invoice; the window functions then run over those rows (Lab 11, Section 7.4). That is why `LAG(SUM(...))` and `SUM(SUM(...)) OVER` work: the inner `SUM` is the invoice total from `GROUP BY`, the outer function looks at the invoice rows. `LAG` reaches the previous row (Lab 11, Section 9); an aggregate with `ORDER BY` in `OVER` gives a running total (Lab 11, Section 8). The frame is written out, so ties on `InvoiceDate` would not change the result (Lab 11, Section 10). The first invoice has no previous one, so `LAG` returns `NULL`.
 

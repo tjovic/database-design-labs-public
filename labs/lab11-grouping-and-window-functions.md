@@ -76,25 +76,27 @@ ORDER BY Country, City;
 
 Result:
 
+> `TotalPrice` has six decimal places, so SSMS shows six decimals in the sums too. The result tables in this lab round them to two.
+
 | Country | City | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.399888 |
-| Croatia | NULL | 45652509.870609 |
-| Croatia | Osijek | 8033930.576545 |
-| Croatia | Pula | 7959271.672775 |
-| Croatia | Rijeka | 8808797.436713 |
-| Croatia | Split | 11539959.822518 |
-| Croatia | Zagreb | 9310550.362058 |
-| Germany | NULL | 21906402.647159 |
-| Germany | Berlin | 6151941.818056 |
-| Germany | Dresden | 7196759.416819 |
-| Germany | Frankfurt | 8557701.412284 |
-| Italy | NULL | 42287468.882120 |
-| Italy | Certaldo | 7371640.413665 |
-| Italy | Milano | 6436199.155929 |
-| Italy | Napoli | 9819896.947090 |
-| Italy | Rome | 9008852.915235 |
-| Italy | Venice | 9650879.450201 |
+| NULL | NULL | 109846381.40 |
+| Croatia | NULL | 45652509.87 |
+| Croatia | Osijek | 8033930.58 |
+| Croatia | Pula | 7959271.67 |
+| Croatia | Rijeka | 8808797.44 |
+| Croatia | Split | 11539959.82 |
+| Croatia | Zagreb | 9310550.36 |
+| Germany | NULL | 21906402.65 |
+| Germany | Berlin | 6151941.82 |
+| Germany | Dresden | 7196759.42 |
+| Germany | Frankfurt | 8557701.41 |
+| Italy | NULL | 42287468.88 |
+| Italy | Certaldo | 7371640.41 |
+| Italy | Milano | 6436199.16 |
+| Italy | Napoli | 9819896.95 |
+| Italy | Rome | 9008852.92 |
+| Italy | Venice | 9650879.45 |
 
 The report is correct, but the query is not good:
 
@@ -116,7 +118,7 @@ SELECT SUM(ii.TotalPrice) AS GrandTotal FROM InvoiceItem ii;
 SELECT SUM(ii.TotalPrice) AS GrandTotal FROM InvoiceItem ii GROUP BY ();
 ```
 
-Both return `109846381.399888`. They differ only on an empty input:
+Both return `109846381.40`. They differ only on an empty input:
 
 | Form | Over 0 rows |
 |---|---|
@@ -183,13 +185,13 @@ Result (first 7 of 17 rows):
 
 | Country | City | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.399888 |
-| Croatia | NULL | 45652509.870609 |
-| Croatia | Osijek | 8033930.576545 |
-| Croatia | Pula | 7959271.672775 |
-| Croatia | Rijeka | 8808797.436713 |
-| Croatia | Split | 11539959.822518 |
-| Croatia | Zagreb | 9310550.362058 |
+| NULL | NULL | 109846381.40 |
+| Croatia | NULL | 45652509.87 |
+| Croatia | Osijek | 8033930.58 |
+| Croatia | Pula | 7959271.67 |
+| Croatia | Rijeka | 8808797.44 |
+| Croatia | Split | 11539959.82 |
+| Croatia | Zagreb | 9310550.36 |
 | ... | ... | ... |
 
 The 17 rows are exactly the rows of the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
@@ -271,16 +273,16 @@ Result (first 10 of 20 rows):
 
 | Country | InvoiceYear | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.399888 |
-| NULL | 2001 | 11331808.961814 |
-| NULL | 2002 | 30674773.173625 |
-| NULL | 2003 | 42011037.162396 |
-| NULL | 2004 | 25828762.102053 |
-| Croatia | NULL | 45652509.870609 |
-| Croatia | 2001 | 4640120.257854 |
-| Croatia | 2002 | 13021813.205923 |
-| Croatia | 2003 | 17380664.430461 |
-| Croatia | 2004 | 10609911.976371 |
+| NULL | NULL | 109846381.40 |
+| NULL | 2001 | 11331808.96 |
+| NULL | 2002 | 30674773.17 |
+| NULL | 2003 | 42011037.16 |
+| NULL | 2004 | 25828762.10 |
+| Croatia | NULL | 45652509.87 |
+| Croatia | 2001 | 4640120.26 |
+| Croatia | 2002 | 13021813.21 |
+| Croatia | 2003 | 17380664.43 |
+| Croatia | 2004 | 10609911.98 |
 | ... | ... | ... |
 
 Four kinds of row come back:
@@ -375,14 +377,14 @@ Result:
 
 | Country | InvoiceYear | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.399888 |
-| NULL | 2001 | 11331808.961814 |
-| NULL | 2002 | 30674773.173625 |
-| NULL | 2003 | 42011037.162396 |
-| NULL | 2004 | 25828762.102053 |
-| Croatia | NULL | 45652509.870609 |
-| Germany | NULL | 21906402.647159 |
-| Italy | NULL | 42287468.882120 |
+| NULL | NULL | 109846381.40 |
+| NULL | 2001 | 11331808.96 |
+| NULL | 2002 | 30674773.17 |
+| NULL | 2003 | 42011037.16 |
+| NULL | 2004 | 25828762.10 |
+| Croatia | NULL | 45652509.87 |
+| Germany | NULL | 21906402.65 |
+| Italy | NULL | 42287468.88 |
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 
@@ -425,16 +427,16 @@ Result:
 
 | Color | InvoiceItems | Revenue |
 |---|---:|---:|
-| NULL | 34145 | 1099318.907552 |
-| Bijela | 1429 | 29745.127584 |
-| Crna | 30099 | 38247018.631195 |
-| Crvena | 13065 | 21623269.540854 |
-| Plava | 9044 | 9602850.958400 |
-| Srebrna | 10654 | 19777339.945262 |
-| Srebrna/Crna | 1517 | 147483.909800 |
-| Šarena | 8502 | 649849.160346 |
-| Žuta | 12862 | 18669505.218895 |
-| NULL | 121317 | 109846381.399888 |
+| NULL | 34145 | 1099318.91 |
+| Bijela | 1429 | 29745.13 |
+| Crna | 30099 | 38247018.63 |
+| Crvena | 13065 | 21623269.54 |
+| Plava | 9044 | 9602850.96 |
+| Srebrna | 10654 | 19777339.95 |
+| Srebrna/Crna | 1517 | 147483.91 |
+| Šarena | 8502 | 649849.16 |
+| Žuta | 12862 | 18669505.22 |
+| NULL | 121317 | 109846381.40 |
 
 Two rows in this result show `Color = NULL`: one is "products where the color is genuinely unrecorded in the data" (`Product` has 248 rows with `Color IS NULL`), the other is the `ROLLUP` grand-total row. Same value, two different meanings, and no way to tell them apart from the raw result.
 
@@ -461,16 +463,16 @@ Result:
 
 | Color | ColorIsGroupingNull | InvoiceItems | Revenue |
 |---|---:|---:|---:|
-| (no color) | 0 | 34145 | 1099318.907552 |
-| Bijela | 0 | 1429 | 29745.127584 |
-| Crna | 0 | 30099 | 38247018.631195 |
-| Crvena | 0 | 13065 | 21623269.540854 |
-| Plava | 0 | 9044 | 9602850.958400 |
-| Srebrna | 0 | 10654 | 19777339.945262 |
-| Srebrna/Crna | 0 | 1517 | 147483.909800 |
-| Šarena | 0 | 8502 | 649849.160346 |
-| Žuta | 0 | 12862 | 18669505.218895 |
-| ALL | 1 | 121317 | 109846381.399888 |
+| (no color) | 0 | 34145 | 1099318.91 |
+| Bijela | 0 | 1429 | 29745.13 |
+| Crna | 0 | 30099 | 38247018.63 |
+| Crvena | 0 | 13065 | 21623269.54 |
+| Plava | 0 | 9044 | 9602850.96 |
+| Srebrna | 0 | 10654 | 19777339.95 |
+| Srebrna/Crna | 0 | 1517 | 147483.91 |
+| Šarena | 0 | 8502 | 649849.16 |
+| Žuta | 0 | 12862 | 18669505.22 |
+| ALL | 1 | 121317 | 109846381.40 |
 
 Now the report is unambiguous: rows labeled `(no color)` are real data `NULL`s; the row labeled `ALL` is the `ROLLUP` grand total. The extra `ColorIsGroupingNull` column is shown here only to make the point — a production report would just display the labeled `Color`.
 
@@ -696,19 +698,19 @@ Result:
 
 | Country | City | Revenue | RankInCountry |
 |---|---|---:|---:|
-| Croatia | Split | 11539959.822518 | 1 |
-| Croatia | Zagreb | 9310550.362058 | 2 |
-| Croatia | Rijeka | 8808797.436713 | 3 |
-| Croatia | Osijek | 8033930.576545 | 4 |
-| Croatia | Pula | 7959271.672775 | 5 |
-| Germany | Frankfurt | 8557701.412284 | 1 |
-| Germany | Dresden | 7196759.416819 | 2 |
-| Germany | Berlin | 6151941.818056 | 3 |
-| Italy | Napoli | 9819896.947090 | 1 |
-| Italy | Venice | 9650879.450201 | 2 |
-| Italy | Rome | 9008852.915235 | 3 |
-| Italy | Certaldo | 7371640.413665 | 4 |
-| Italy | Milano | 6436199.155929 | 5 |
+| Croatia | Split | 11539959.82 | 1 |
+| Croatia | Zagreb | 9310550.36 | 2 |
+| Croatia | Rijeka | 8808797.44 | 3 |
+| Croatia | Osijek | 8033930.58 | 4 |
+| Croatia | Pula | 7959271.67 | 5 |
+| Germany | Frankfurt | 8557701.41 | 1 |
+| Germany | Dresden | 7196759.42 | 2 |
+| Germany | Berlin | 6151941.82 | 3 |
+| Italy | Napoli | 9819896.95 | 1 |
+| Italy | Venice | 9650879.45 | 2 |
+| Italy | Rome | 9008852.92 | 3 |
+| Italy | Certaldo | 7371640.41 | 4 |
+| Italy | Milano | 6436199.16 | 5 |
 
 This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 13 rows. That is why its `ORDER BY` can use `SUM(ii.TotalPrice)` — the same aggregate as in the `SELECT` list.
 
@@ -799,14 +801,14 @@ Result (the last rows of 2001 and the first rows of 2002, out of 121317 rows):
 
 | InvoiceDate | IDInvoice | IDInvoiceItem | TotalPrice | RunningTotalThisYear |
 |---|---:|---:|---:|---:|
-| 2001-12-31 | 45035 | 5149 | 3578.270000 | 11327531.593614 |
-| 2001-12-31 | 45036 | 5150 | 3578.270000 | 11331109.863614 |
-| 2001-12-31 | 45037 | 5151 | 699.098200 | 11331808.961814 |
-| 2002-01-01 | 45038 | 5152 | 11.400000 | 11.400000 |
-| 2002-01-01 | 45038 | 5153 | 115.361600 | 126.761600 |
-| 2002-01-01 | 45038 | 5154 | 1429.408600 | 1556.170200 |
+| 2001-12-31 | 45035 | 5149 | 3578.27 | 11327531.59 |
+| 2001-12-31 | 45036 | 5150 | 3578.27 | 11331109.86 |
+| 2001-12-31 | 45037 | 5151 | 699.10 | 11331808.96 |
+| 2002-01-01 | 45038 | 5152 | 11.40 | 11.40 |
+| 2002-01-01 | 45038 | 5153 | 115.36 | 126.76 |
+| 2002-01-01 | 45038 | 5154 | 1429.41 | 1556.17 |
 
-The running total climbs as the rows go by in date order. The last row of 2001 shows `11331808.961814` — the 2001 revenue from Section 3.2. On January 1st, the total starts again from the first item, because the partition is `YEAR(InvoiceDate)`, and a new year is a new partition. One query, no loop.
+The running total climbs as the rows go by in date order. The last row of 2001 shows `11331808.96` — the 2001 revenue from Section 3.2. On January 1st, the total starts again from the first item, because the partition is `YEAR(InvoiceDate)`, and a new year is a new partition. One query, no loop.
 
 ## 8.4 Why ORDER BY inside OVER produces a running total
 

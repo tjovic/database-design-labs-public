@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">ROLLUP as a line, CUBE as a lattice</title>
+  <desc id="svgDesc">ROLLUP (a, b, c) produces four grouping levels in one line: (a, b, c), (a, b), (a), (). CUBE (a, b, c) produces all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and ().</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="640" fill="#ffffff"/>
+  <rect x="30" y="30" width="400" height="580" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="85.0" y="52" width="290" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="230.0" y="80" text-anchor="middle" fill="#0369a1">ROLLUP — A LINE</text>
+  <path d="M230 191 L230 243" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M230 311 L230 363" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M230 431 L230 483" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="155.0" y="133.0" width="150" height="54" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="230" y="166" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:17px;" xml:space="preserve">(a, b, c)</text>
+  <rect x="155.0" y="253.0" width="150" height="54" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="230" y="286" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:17px;" xml:space="preserve">(a, b)</text>
+  <rect x="155.0" y="373.0" width="150" height="54" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="230" y="406" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:17px;" xml:space="preserve">(a)</text>
+  <rect x="155.0" y="493.0" width="150" height="54" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="230" y="526" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:17px;" xml:space="preserve">()</text>
+  <text class="font tiny" x="248" y="225.0" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">drop c</text>
+  <text class="font tiny" x="248" y="345.0" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">drop b</text>
+  <text class="font tiny" x="248" y="465.0" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">drop a</text>
+  <text class="font small" x="230" y="590" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:15px;">4 levels for 3 columns</text>
+  <rect x="460" y="30" width="910" height="580" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="765.0" y="52" width="300" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="915.0" y="80" text-anchor="middle" fill="#6d28d9">CUBE — A LATTICE</text>
+  <path d="M861 191 L764 246" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M915 191 L915 243" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M969 191 L1066 246" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M705 311 L705 363" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M759 311 L856 366" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M861 311 L764 366" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M969 311 L1066 366" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M1071 311 L974 366" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M1125 311 L1125 363" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M759 431 L856 486" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M915 431 L915 483" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M1071 431 L974 486" stroke="#64748b" stroke-width="2.2" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="840.0" y="133.0" width="150" height="54" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="915" y="166" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(a, b, c)</text>
+  <rect x="630.0" y="253.0" width="150" height="54" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="705" y="286" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(a, b)</text>
+  <rect x="840.0" y="253.0" width="150" height="54" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="915" y="286" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(a, c)</text>
+  <rect x="1050.0" y="253.0" width="150" height="54" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="1125" y="286" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(b, c)</text>
+  <rect x="630.0" y="373.0" width="150" height="54" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="705" y="406" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(a)</text>
+  <rect x="840.0" y="373.0" width="150" height="54" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="915" y="406" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(b)</text>
+  <rect x="1050.0" y="373.0" width="150" height="54" rx="14" fill="#ffffff" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="1125" y="406" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">(c)</text>
+  <rect x="840.0" y="493.0" width="150" height="54" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="915" y="526" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:17px;" xml:space="preserve">()</text>
+  <rect x="520" y="560" width="30" height="22" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font small" x="560" y="577" text-anchor="start" fill="#334155" style="font-weight:600;font-size:14px;">also in ROLLUP</text>
+  <rect x="720" y="560" width="30" height="22" rx="6" fill="#ffffff" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font small" x="760" y="577" text-anchor="start" fill="#334155" style="font-weight:600;font-size:14px;">only in CUBE</text>
+  <text class="font small" x="1200" y="577" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:15px;">8 levels = 2³</text>
+</svg>

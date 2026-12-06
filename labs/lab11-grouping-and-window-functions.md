@@ -247,26 +247,7 @@ is equivalent to:
 
 `ROLLUP` with three columns gave four levels; `CUBE` gives eight. The difference is the "middle" combinations `CUBE` includes — group by `(b, c)` while skipping `a` entirely, group by just `b`, and so on. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations.
 
-```mermaid
-flowchart TB
-    subgraph R["ROLLUP(a, b, c) — a line"]
-        direction TB
-        R1["(a, b, c)"] --> R2["(a, b)"] --> R3["(a)"] --> R4["()"]
-    end
-    subgraph C["CUBE(a, b, c) — a lattice"]
-        direction TB
-        C1["(a, b, c)"] --> C2["(a, b)"] & C3["(a, c)"] & C4["(b, c)"]
-        C2 --> C5["(a)"]
-        C2 --> C6["(b)"]
-        C3 --> C5
-        C3 --> C7["(c)"]
-        C4 --> C6
-        C4 --> C7
-        C5 --> C8["()"]
-        C6 --> C8
-        C7 --> C8
-    end
-```
+![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
 
 ## 3.2 Demo: country and year
 

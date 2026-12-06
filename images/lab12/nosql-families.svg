@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Four families of NoSQL databases</title>
+  <desc id="svgDesc">Key-value, document, graph and column-oriented databases, each illustrated with AdventureWorksENG data and the question it answers best.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="640" fill="#ffffff"/>
+  <rect x="31" y="30" width="320" height="580" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="108.5" y="52" width="165" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="191.0" y="80" text-anchor="middle" fill="#0369a1">KEY-VALUE</text>
+  <rect x="377" y="30" width="320" height="580" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <rect x="461.0" y="52" width="152" height="42" rx="21" fill="#dcfce7"/>
+  <text class="font section" x="537.0" y="80" text-anchor="middle" fill="#15803d">DOCUMENT</text>
+  <rect x="723" y="30" width="320" height="580" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="826.5" y="52" width="113" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="883.0" y="80" text-anchor="middle" fill="#6d28d9">GRAPH</text>
+  <rect x="1069" y="30" width="320" height="580" rx="22" fill="#fffbeb" stroke="#fde68a" stroke-width="2.5"/>
+  <rect x="1107.5" y="52" width="243" height="42" rx="21" fill="#fef3c7"/>
+  <text class="font section" x="1229.0" y="80" text-anchor="middle" fill="#b45309">COLUMN-ORIENTED</text>
+  <rect x="47" y="130" width="122" height="46" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+  <text class="mono body" x="108" y="159" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:15px;" xml:space="preserve">customer:70</text>
+  <path class="arrow" d="M173 153 L191 153"/>
+  <rect x="201" y="130" width="136" height="46" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="mono body" x="269" y="159" text-anchor="middle" fill="#334155" style="font-size:15px;" xml:space="preserve">{John Beaver}</text>
+  <rect x="47" y="208" width="122" height="46" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+  <text class="mono body" x="108" y="237" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:15px;" xml:space="preserve">cart:70</text>
+  <path class="arrow" d="M173 231 L191 231"/>
+  <rect x="201" y="208" width="136" height="46" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="mono body" x="269" y="237" text-anchor="middle" fill="#334155" style="font-size:15px;" xml:space="preserve">[712, 870]</text>
+  <rect x="47" y="286" width="122" height="46" rx="10" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+  <text class="mono body" x="108" y="315" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:15px;" xml:space="preserve">session:9f3a</text>
+  <path class="arrow" d="M173 309 L191 309"/>
+  <rect x="201" y="286" width="136" height="46" rx="10" fill="#ffffff" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="mono body" x="269" y="315" text-anchor="middle" fill="#334155" style="font-size:15px;" xml:space="preserve">customer:70</text>
+  <text class="mono body" x="191.0" y="382" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:15px;" xml:space="preserve">GET cart:70  →  [712, 870]</text>
+  <rect x="417" y="122" width="262" height="208" rx="12" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+  <rect x="399" y="136" width="262" height="208" rx="12" fill="#ffffff" stroke="#4ade80" stroke-width="2" filter="url(#shadow)"/>
+  <text class="mono body" x="415" y="170" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">{</text>
+  <text class="mono body" x="415" y="198" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">  IDProduct: 712,</text>
+  <text class="mono body" x="415" y="226" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">  Name: 'AWC Logo Cap',</text>
+  <text class="mono body" x="415" y="254" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">  Color: 'Šarena',</text>
+  <text class="mono body" x="415" y="282" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">  SubcategoryID: 19</text>
+  <text class="mono body" x="415" y="310" text-anchor="start" fill="#14532d" style="font-size:15px;" xml:space="preserve">}</text>
+  <text class="font small" x="537.0" y="382" text-anchor="middle" fill="#15803d" style="font-weight:600;font-size:15px;">every document has its own fields</text>
+  <path class="arrow" d="M845 152 L913 152"/>
+  <text class="font tiny" x="882.0" y="144.0" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:12px;">BOUGHT</text>
+  <path class="arrow" d="M973 248 L973 212"/>
+  <text class="font tiny" x="981.0" y="227.0" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:12px;">BOUGHT</text>
+  <path class="arrow" d="M919 302 L851 302"/>
+  <text class="font tiny" x="882.0" y="294.0" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:12px;">BOUGHT</text>
+  <circle cx="791" cy="152" r="54" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text class="font body" x="791" y="157" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">John</text>
+  <circle cx="973" cy="152" r="54" fill="#fae8ff" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text class="font body" x="973" y="157" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">Handlebars</text>
+  <circle cx="973" cy="302" r="54" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text class="font body" x="973" y="307" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">Kim</text>
+  <circle cx="791" cy="302" r="54" fill="#fae8ff" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text class="font body" x="791" y="307" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">Frame 52</text>
+  <text class="font small" x="883.0" y="382" text-anchor="middle" fill="#6d28d9" style="font-weight:600;font-size:15px;">customer → product → customer</text>
+  <rect x="1104" y="126" width="50" height="40" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1129.0" y="152" text-anchor="middle" fill="#78350f" style="font-weight:700;font-size:15px;">ID</text>
+  <rect x="1104" y="172" width="50" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1129.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">1</text>
+  <rect x="1104" y="212" width="50" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1129.0" y="236" text-anchor="middle" fill="#334155" style="font-size:15px;">2</text>
+  <rect x="1104" y="252" width="50" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1129.0" y="276" text-anchor="middle" fill="#334155" style="font-size:15px;">3</text>
+  <rect x="1104" y="292" width="50" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1129.0" y="316" text-anchor="middle" fill="#334155" style="font-size:15px;">4</text>
+  <rect x="1159" y="126" width="130" height="40" rx="6" fill="#fef3c7" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1224.0" y="152" text-anchor="middle" fill="#78350f" style="font-weight:700;font-size:15px;">Name</text>
+  <rect x="1159" y="172" width="130" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1224.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">Gustavo</text>
+  <rect x="1159" y="212" width="130" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1224.0" y="236" text-anchor="middle" fill="#334155" style="font-size:15px;">Catherine</text>
+  <rect x="1159" y="252" width="130" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1224.0" y="276" text-anchor="middle" fill="#334155" style="font-size:15px;">Kim</text>
+  <rect x="1159" y="292" width="130" height="36" rx="6" fill="#ffffff" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="1224.0" y="316" text-anchor="middle" fill="#334155" style="font-size:15px;">Humberto</text>
+  <rect x="1294" y="126" width="70" height="40" rx="6" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1329.0" y="152" text-anchor="middle" fill="#78350f" style="font-weight:700;font-size:15px;">CityID</text>
+  <rect x="1294" y="172" width="70" height="36" rx="6" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1329.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">9</text>
+  <rect x="1294" y="212" width="70" height="36" rx="6" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1329.0" y="236" text-anchor="middle" fill="#334155" style="font-size:15px;">13</text>
+  <rect x="1294" y="252" width="70" height="36" rx="6" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1329.0" y="276" text-anchor="middle" fill="#334155" style="font-size:15px;">3</text>
+  <rect x="1294" y="292" width="70" height="36" rx="6" fill="#fef9c3" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1329.0" y="316" text-anchor="middle" fill="#334155" style="font-size:15px;">5</text>
+  <text class="font small" x="1229.0" y="382" text-anchor="middle" fill="#b45309" style="font-weight:600;font-size:15px;">one column stored together</text>
+  <path d="M55 412 H327" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font subheading" x="191.0" y="448" text-anchor="middle">"Give me the value for this key —</text>
+  <text class="font subheading" x="191.0" y="474" text-anchor="middle">fast."</text>
+  <text class="font body" x="191.0" y="520" text-anchor="middle">caches, sessions, carts</text>
+  <text class="font small" x="191.0" y="570" text-anchor="middle" fill="#0369a1" style="font-weight:700;">Redis · DynamoDB · Riak</text>
+  <path d="M401 412 H673" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font subheading" x="537.0" y="448" text-anchor="middle">"Give me this record with</text>
+  <text class="font subheading" x="537.0" y="474" text-anchor="middle">everything that belongs to it."</text>
+  <text class="font body" x="537.0" y="520" text-anchor="middle">catalogs, varying data</text>
+  <text class="font small" x="537.0" y="570" text-anchor="middle" fill="#15803d" style="font-weight:700;">MongoDB</text>
+  <path d="M747 412 H1019" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font subheading" x="883.0" y="448" text-anchor="middle">"How is this connected</text>
+  <text class="font subheading" x="883.0" y="474" text-anchor="middle">to that?"</text>
+  <text class="font body" x="883.0" y="520" text-anchor="middle">recommendations, networks</text>
+  <text class="font small" x="883.0" y="570" text-anchor="middle" fill="#6d28d9" style="font-weight:700;">Neo4j · Amazon Neptune</text>
+  <path d="M1093 412 H1365" stroke="#fde68a" stroke-width="2"/>
+  <text class="font subheading" x="1229.0" y="448" text-anchor="middle">"Summarize one column over</text>
+  <text class="font subheading" x="1229.0" y="474" text-anchor="middle">millions of rows."</text>
+  <text class="font body" x="1229.0" y="520" text-anchor="middle">analytics, huge volumes</text>
+  <text class="font small" x="1229.0" y="570" text-anchor="middle" fill="#b45309" style="font-weight:700;">ClickHouse · Cassandra · HBase</text>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="330" viewBox="0 0 1400 330" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Shortest path between Kevin Bacon and Halle Berry</title>
+  <desc id="svgDesc">A path of four ACTED_IN relationships: Kevin Bacon acted in Apollo 13, as did Tom Hanks, who acted in Cloud Atlas, as did Halle Berry.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="330" fill="#ffffff"/>
+  <rect x="30" y="20" width="1340" height="290" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="390.0" y="42" width="620" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="700.0" y="70" text-anchor="middle" fill="#6d28d9">shortestPath( (Kevin Bacon) -[*]- (Halle Berry) )</text>
+  <path d="M222 185 L345 185" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="287.5" y="171" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:14px;">ACTED_IN</text>
+  <path d="M628 185 L505 185" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="562.5" y="171" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:14px;">ACTED_IN</text>
+  <path d="M772 185 L895 185" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="837.5" y="171" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:14px;">ACTED_IN</text>
+  <path d="M1178 185 L1055 185" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="1112.5" y="171" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:14px;">ACTED_IN</text>
+  <circle cx="150" cy="185" r="72" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="150" y="177" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:14px;">:Person</text>
+  <text class="font body" x="150" y="203" text-anchor="middle" fill="#172033" style="font-weight:700;font-size:17px;">Kevin Bacon</text>
+  <circle cx="425" cy="185" r="72" fill="#fff7ed" stroke="#fb923c" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="425" y="177" text-anchor="middle" fill="#7c2d12" style="font-weight:700;font-size:14px;">:Movie</text>
+  <text class="font body" x="425" y="203" text-anchor="middle" fill="#172033" style="font-weight:700;font-size:17px;">Apollo 13</text>
+  <circle cx="700" cy="185" r="72" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="700" y="177" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:14px;">:Person</text>
+  <text class="font body" x="700" y="203" text-anchor="middle" fill="#172033" style="font-weight:700;font-size:17px;">Tom Hanks</text>
+  <circle cx="975" cy="185" r="72" fill="#fff7ed" stroke="#fb923c" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="975" y="177" text-anchor="middle" fill="#7c2d12" style="font-weight:700;font-size:14px;">:Movie</text>
+  <text class="font body" x="975" y="203" text-anchor="middle" fill="#172033" style="font-weight:700;font-size:17px;">Cloud Atlas</text>
+  <circle cx="1250" cy="185" r="72" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="1250" y="177" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:14px;">:Person</text>
+  <text class="font body" x="1250" y="203" text-anchor="middle" fill="#172033" style="font-weight:700;font-size:17px;">Halle Berry</text>
+  <text class="font small" x="700" y="290" text-anchor="middle" fill="#6d28d9" style="font-weight:650;font-size:15px;">4 relationships — found without knowing in advance how many steps it takes</text>
+</svg>

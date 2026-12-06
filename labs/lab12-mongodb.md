@@ -114,6 +114,8 @@ Variety is the property that matters most for this lab. If every record can have
 | **Graph** | Nodes and the relationships between them | "How is this connected to that?" | Neo4j, Amazon Neptune |
 | **Column-oriented** | The values of one column stored together, or rows whose columns differ from row to row | "Summarize one column over millions of rows." / "Store huge amounts of data across many servers." | Apache Cassandra, Apache HBase, ClickHouse |
 
+![Four families of NoSQL databases: key-value, document, graph and column-oriented, each shown with AdventureWorksENG data and the question it answers best](../images/lab12/nosql-families.svg)
+
 The document family is the most widely used, because a document can hold data of almost any shape — the rest of this lab is about it. Sections 1.3–1.5 show the other three families, and Section 1.6 shows how they work together, with data you know from `AdventureWorksENG`. Their code is for reading only; this course does not install these databases.
 
 ## 1.3 Key-value databases
@@ -145,13 +147,7 @@ Because a read never needs more than the key, it is extremely fast — many key-
 
 A graph database stores **nodes** (things) and **relationships** (how they are connected). Both can have properties. Part of the `AdventureWorksENG` data as a graph — real purchases of two customers:
 
-```text
-(Customer 70: John Beaver) ─BOUGHT→ (Product: HL Road Handlebars) ←BOUGHT─ (Customer 3: Kim Abercrombie)
-             │                                                                           │
-          BOUGHT                                                                      BOUGHT
-             ↓                                                                           ↓
-(Product: LL Road Frame - Black, 58) ─IN→ (Subcategory: Road Frames)   (Product: LL Road Frame - Black, 52)
-```
+![Customers 70 and 3 and the products they bought as a graph; the path from John Beaver through the handlebars to Kim Abercrombie and the frame she bought is highlighted](../images/lab12/graph-purchases.svg)
 
 Kim Abercrombie bought the same handlebars as John Beaver, and also a frame John did not buy — a path that already looks like a recommendation. In a relational database, a relationship is a foreign key, and following it costs a `JOIN` at query time. In a graph database, each node stores its relationships directly, so following one is a cheap step from node to node — no matter how large the rest of the graph is. The more steps a question needs, the bigger the difference.
 
@@ -224,9 +220,7 @@ RETURN p;
 
 The second query finds a path of four steps:
 
-```text
-(Kevin Bacon) ─ACTED_IN→ (Apollo 13) ←ACTED_IN─ (Tom Hanks) ─ACTED_IN→ (Cloud Atlas) ←ACTED_IN─ (Halle Berry)
-```
+![The shortest path between Kevin Bacon and Halle Berry: Kevin Bacon acted in Apollo 13, as did Tom Hanks, who acted in Cloud Atlas, as did Halle Berry](../images/lab12/graph-shortest-path.svg)
 
 `[*1..3]` means "one to three relationships of any type", `[*]` "any number". In SQL, a fixed number of steps means a fixed number of `JOIN`s; an unknown number needs a recursive query, which this course does not cover — and which grows slower with every step, while a graph database simply keeps walking.
 
@@ -238,19 +232,7 @@ The second query finds a path of four steps:
 
 SQL Server stores a table **row by row**: a data page holds complete rows ([Lab 5](lab05-physical-storage.md)). A **column store** keeps the values of **one column** together:
 
-```text
-Customer:  IDCustomer  FirstName  LastName     CityID
-           1           Gustavo    Achong       9
-           2           Catherine  Abel         13
-           3           Kim        Abercrombie  3
-           4           Humberto   Acevedo      5
-
-Row store (SQL Server tables):              Column store:
-  page: 1, Gustavo,   Achong,      9          IDCustomer: 1, 2, 3, 4, ...
-        2, Catherine, Abel,        13         FirstName:  Gustavo, Catherine, Kim, Humberto, ...
-        3, Kim,       Abercrombie, 3          LastName:   Achong, Abel, Abercrombie, Acevedo, ...
-        4, Humberto,  Acevedo,     5          CityID:     9, 13, 3, 5, ...
-```
+![The same four Customer rows stored row by row on a data page and column by column in segments; the CityID values are scattered in the row store and side by side in the column store](../images/lab12/row-vs-column-store.svg)
 
 | | Row store | Column store |
 |---|---|---|

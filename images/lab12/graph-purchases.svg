@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="600" viewBox="0 0 1400 600" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">AdventureWorksENG purchases as a graph</title>
+  <desc id="svgDesc">Customers 70 and 3 and the products they bought, stored as nodes and relationships. The path from John Beaver through the handlebars to Kim Abercrombie and the frame she bought is highlighted as a recommendation.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="600" fill="#ffffff"/>
+  <rect x="30" y="30" width="1340" height="540" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="510.0" y="52" width="380" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="700.0" y="80" text-anchor="middle" fill="#6d28d9">PURCHASES AS A GRAPH</text>
+  <path d="M385 210 L567 210" stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <text class="font tiny" x="476.0" y="196.0" text-anchor="middle" fill="#2e7d32" style="font-weight:700;font-size:14px;">BOUGHT</text>
+  <path d="M1015 210 L833 210" stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <text class="font tiny" x="924.0" y="196.0" text-anchor="middle" fill="#2e7d32" style="font-weight:700;font-size:14px;">BOUGHT</text>
+  <path d="M1140 252 L1140 390" stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrowGreen)"/>
+  <text class="font tiny" x="1152.0" y="326.0" text-anchor="start" fill="#2e7d32" style="font-weight:700;font-size:14px;">BOUGHT</text>
+  <path d="M260 252 L260 390" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="272.0" y="326.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:14px;">BOUGHT</text>
+  <path d="M385 440 L567 440" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="476.0" y="426.0" text-anchor="middle" fill="#64748b" style="font-weight:700;font-size:14px;">IN</text>
+  <path d="M1015 440 L833 440" stroke="#64748b" stroke-width="2.5" fill="none" stroke-linecap="round" marker-end="url(#arrowHead)"/>
+  <text class="font tiny" x="924.0" y="426.0" text-anchor="middle" fill="#64748b" style="font-weight:700;font-size:14px;">IN</text>
+  <rect x="135.0" y="168.0" width="250" height="84" rx="42" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="260" y="202" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">Customer 70</text>
+  <text class="font body" x="260" y="228" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">John Beaver</text>
+  <rect x="575.0" y="168.0" width="250" height="84" rx="42" fill="#fff7ed" stroke="#fb923c" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="700" y="202" text-anchor="middle" fill="#7c2d12" style="font-weight:700;font-size:15px;">Product</text>
+  <text class="font body" x="700" y="228" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">HL Road Handlebars</text>
+  <rect x="1015.0" y="168.0" width="250" height="84" rx="42" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="1140" y="202" text-anchor="middle" fill="#4c1d95" style="font-weight:700;font-size:15px;">Customer 3</text>
+  <text class="font body" x="1140" y="228" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">Kim Abercrombie</text>
+  <rect x="135.0" y="398.0" width="250" height="84" rx="42" fill="#fff7ed" stroke="#fb923c" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="260" y="432" text-anchor="middle" fill="#7c2d12" style="font-weight:700;font-size:15px;">Product</text>
+  <text class="font body" x="260" y="458" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">LL Road Frame - Black, 58</text>
+  <rect x="1015.0" y="398.0" width="250" height="84" rx="42" fill="#dcfce7" stroke="#2e7d32" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font small" x="1140" y="432" text-anchor="middle" fill="#7c2d12" style="font-weight:700;font-size:15px;">Product</text>
+  <text class="font body" x="1140" y="458" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">LL Road Frame - Black, 52</text>
+  <rect x="575.0" y="398.0" width="250" height="84" rx="42" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font small" x="700" y="432" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">Subcategory</text>
+  <text class="font body" x="700" y="458" text-anchor="middle" fill="#172033" style="font-weight:650;font-size:17px;">Road Frames</text>
+  <path d="M80 535 H130" stroke="#2e7d32" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <text class="font small" x="142" y="540" text-anchor="start" fill="#2e7d32" style="font-weight:650;font-size:15px;">the path a recommendation follows: same product bought → what else that customer bought</text>
+</svg>

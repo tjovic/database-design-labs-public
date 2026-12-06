@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Row store and column store</title>
+  <desc id="svgDesc">The same four Customer rows stored row by row on a data page, and column by column in separate segments. The CityID values are highlighted: scattered over the rows in a row store, side by side in a column store.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="720" fill="#ffffff"/>
+  <rect x="30" y="30" width="420" height="560" rx="22" fill="#f7f8ff" stroke="#c7d2fe" stroke-width="2.5"/>
+  <rect x="130.0" y="52" width="220" height="42" rx="21" fill="#e0e7ff"/>
+  <text class="font section" x="240.0" y="80" text-anchor="middle" fill="#3730a3">THE TABLE</text>
+  <rect x="46" y="120" width="104" height="44" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+  <text class="font body" x="98.0" y="148" text-anchor="middle" fill="#1e3a8a" style="font-weight:700;font-size:13px;">IDCustomer</text>
+  <rect x="46" y="170" width="104" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="98.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">1</text>
+  <rect x="46" y="214" width="104" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="98.0" y="240" text-anchor="middle" fill="#334155" style="font-size:15px;">2</text>
+  <rect x="46" y="258" width="104" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="98.0" y="284" text-anchor="middle" fill="#334155" style="font-size:15px;">3</text>
+  <rect x="46" y="302" width="104" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="98.0" y="328" text-anchor="middle" fill="#334155" style="font-size:15px;">4</text>
+  <rect x="154" y="120" width="96" height="44" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+  <text class="font body" x="202.0" y="148" text-anchor="middle" fill="#1e3a8a" style="font-weight:700;font-size:13px;">FirstName</text>
+  <rect x="154" y="170" width="96" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="202.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">Gustavo</text>
+  <rect x="154" y="214" width="96" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="202.0" y="240" text-anchor="middle" fill="#334155" style="font-size:15px;">Catherine</text>
+  <rect x="154" y="258" width="96" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="202.0" y="284" text-anchor="middle" fill="#334155" style="font-size:15px;">Kim</text>
+  <rect x="154" y="302" width="96" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="202.0" y="328" text-anchor="middle" fill="#334155" style="font-size:15px;">Humberto</text>
+  <rect x="254" y="120" width="114" height="44" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+  <text class="font body" x="311.0" y="148" text-anchor="middle" fill="#1e3a8a" style="font-weight:700;font-size:13px;">LastName</text>
+  <rect x="254" y="170" width="114" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="311.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">Achong</text>
+  <rect x="254" y="214" width="114" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="311.0" y="240" text-anchor="middle" fill="#334155" style="font-size:15px;">Abel</text>
+  <rect x="254" y="258" width="114" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="311.0" y="284" text-anchor="middle" fill="#334155" style="font-size:15px;">Abercrombie</text>
+  <rect x="254" y="302" width="114" height="40" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="311.0" y="328" text-anchor="middle" fill="#334155" style="font-size:15px;">Acevedo</text>
+  <rect x="372" y="120" width="70" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="407.0" y="148" text-anchor="middle" fill="#78350f" style="font-weight:700;font-size:13px;">CityID</text>
+  <rect x="372" y="170" width="70" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="407.0" y="196" text-anchor="middle" fill="#334155" style="font-size:15px;">9</text>
+  <rect x="372" y="214" width="70" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="407.0" y="240" text-anchor="middle" fill="#334155" style="font-size:15px;">13</text>
+  <rect x="372" y="258" width="70" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="407.0" y="284" text-anchor="middle" fill="#334155" style="font-size:15px;">3</text>
+  <rect x="372" y="302" width="70" height="40" rx="6" fill="#fef9c3" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="407.0" y="328" text-anchor="middle" fill="#334155" style="font-size:15px;">5</text>
+  <text class="font small" x="240" y="390" text-anchor="middle">dbo.Customer — 4 of 19,972 rows</text>
+  <text class="font body" x="240" y="450" text-anchor="middle">A query such as</text>
+  <text class="mono body" x="240" y="480" text-anchor="middle" fill="#78350f" style="font-weight:700;font-size:15px;" xml:space="preserve">SELECT CityID, COUNT(*) … GROUP BY CityID</text>
+  <text class="font body" x="240" y="510" text-anchor="middle">needs only the highlighted column.</text>
+  <rect x="480" y="30" width="420" height="560" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="580.0" y="52" width="220" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="690.0" y="80" text-anchor="middle" fill="#0369a1">ROW STORE</text>
+  <text class="font subheading" x="690" y="118" text-anchor="middle">a data page holds complete rows</text>
+  <rect x="510" y="134" width="360" height="276" rx="14" fill="#ffffff" stroke="#7dd3fc" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font tiny" x="530" y="160" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:13px;">data page</text>
+  <rect x="526" y="172" width="40" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="546.0" y="200" text-anchor="middle" fill="#334155" style="font-size:14px;">1</text>
+  <rect x="570" y="172" width="96" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="618.0" y="200" text-anchor="middle" fill="#334155" style="font-size:14px;">Gustavo</text>
+  <rect x="670" y="172" width="120" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="730.0" y="200" text-anchor="middle" fill="#334155" style="font-size:14px;">Achong</text>
+  <rect x="794" y="172" width="40" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="814.0" y="200" text-anchor="middle" fill="#334155" style="font-size:14px;">9</text>
+  <rect x="526" y="228" width="40" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="546.0" y="256" text-anchor="middle" fill="#334155" style="font-size:14px;">2</text>
+  <rect x="570" y="228" width="96" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="618.0" y="256" text-anchor="middle" fill="#334155" style="font-size:14px;">Catherine</text>
+  <rect x="670" y="228" width="120" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="730.0" y="256" text-anchor="middle" fill="#334155" style="font-size:14px;">Abel</text>
+  <rect x="794" y="228" width="40" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="814.0" y="256" text-anchor="middle" fill="#334155" style="font-size:14px;">13</text>
+  <rect x="526" y="284" width="40" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="546.0" y="312" text-anchor="middle" fill="#334155" style="font-size:14px;">3</text>
+  <rect x="570" y="284" width="96" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="618.0" y="312" text-anchor="middle" fill="#334155" style="font-size:14px;">Kim</text>
+  <rect x="670" y="284" width="120" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="730.0" y="312" text-anchor="middle" fill="#334155" style="font-size:14px;">Abercrombie</text>
+  <rect x="794" y="284" width="40" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="814.0" y="312" text-anchor="middle" fill="#334155" style="font-size:14px;">3</text>
+  <rect x="526" y="340" width="40" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="546.0" y="368" text-anchor="middle" fill="#334155" style="font-size:14px;">4</text>
+  <rect x="570" y="340" width="96" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="618.0" y="368" text-anchor="middle" fill="#334155" style="font-size:14px;">Humberto</text>
+  <rect x="670" y="340" width="120" height="44" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2"/>
+  <text class="font body" x="730.0" y="368" text-anchor="middle" fill="#334155" style="font-size:14px;">Acevedo</text>
+  <rect x="794" y="340" width="40" height="44" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="814.0" y="368" text-anchor="middle" fill="#334155" style="font-size:14px;">5</text>
+  <text class="font body" x="690" y="450" text-anchor="middle">Reading CityID means reading every page,</text>
+  <text class="font body" x="690" y="476" text-anchor="middle">with all columns of every row.</text>
+  <text class="font small" x="690" y="530" text-anchor="middle" fill="#0369a1" style="font-weight:650;font-size:15px;">Fast for one whole row: INSERT, UPDATE,</text>
+  <text class="font small" x="690" y="552" text-anchor="middle" fill="#0369a1" style="font-weight:650;font-size:15px;">SELECT * WHERE ID = … (Lab 7)</text>
+  <rect x="930" y="30" width="440" height="560" rx="22" fill="#fffbeb" stroke="#fde68a" stroke-width="2.5"/>
+  <rect x="1030.0" y="52" width="240" height="42" rx="21" fill="#fef3c7"/>
+  <text class="font section" x="1150.0" y="80" text-anchor="middle" fill="#b45309">COLUMN STORE</text>
+  <text class="font subheading" x="1150" y="118" text-anchor="middle">one segment per column</text>
+  <text class="font small" x="956" y="150" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:13px;">IDCustomer segment</text>
+  <rect x="956" y="156" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1004" y="181" text-anchor="middle" fill="#334155" style="font-size:14.5px;">1</text>
+  <rect x="1054" y="156" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1102" y="181" text-anchor="middle" fill="#334155" style="font-size:14.5px;">2</text>
+  <rect x="1152" y="156" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1200" y="181" text-anchor="middle" fill="#334155" style="font-size:14.5px;">3</text>
+  <rect x="1250" y="156" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1298" y="181" text-anchor="middle" fill="#334155" style="font-size:14.5px;">4</text>
+  <text class="font small" x="956" y="222" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:13px;">FirstName segment</text>
+  <rect x="956" y="228" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1004" y="253" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Gustavo</text>
+  <rect x="1054" y="228" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1102" y="253" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Catherine</text>
+  <rect x="1152" y="228" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1200" y="253" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Kim</text>
+  <rect x="1250" y="228" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1298" y="253" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Humberto</text>
+  <text class="font small" x="956" y="294" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:13px;">LastName segment</text>
+  <rect x="956" y="300" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1004" y="325" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Achong</text>
+  <rect x="1054" y="300" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1102" y="325" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Abel</text>
+  <rect x="1152" y="300" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1200" y="325" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Abercrombie</text>
+  <rect x="1250" y="300" width="96" height="40" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="2"/>
+  <text class="font body" x="1298" y="325" text-anchor="middle" fill="#334155" style="font-size:14.5px;">Acevedo</text>
+  <text class="font small" x="956" y="366" text-anchor="start" fill="#78350f" style="font-weight:700;font-size:13px;">CityID segment</text>
+  <rect x="956" y="372" width="96" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1004" y="397" text-anchor="middle" fill="#334155" style="font-size:14.5px;">9</text>
+  <rect x="1054" y="372" width="96" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1102" y="397" text-anchor="middle" fill="#334155" style="font-size:14.5px;">13</text>
+  <rect x="1152" y="372" width="96" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1200" y="397" text-anchor="middle" fill="#334155" style="font-size:14.5px;">3</text>
+  <rect x="1250" y="372" width="96" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1298" y="397" text-anchor="middle" fill="#334155" style="font-size:14.5px;">5</text>
+  <text class="font body" x="1150" y="450" text-anchor="middle">Reading CityID reads only its segment;</text>
+  <text class="font body" x="1150" y="476" text-anchor="middle">similar values side by side compress well.</text>
+  <text class="font small" x="1150" y="530" text-anchor="middle" fill="#b45309" style="font-weight:650;font-size:15px;">Fast for summaries over few columns:</text>
+  <text class="font small" x="1150" y="552" text-anchor="middle" fill="#b45309" style="font-weight:650;font-size:15px;">reports and analytics (Lab 11)</text>
+  <text class="font heading" x="700" y="640" text-anchor="middle" fill="#172554" style="font-weight:700;font-size:22px;">Same data, different layout on disk.</text>
+  <text class="font small" x="700" y="676" text-anchor="middle">SQL Server tables are row stores (Lab 5); ClickHouse, Vertica, Druid and SQL Server columnstore indexes use column storage.</text>
+</svg>

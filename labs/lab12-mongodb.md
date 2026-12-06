@@ -20,7 +20,7 @@ This lab looks at a different design. A **document database** stores each record
 After completing this lab, you should be able to:
 
 - explain the 3V (volume, velocity, variety) and why they push systems toward NoSQL databases;
-- name the four families of NoSQL databases and give an example of each;
+- name the four families of NoSQL databases, give an example of each, and say which kind of question each answers best;
 - compare ACID and BASE, and decide when a relational or a document database is the better fit;
 - map relational terms (database, table, row, column, primary key) to MongoDB terms (database, collection, document, field, `_id`);
 - choose between an embedded document and a reference for a relationship;
@@ -107,16 +107,186 @@ Variety is the property that matters most for this lab. If every record can have
 
 ## 1.2 Four families of NoSQL databases
 
-| Family | How data is stored | Typical use | Example |
+| Family | How data is stored | The question it answers best | Examples |
 |---|---|---|---|
-| **Document** | Documents (JSON-like) with named fields and typed values | General-purpose; data whose shape varies | MongoDB |
-| **Key-value** | A key and a value; the value is read only through its key | Very large amounts of data with simple lookups (caches, sessions) | Redis |
-| **Column-oriented** (wide-column) | Tables, rows and columns, but every row can have different columns | Very large amounts of data spread over many servers | Apache Cassandra |
-| **Graph** | Nodes and the relationships between them | Data where the connections are the point (social networks, recommendations) | Neo4j |
+| **Key-value** | A key and a value; the database knows nothing about the value | "Give me the value for this key — fast." | Redis, Amazon DynamoDB, Riak |
+| **Document** | Documents (JSON-like) with named fields and typed values | "Give me this record with everything that belongs to it." | MongoDB |
+| **Graph** | Nodes and the relationships between them | "How is this connected to that?" | Neo4j, Amazon Neptune |
+| **Column-oriented** | The values of one column stored together, or rows whose columns differ from row to row | "Summarize one column over millions of rows." / "Store huge amounts of data across many servers." | Apache Cassandra, Apache HBase, ClickHouse |
 
-The document family is the most widely used, because a document can hold data of almost any shape.
+The document family is the most widely used, because a document can hold data of almost any shape — the rest of this lab is about it. Sections 1.3–1.5 show the other three families, and Section 1.6 shows how they work together, with data you know from `AdventureWorksENG`. Their code is for reading only; this course does not install these databases.
 
-## 1.3 Relational or NoSQL?
+## 1.3 Key-value databases
+
+A key-value database is the simplest kind: a huge dictionary. Each **key** is unique and points to one **value**. The database does not look inside the value — to the database it is just a sequence of bytes.
+
+| Key | Value |
+|---|---|
+| `customer:70` | `{"FirstName": "John", "LastName": "Beaver"}` |
+| `cart:70` | `["712", "870"]` |
+| `session:9f3a` | `customer:70` |
+
+The key carries the meaning, usually as `type:id`. Every operation goes through it — here in Redis, the best-known key-value database:
+
+```text
+SET session:9f3a "customer:70"      # store a value under a key
+EXPIRE session:9f3a 1800            # delete it automatically after 30 minutes
+GET cart:70                         # read a value by its key
+DEL cart:70                         # delete it
+```
+
+Because a read never needs more than the key, it is extremely fast — many key-value databases keep the data in memory — and the data is easy to spread over many servers: the key decides which server holds it.
+
+**Typical uses:** caches (the result of an expensive query, kept for a few minutes), user sessions and login tokens, shopping carts, application settings that are read constantly.
+
+**The limit:** the database can only answer questions about keys. *"Which carts contain product 712?"* would mean reading every value and looking inside it. In SQL Server terms, a key-value store is a table with a primary key and one more column, queried only with `WHERE Key = ...` — always a clustered index seek ([Lab 6](lab06-indexes.md)), and nothing else.
+
+## 1.4 Graph databases
+
+A graph database stores **nodes** (things) and **relationships** (how they are connected). Both can have properties. Part of the `AdventureWorksENG` data as a graph — real purchases of two customers:
+
+```text
+(Customer 70: John Beaver) ─BOUGHT→ (Product: HL Road Handlebars) ←BOUGHT─ (Customer 3: Kim Abercrombie)
+             │                                                                           │
+          BOUGHT                                                                      BOUGHT
+             ↓                                                                           ↓
+(Product: LL Road Frame - Black, 58) ─IN→ (Subcategory: Road Frames)   (Product: LL Road Frame - Black, 52)
+```
+
+Kim Abercrombie bought the same handlebars as John Beaver, and also a frame John did not buy — a path that already looks like a recommendation. In a relational database, a relationship is a foreign key, and following it costs a `JOIN` at query time. In a graph database, each node stores its relationships directly, so following one is a cheap step from node to node — no matter how large the rest of the graph is. The more steps a question needs, the bigger the difference.
+
+**Typical uses:** social networks ("friends of friends"), recommendations ("customers who bought this also bought…"), fraud detection (suspicious chains of accounts and transactions), routes and navigation, organization charts and other hierarchies, networks of genes, proteins and diseases.
+
+### A recommendation in SQL and in a graph
+
+*"Which products did customers buy who bought the same products as customer 70 — and customer 70 did not buy yet?"*
+
+In SQL Server, the question walks the relationship `Customer → Invoice → InvoiceItem → Product` three times — once to customer 70's products, once to the other customers who bought them, once to everything those customers bought:
+
+```sql
+SELECT TOP 5
+    rec.Name AS RecommendedProduct,
+    COUNT(*) AS Score
+FROM Invoice AS i1
+JOIN InvoiceItem AS ii1 ON ii1.InvoiceID = i1.IDInvoice
+JOIN InvoiceItem AS ii2 ON ii2.ProductID = ii1.ProductID
+JOIN Invoice AS i2 ON i2.IDInvoice = ii2.InvoiceID
+JOIN Invoice AS i3 ON i3.CustomerID = i2.CustomerID
+JOIN InvoiceItem AS ii3 ON ii3.InvoiceID = i3.IDInvoice
+JOIN Product AS rec ON rec.IDProduct = ii3.ProductID
+WHERE i1.CustomerID = 70
+  AND i2.CustomerID <> 70
+  AND ii3.ProductID NOT IN (
+        SELECT ii.ProductID
+        FROM Invoice AS i
+        JOIN InvoiceItem AS ii ON ii.InvoiceID = i.IDInvoice
+        WHERE i.CustomerID = 70)
+GROUP BY rec.Name
+ORDER BY Score DESC, rec.Name;
+```
+
+Result:
+
+| RecommendedProduct | Score |
+|---|---:|
+| LL Road Frame - Black, 52 | 3954 |
+| Road-550-W Yellow, 38 | 3321 |
+| Road-250 Black, 44 | 3272 |
+| Road-550-W Yellow, 48 | 3253 |
+| Road-550-W Yellow, 40 | 3250 |
+
+The first product is the frame Kim Abercrombie bought in the graph above. Seven table references in `FROM`, and the reader has to reconstruct the path from the `ON` conditions. In **Cypher**, the query language of Neo4j, the same question is written as the path itself, drawn with `()` for nodes and `-[]->` for relationships:
+
+```cypher
+MATCH (c:Customer {id: 70})-[:BOUGHT]->(:Product)<-[:BOUGHT]-(other:Customer)-[:BOUGHT]->(rec:Product)
+WHERE NOT (c)-[:BOUGHT]->(rec)
+RETURN rec.name AS RecommendedProduct, count(*) AS Score
+ORDER BY Score DESC
+LIMIT 5;
+```
+
+(Here the graph stores `BOUGHT` directly between a customer and a product; in the relational model, the same fact needs `Invoice` and `InvoiceItem`.)
+
+### Paths of any length
+
+Graph queries can also follow relationships **without knowing how many steps** there are. The usual demonstration uses a graph of actors and films, where `(:Person)-[:ACTED_IN]->(:Movie)`:
+
+```cypher
+// everything up to three steps away from Kevin Bacon
+MATCH (bacon:Person {name: 'Kevin Bacon'})-[*1..3]-(other)
+RETURN DISTINCT other;
+
+// the shortest connection between two actors
+MATCH p = shortestPath(
+    (bacon:Person {name: 'Kevin Bacon'})-[*]-(halle:Person {name: 'Halle Berry'}))
+RETURN p;
+```
+
+The second query finds a path of four steps:
+
+```text
+(Kevin Bacon) ─ACTED_IN→ (Apollo 13) ←ACTED_IN─ (Tom Hanks) ─ACTED_IN→ (Cloud Atlas) ←ACTED_IN─ (Halle Berry)
+```
+
+`[*1..3]` means "one to three relationships of any type", `[*]` "any number". In SQL, a fixed number of steps means a fixed number of `JOIN`s; an unknown number needs a recursive query, which this course does not cover — and which grows slower with every step, while a graph database simply keeps walking.
+
+## 1.5 Column-oriented databases
+
+"Column" names two different ideas in the NoSQL world. Both are worth knowing, because the name alone does not tell them apart.
+
+### Column-oriented storage
+
+SQL Server stores a table **row by row**: a data page holds complete rows ([Lab 5](lab05-physical-storage.md)). A **column store** keeps the values of **one column** together:
+
+```text
+Customer:  IDCustomer  FirstName  LastName     CityID
+           1           Gustavo    Achong       9
+           2           Catherine  Abel         13
+           3           Kim        Abercrombie  3
+           4           Humberto   Acevedo      5
+
+Row store (SQL Server tables):              Column store:
+  page: 1, Gustavo,   Achong,      9          IDCustomer: 1, 2, 3, 4, ...
+        2, Catherine, Abel,        13         FirstName:  Gustavo, Catherine, Kim, Humberto, ...
+        3, Kim,       Abercrombie, 3          LastName:   Achong, Abel, Abercrombie, Acevedo, ...
+        4, Humberto,  Acevedo,     5          CityID:     9, 13, 3, 5, ...
+```
+
+| | Row store | Column store |
+|---|---|---|
+| Read or change **one whole row** (an order, a customer) | Fast: the row is in one place | Slow: the row is spread over every column |
+| **Summarize one column** over millions of rows (`SUM`, `AVG`, `COUNT`) | Reads every page, with all columns | Reads only that column |
+| Compression | Limited: neighbouring values belong to different columns | Strong: neighbouring values are similar (`CityID` repeats a few values) |
+| Fits | Transactions — the CRUD operations of Lab 7 | Analytics and data warehouses — the reports of Lab 11 over huge tables |
+
+Column-oriented storage is a **storage layout**, not a NoSQL invention: ClickHouse, Vertica and Apache Druid are analytical databases built on it, and SQL Server offers it too, as *columnstore indexes* (not covered in this course).
+
+### Wide-column databases
+
+Apache Cassandra and Apache HBase are also called column databases, for a different reason. They store **rows identified by a key**, and every row can have **its own set of columns** — thousands of them, and different from row to row. Rows are spread over many servers by their key, so these databases scale to enormous amounts of data and very high write rates. Large web services use Cassandra for data such as messages and activity streams; HBase is part of the Hadoop ecosystem for big-data processing.
+
+| | Column-oriented storage | Wide-column database |
+|---|---|---|
+| "Column" means | Values of one column are stored together | Each row has its own, flexible set of columns |
+| Strength | Fast summaries over few columns of many rows | Huge data volumes and write rates across many servers |
+| Examples | ClickHouse, Vertica, Apache Druid, SQL Server columnstore indexes | Apache Cassandra, Apache HBase |
+
+## 1.6 One shop, four databases
+
+A real system rarely chooses one database. Imagine the AdventureWorks web shop:
+
+| Part of the shop | Question the data must answer | Database | Why |
+|---|---|---|---|
+| Shopping cart, login session | "Give me cart `cart:70` — now." | Key-value (Redis) | Read by key only, many times per second; may expire |
+| Product catalog | "Show product 712 with all its attributes." | Document (MongoDB) | Bicycles, jerseys and bottles have different attributes |
+| Orders, invoices, payments | "Record this invoice and its items — all or nothing." | Relational (SQL Server) | Integrity rules and transactions (Labs 7–10) |
+| "Customers who bought this also bought…" | "How are these customers and products connected?" | Graph (Neo4j) | The question follows relationships, step by step |
+| Sales reports over years of data | "Total revenue per month, over all invoices." | Column-oriented storage | Summaries of a few columns over millions of rows |
+
+Using several databases, each for the data it fits best, is called **polyglot persistence**. The price is more systems to run and keep in step — so a small shop usually starts with one relational database and adds others only when a real need appears.
+
+## 1.7 Relational or NoSQL?
+
 
 | Use a relational database when… | Use a NoSQL database when… |
 |---|---|
@@ -126,11 +296,16 @@ The document family is the most widely used, because a document can hold data of
 
 There is no single solution for every need. Many systems use **both**: a relational database for orders and payments, and a document database for the product catalog or user activity.
 
-## 1.4 Check your understanding
+## 1.8 Check your understanding
 
 1. Which of the 3V makes a fixed schema an obstacle, and why?
 2. Which NoSQL family would you choose for storing user sessions that are always read by a session ID?
 3. A bank needs to store account balances. Relational or NoSQL — and why?
+4. A web shop keeps shopping carts in a key-value database under the key `cart:<customer>`. Why can't it answer "which carts contain product 712?"
+5. A social network asks: "Which people are connected to this user by at most three friendships?" Which family fits best, and why is the question hard in SQL?
+6. A report sums `TotalPrice` over 500 million invoice items. Row store or column store — and why?
+7. Is every "column" database a NoSQL database with flexible columns?
+8. In the shop from Section 1.6, why are the invoices not kept in the key-value store, although it is faster?
 
 <details>
 <summary>Show answers</summary>
@@ -138,6 +313,11 @@ There is no single solution for every need. Many systems use **both**: a relatio
 1. Variety. When every record can have a different shape, a fixed schema needs to change for every new attribute.
 2. Key-value. Every read goes through one key, and no complex queries are needed.
 3. Relational. Balances need data integrity and transactions — a transfer must never be half-done (Lab 9).
+4. The database knows only keys. The value is opaque to it, so the question would mean reading every cart and looking inside it.
+5. Graph. The question follows relationships for an unknown number of steps (`[*1..3]`). In SQL, every step is another `JOIN`, and a variable number of steps needs a recursive query.
+6. Column store. It reads only the `TotalPrice` column, and similar values compress well; a row store reads every page with all columns.
+7. No. Column-oriented *storage* (ClickHouse, SQL Server columnstore indexes) stores each column's values together. *Wide-column* databases (Cassandra, HBase) give each row its own set of columns. The same word names two different ideas.
+8. Invoices must obey integrity rules and be written together with their items, all or nothing. A key-value store checks nothing and cannot answer questions such as "all invoices of customer 70 this year".
 
 </details>
 

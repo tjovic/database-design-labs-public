@@ -4,7 +4,7 @@ Practical SQL Server lab materials for the **Database Design** course, with a cl
 
 The repository is expanded during the course as new topics are introduced.
 
-Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases, and Lab 12 uses a small excerpt of `AdventureWorksENG` in MongoDB (see [About the database](#about-the-database)).
+Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases, Lab 11 adds a small practice database of its own, and Lab 12 uses a small excerpt of `AdventureWorksENG` in MongoDB (see [About the database](#about-the-database)).
 
 > Each lab contains explanations, SQL examples, short knowledge checks, exercises, and hidden solutions.
 
@@ -135,6 +135,8 @@ Labs 05–06 use a separate generated database, `IndexLab`, built specifically t
 Lab 09 creates and uses its own small dedicated database, `TransactionsLab`, with a handful of fictional bank accounts. This keeps the transaction and rollback demonstrations fully isolated from `AdventureWorksENG` — nothing in Lab 09 reads or modifies the shared training database. The setup script is included at the start of the lab itself; no separate setup document is needed.
 
 Lab 10 continues to use `TransactionsLab` — its own *Before you start* section recreates the database fresh, so Lab 10 can be run on its own without requiring Lab 09 to have been run first. Lab 10 is also the first lab that needs **two** SSMS query windows connected at once, to demonstrate how two sessions interact.
+
+Lab 11 shows every new tool first on `Lab11`, a small practice database with two tables (seven sales and six products) whose results you can check by hand. The setup script is at the start of the lab, and the lab drops the database at the end. Each part of the lab then runs the same tools on `AdventureWorksENG`, and the exercises use `AdventureWorksENG` only.
 
 Lab 12 does not use SQL Server. It builds a small MongoDB database, also called `AdventureWorksENG`, with an excerpt of the same data (states, cities, and the first customers; the exercises add part of the product catalog), with the same IDs and values as in SQL Server. The lab and its exercises create all of it themselves.
 

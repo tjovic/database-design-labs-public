@@ -1,6 +1,6 @@
 # Lab 11 – Advanced Grouping and Window Functions
 
-**Database:** `AdventureWorksENG`
+**Database:** `Lab11`, a small practice database you create in the setup below, and `AdventureWorksENG`
 
 Every lab so far has been about building a database — tables, procedures, indexes, transactions. The database is now built. It holds data. The question changes: not "how do I put data in", but "how do I ask hard questions of it"?
 
@@ -34,6 +34,79 @@ After completing this lab, you should be able to:
 
 ---
 
+# Setup: the Lab11 database
+
+Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. At the end of each part, the same tools run on `AdventureWorksENG`.
+
+```sql
+CREATE DATABASE Lab11;
+GO
+
+USE Lab11;
+GO
+
+CREATE TABLE Sale
+(
+    IDSale   int IDENTITY PRIMARY KEY,
+    Country  nvarchar(50) NOT NULL,
+    City     nvarchar(50) NULL,
+    SaleDate date NOT NULL,
+    Amount   int NOT NULL
+);
+
+INSERT INTO Sale (Country, City, SaleDate, Amount)
+VALUES
+    ('Croatia', 'Zagreb', '2024-02-10', 100),
+    ('Germany', 'Berlin', '2024-03-15', 200),
+    ('Croatia', 'Split',  '2024-06-20', 300),
+    ('Croatia', 'Zagreb', '2025-01-12', 200),
+    ('Germany', 'Berlin', '2025-04-05', 400),
+    ('Croatia', 'Split',  '2025-05-18', 100),
+    ('Germany', 'Munich', '2025-09-30', 200);
+
+CREATE TABLE Product
+(
+    IDProduct   int IDENTITY PRIMARY KEY,
+    Name        nvarchar(50) NOT NULL,
+    Subcategory nvarchar(50) NOT NULL,
+    Price       decimal(10, 2) NOT NULL
+);
+
+INSERT INTO Product (Name, Subcategory, Price)
+VALUES
+    ('Sport-100 Helmet, Red',        'Kacige',  34.99),
+    ('Sport-100 Helmet, Black',      'Kacige',  34.99),
+    ('Sport-100 Helmet, Blue',       'Kacige',  34.99),
+    ('Taillights - Battery-Powered', 'Svjetla', 13.99),
+    ('Headlights - Dual-Beam',       'Svjetla', 34.99),
+    ('Headlights - Weatherproof',    'Svjetla', 44.99);
+```
+
+`Sale` holds seven sales in two countries, three cities and two years. Part A builds reports from it.
+
+| IDSale | Country | City | SaleDate | Amount |
+|---:|---|---|---|---:|
+| 1 | Croatia | Zagreb | 2024-02-10 | 100 |
+| 2 | Germany | Berlin | 2024-03-15 | 200 |
+| 3 | Croatia | Split | 2024-06-20 | 300 |
+| 4 | Croatia | Zagreb | 2025-01-12 | 200 |
+| 5 | Germany | Berlin | 2025-04-05 | 400 |
+| 6 | Croatia | Split | 2025-05-18 | 100 |
+| 7 | Germany | Munich | 2025-09-30 | 200 |
+
+`Product` holds six products from `AdventureWorksENG`, with their prices. Part B uses it. Four of the six cost `34.99`; that tie matters in Sections 7 and 10.
+
+| IDProduct | Name | Subcategory | Price |
+|---:|---|---|---:|
+| 1 | Sport-100 Helmet, Red | Kacige | 34.99 |
+| 2 | Sport-100 Helmet, Black | Kacige | 34.99 |
+| 3 | Sport-100 Helmet, Blue | Kacige | 34.99 |
+| 4 | Taillights - Battery-Powered | Svjetla | 13.99 |
+| 5 | Headlights - Dual-Beam | Svjetla | 34.99 |
+| 6 | Headlights - Weatherproof | Svjetla | 44.99 |
+
+---
+
 # 🟦 Part A – Advanced Grouping
 
 # Section 1 – The Problem: A Report with Subtotals
@@ -42,18 +115,15 @@ After completing this lab, you should be able to:
 
 Management asks for a revenue report: revenue for every city, a subtotal for every country, and a grand total. They want it to look like this:
 
-> The result tables in this lab show amounts rounded to two decimal places. SSMS shows more: four for prices, and six for sums of `TotalPrice`.
-
 | Country | City | Revenue |
 |---|---|---:|
-| Croatia | Osijek | 8033930.58 |
-| Croatia | Pula | 7959271.67 |
-| Croatia | Rijeka | 8808797.44 |
-| Croatia | Split | 11539959.82 |
-| Croatia | Zagreb | 9310550.36 |
-| **Croatia** | **Total** | **45652509.87** |
-| ... | ... | ... |
-| **Grand total** | | **109846381.40** |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| **Croatia** | **Total** | **700** |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+| **Germany** | **Total** | **800** |
+| **Grand total** | **Total** | **1500** |
 
 If you have used a pivot table in Excel, this is its familiar shape: detail rows, a subtotal under each group, and a grand total at the bottom.
 
@@ -63,40 +133,44 @@ With the tools you already know, each level is a separate `GROUP BY`. To get one
 
 ```sql
 -- Level 1: one row per city
-SELECT s.Name AS Country, c.Name AS City, SUM(ii.TotalPrice) AS Revenue
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY s.Name, c.Name
+SELECT Country, City, SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY Country, City
 
 UNION ALL
 
 -- Level 2: one row per country
-SELECT s.Name, NULL, SUM(ii.TotalPrice)
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY s.Name
+SELECT Country, NULL, SUM(Amount)
+FROM Sale
+GROUP BY Country
 
 UNION ALL
 
 -- Level 3: the grand total
-SELECT NULL, NULL, SUM(ii.TotalPrice)
-FROM InvoiceItem ii
+SELECT NULL, NULL, SUM(Amount)
+FROM Sale
 
 ORDER BY Country, City;
 ```
 
-The query returns the 17 numbers of the report, but it is not good:
+Result:
 
-- the same `FROM` and `JOIN`s are written twice, and the grand total is a third query;
+| Country | City | Revenue |
+|---|---|---:|
+| NULL | NULL | 1500 |
+| Croatia | NULL | 700 |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| Germany | NULL | 800 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+
+The numbers are right, but the query is not good:
+
+- the table is read three times, once per level. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 5.5 shows the real report);
 - every level needs its own `SELECT`, so a report with four levels needs four queries;
 - `NULL` fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
-- the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities. Section 5.2 shows how to put the totals at the bottom.
+- the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities. Section 5.4 puts the totals at the bottom.
 
 Each part is the same aggregate at a different **grouping level**: `(Country, City)`, `(Country)`, and no grouping columns at all.
 
@@ -106,13 +180,13 @@ The third query has no `GROUP BY`, so the whole table is one group. The same lev
 
 ```sql
 -- The bare aggregate
-SELECT SUM(ii.TotalPrice) AS GrandTotal FROM InvoiceItem ii;
+SELECT SUM(Amount) AS GrandTotal FROM Sale;
 
 -- Group by nothing
-SELECT SUM(ii.TotalPrice) AS GrandTotal FROM InvoiceItem ii GROUP BY ();
+SELECT SUM(Amount) AS GrandTotal FROM Sale GROUP BY ();
 ```
 
-Both return `109846381.40`. They differ only on an empty input:
+Both return `1500`. They differ only on an empty input:
 
 | Form | Over 0 rows |
 |---|---|
@@ -125,7 +199,7 @@ Both return `109846381.40`. They differ only on an empty input:
 
 1. Which three grouping levels does the report in Section 1.1 need?
 2. Why is `City` `NULL` in the country rows?
-3. What does `SELECT SUM(ii.TotalPrice) FROM InvoiceItem ii WHERE 1 = 0 GROUP BY ()` return?
+3. What does `SELECT SUM(Amount) FROM Sale WHERE 1 = 0 GROUP BY ()` return?
 
 <details>
 <summary>Show answers</summary>
@@ -162,33 +236,25 @@ For two columns, `ROLLUP (Country, City)` gives `(Country, City)`, `(Country)`, 
 ## 2.2 Demo: the same report in one query
 
 ```sql
-SELECT
-    s.Name AS Country,
-    c.Name AS City,
-    SUM(ii.TotalPrice) AS Revenue
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY ROLLUP (s.Name, c.Name) -- NEW: three levels in one GROUP BY
-ORDER BY s.Name, c.Name;
+SELECT Country, City, SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City) -- NEW: three levels in one GROUP BY
+ORDER BY Country, City;
 ```
 
-Result (first 7 of 17 rows):
+Result:
 
 | Country | City | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.40 |
-| Croatia | NULL | 45652509.87 |
-| Croatia | Osijek | 8033930.58 |
-| Croatia | Pula | 7959271.67 |
-| Croatia | Rijeka | 8808797.44 |
-| Croatia | Split | 11539959.82 |
-| Croatia | Zagreb | 9310550.36 |
-| ... | ... | ... |
+| NULL | NULL | 1500 |
+| Croatia | NULL | 700 |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| Germany | NULL | 800 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
 
-These are the same 17 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, with the `JOIN`s written once. Three kinds of row come back:
+These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, reading the table once. Three kinds of row come back:
 
 | Row shape | Meaning |
 |---|---|
@@ -203,7 +269,7 @@ These are the same 17 rows as from the `UNION ALL` query in Section 1.1 — from
 1. This column was rolled away at this level (a subtotal or grand-total row), **or**
 2. the underlying data in this row genuinely is `NULL`.
 
-You cannot tell these apart from the value alone. Section 5 shows the fix.
+You cannot tell these apart from the value alone. Section 5 shows the problem and the fix.
 
 ## 2.4 Check your understanding
 
@@ -247,48 +313,42 @@ is equivalent to:
 
 ## 3.2 Demo: country and year
 
-For `Country` and `City`, `CUBE` would add rows grouped by `City` alone, "revenue for this city across all countries". Every city belongs to exactly one country, so those rows only repeat the detail rows. `CUBE` is useful when the columns are **independent** dimensions — for example, country and invoice year: every country has sales in every year.
+For `Country` and `City`, `CUBE` would add rows grouped by `City` alone, "revenue for this city across all countries". Every city belongs to exactly one country, so those rows only repeat the detail rows. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
 
 ```sql
 SELECT
-    s.Name AS Country,
-    YEAR(i.InvoiceDate) AS InvoiceYear,
-    SUM(ii.TotalPrice) AS Revenue
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY CUBE (s.Name, YEAR(i.InvoiceDate)) -- NEW: every combination
-ORDER BY Country, InvoiceYear;
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY CUBE (Country, YEAR(SaleDate)) -- NEW: every combination
+ORDER BY Country, SaleYear;
 ```
 
-Result (first 10 of 20 rows):
+Result:
 
-| Country | InvoiceYear | Revenue |
+| Country | SaleYear | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.40 |
-| NULL | 2001 | 11331808.96 |
-| NULL | 2002 | 30674773.17 |
-| NULL | 2003 | 42011037.16 |
-| NULL | 2004 | 25828762.10 |
-| Croatia | NULL | 45652509.87 |
-| Croatia | 2001 | 4640120.26 |
-| Croatia | 2002 | 13021813.21 |
-| Croatia | 2003 | 17380664.43 |
-| Croatia | 2004 | 10609911.98 |
-| ... | ... | ... |
+| NULL | NULL | 1500 |
+| NULL | 2024 | 600 |
+| NULL | 2025 | 900 |
+| Croatia | NULL | 700 |
+| Croatia | 2024 | 400 |
+| Croatia | 2025 | 300 |
+| Germany | NULL | 800 |
+| Germany | 2024 | 200 |
+| Germany | 2025 | 600 |
 
 Four kinds of row come back:
 
 | Row shape | Meaning |
 |---|---|
-| `Country` and `InvoiceYear` both filled in | Detail — revenue for one country in one year |
-| `Country` filled in, `InvoiceYear` is `NULL` | Revenue for that country across all years |
-| `Country` is `NULL`, `InvoiceYear` filled in | Revenue for that year across all countries |
+| `Country` and `SaleYear` both filled in | Detail — revenue for one country in one year |
+| `Country` filled in, `SaleYear` is `NULL` | Revenue for that country across all years |
+| `Country` is `NULL`, `SaleYear` filled in | Revenue for that year across all countries |
 | Both `NULL` | Grand total |
 
-`ROLLUP (s.Name, YEAR(i.InvoiceDate))` would return the same rows except the four yearly totals across all countries: it never skips the left column.
+`ROLLUP (Country, YEAR(SaleDate))` would return the same rows except the two yearly totals across all countries (`600` and `900`): it never skips the left column.
 
 ## 3.3 When to use CUBE — and when not
 
@@ -311,7 +371,7 @@ Four kinds of row come back:
 <summary>Show answers</summary>
 
 1. `2^4 = 16`. Each additional column doubles the count.
-2. Every combination that skips a column on the left — for `(Country, InvoiceYear)`, the yearly totals across all countries, which `ROLLUP` never produces.
+2. Every combination that skips a column on the left — for `(Country, SaleYear)`, the yearly totals across all countries, which `ROLLUP` never produces.
 3. Whenever the grouping columns form a genuine hierarchy (country contains city, year contains month) and you only need subtotals up that hierarchy, not sideways combinations — the vast majority of real reporting queries.
 
 </details>
@@ -342,43 +402,36 @@ GROUP BY CUBE(a, b)    ==  GROUP BY GROUPING SETS ((a, b), (a), (b), ())
 
 The three tools side by side, with the reports of Sections 2.2, 3.2 and 4.2 — the grouping levels each one produces, and how many rows each level returns:
 
-![ROLLUP (Country, City) drops the rightmost column first: 13 city rows, 3 country subtotals and 1 grand total. CUBE (Country, Year) produces every combination: 12 detail rows, 3 country totals, 4 year totals and 1 grand total. GROUPING SETS ((Country), (Year), ()) returns only the levels it lists: 8 rows](../images/lab11/rollup-cube-grouping-sets.svg)
+![ROLLUP (Country, City) drops the rightmost column first: 4 city rows, 2 country subtotals and 1 grand total. CUBE (Country, Year) produces every combination: 4 detail rows, 2 country totals, 2 year totals and 1 grand total. GROUPING SETS ((Country), (Year), ()) returns only the levels it lists: 5 rows](../images/lab11/rollup-cube-grouping-sets.svg)
 
 ## 4.2 Demo: totals without the detail rows
 
-Management now wants only the totals from Section 3.2: one row per country, one row per year, and the grand total — without the 12 country-and-year detail rows.
+Management now wants only the totals from Section 3.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
 
 ```sql
 SELECT
-    s.Name AS Country,
-    YEAR(i.InvoiceDate) AS InvoiceYear,
-    SUM(ii.TotalPrice) AS Revenue
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
 GROUP BY GROUPING SETS -- NEW: list the levels explicitly
 (
-    (s.Name),                -- by country
-    (YEAR(i.InvoiceDate)),   -- by year
-    ()                       -- grand total
+    (Country),          -- by country
+    (YEAR(SaleDate)),   -- by year
+    ()                  -- grand total
 )
-ORDER BY Country, InvoiceYear;
+ORDER BY Country, SaleYear;
 ```
 
 Result:
 
-| Country | InvoiceYear | Revenue |
+| Country | SaleYear | Revenue |
 |---|---|---:|
-| NULL | NULL | 109846381.40 |
-| NULL | 2001 | 11331808.96 |
-| NULL | 2002 | 30674773.17 |
-| NULL | 2003 | 42011037.16 |
-| NULL | 2004 | 25828762.10 |
-| Croatia | NULL | 45652509.87 |
-| Germany | NULL | 21906402.65 |
-| Italy | NULL | 42287468.88 |
+| NULL | NULL | 1500 |
+| NULL | 2024 | 600 |
+| NULL | 2025 | 900 |
+| Croatia | NULL | 700 |
+| Germany | NULL | 800 |
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 
@@ -407,27 +460,36 @@ Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the
 
 ## 5.1 The trap
 
+A new sale arrives, and nobody recorded the city:
+
 ```sql
-SELECT
-    p.Color,
-    COUNT(*) AS InvoiceItems,
-    SUM(ii.TotalPrice) AS Revenue
-FROM Product p
-JOIN InvoiceItem ii ON ii.ProductID = p.IDProduct
-GROUP BY ROLLUP (p.Color);
+INSERT INTO Sale (Country, City, SaleDate, Amount)
+VALUES ('Croatia', NULL, '2025-11-03', 50);
 ```
 
-Result (the first two and the last two of 10 rows):
+Run the report from Section 2.2 again:
 
-| Color | InvoiceItems | Revenue |
-|---|---:|---:|
-| NULL | 34145 | 1099318.91 |
-| Bijela | 1429 | 29745.13 |
-| ... | ... | ... |
-| Žuta | 12862 | 18669505.22 |
-| NULL | 121317 | 109846381.40 |
+```sql
+SELECT Country, City, SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY Country, City;
+```
 
-Two rows in this result show `Color = NULL`: one is "products where the color is genuinely unrecorded in the data" (`Product` has 248 rows with `Color IS NULL`), the other is the `ROLLUP` grand-total row. Same value, two different meanings, and no way to tell them apart from the raw result.
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
+| NULL | NULL | 1550 |
+| Croatia | NULL | 50 |
+| Croatia | NULL | 750 |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| Germany | NULL | 800 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+
+Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). Same values, two different meanings, and nothing in the result tells them apart. The two rows can even come out in the opposite order, because `ORDER BY` sees them as equal.
 
 ## 5.2 The fix: GROUPING()
 
@@ -435,45 +497,159 @@ Two rows in this result show `Color = NULL`: one is "products where the color is
 
 ```sql
 SELECT
-    CASE WHEN GROUPING(p.Color) = 1 THEN 'ALL'
-         WHEN p.Color IS NULL       THEN '(no color)'
-         ELSE p.Color
-    END AS Color,
-    GROUPING(p.Color) AS ColorIsGroupingNull,
-    COUNT(*) AS InvoiceItems,
-    SUM(ii.TotalPrice) AS Revenue
-FROM Product p
-JOIN InvoiceItem ii ON ii.ProductID = p.IDProduct
-GROUP BY ROLLUP (p.Color)
-ORDER BY GROUPING(p.Color), p.Color;
+    Country,
+    City,
+    GROUPING(Country) AS CountryRolledUp, -- NEW
+    GROUPING(City) AS CityRolledUp,       -- NEW
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY Country, City;
 ```
 
-Result (the first two and the last two of 10 rows):
+Result:
 
-| Color | ColorIsGroupingNull | InvoiceItems | Revenue |
-|---|---:|---:|---:|
-| (no color) | 0 | 34145 | 1099318.91 |
-| Bijela | 0 | 1429 | 29745.13 |
-| ... | ... | ... | ... |
-| Žuta | 0 | 12862 | 18669505.22 |
-| ALL | 1 | 121317 | 109846381.40 |
+| Country | City | CountryRolledUp | CityRolledUp | Revenue |
+|---|---|---:|---:|---:|
+| NULL | NULL | 1 | 1 | 1550 |
+| Croatia | NULL | 0 | 0 | 50 |
+| Croatia | NULL | 0 | 1 | 750 |
+| Croatia | Split | 0 | 0 | 400 |
+| Croatia | Zagreb | 0 | 0 | 300 |
+| Germany | NULL | 0 | 1 | 800 |
+| Germany | Berlin | 0 | 0 | 600 |
+| Germany | Munich | 0 | 0 | 200 |
 
-Now the report is unambiguous: rows labeled `(no color)` are real data `NULL`s; the row labeled `ALL` is the `ROLLUP` grand total. The extra `ColorIsGroupingNull` column is shown here only to make the point — a production report would just display the labeled `Color`.
+Now the two `Croatia` rows differ: `CityRolledUp = 0` is the real sale with no city, `CityRolledUp = 1` is the subtotal. The grand-total row has `1` in both columns.
 
-`ORDER BY GROUPING(p.Color)` pushes the grand-total row to the bottom, so detail rows come first, then subtotals, then the grand total — the order most reports expect.
+## 5.3 Readable labels
 
-## 5.3 Check your understanding
+A report should not show `0` and `1` columns. `CASE` turns the flags into labels:
 
-1. Give a scenario where a data `NULL` and a `ROLLUP` `NULL` are impossible to tell apart without `GROUPING()`.
-2. What does `GROUPING(col)` return for a detail row where `col` genuinely is `NULL`?
-3. Write the `ORDER BY` that puts subtotals below detail rows and the grand total at the bottom.
+```sql
+SELECT
+    CASE WHEN GROUPING(Country) = 1 THEN 'Grand total' -- NEW
+         ELSE Country
+    END AS Country,
+    CASE WHEN GROUPING(City) = 1 THEN 'Total'          -- NEW
+         WHEN City IS NULL       THEN '(unknown)'
+         ELSE City
+    END AS City,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY Country, City;
+```
+
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
+| Croatia | (unknown) | 50 |
+| Croatia | Split | 400 |
+| Croatia | Total | 750 |
+| Croatia | Zagreb | 300 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+| Germany | Total | 800 |
+| Grand total | Total | 1550 |
+
+The labels are right, but the order is not. `ORDER BY Country, City` now sorts the labels as text, so `Total` lands between `Split` and `Zagreb`.
+
+## 5.4 The report order
+
+Sort by the `GROUPING()` flag before each column. Detail rows have `0`, so they come first; the total of the group has `1`, so it comes after them:
+
+```sql
+SELECT
+    CASE WHEN GROUPING(Country) = 1 THEN 'Grand total'
+         ELSE Country
+    END AS Country,
+    CASE WHEN GROUPING(City) = 1 THEN 'Total'
+         WHEN City IS NULL       THEN '(unknown)'
+         ELSE City
+    END AS City,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY GROUPING(Country), Country, GROUPING(City), City; -- NEW
+```
+
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
+| Croatia | (unknown) | 50 |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| Croatia | Total | 750 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+| Germany | Total | 800 |
+| Grand total | Total | 1550 |
+
+This is the report management asked for in Section 1.1 — cities, a subtotal under each country, the grand total at the bottom — plus the sale with the unknown city, now clearly labeled.
+
+Part B does not need that sale. Remove it:
+
+```sql
+DELETE FROM Sale WHERE City IS NULL;
+```
+
+## 5.5 On the real data
+
+The same report on `AdventureWorksENG`. The query is the one from Section 5.4; only the `FROM` is longer, because country and city come from four joined tables. Written with `UNION ALL`, each of the three levels would repeat all four `JOIN`s.
+
+```sql
+USE AdventureWorksENG;
+GO
+
+SELECT
+    CASE WHEN GROUPING(s.Name) = 1 THEN 'Grand total'
+         ELSE s.Name
+    END AS Country,
+    CASE WHEN GROUPING(c.Name) = 1 THEN 'Total'
+         ELSE c.Name
+    END AS City,
+    SUM(ii.TotalPrice) AS Revenue
+FROM InvoiceItem ii
+JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
+JOIN Customer cu ON cu.IDCustomer = i.CustomerID
+JOIN City c ON c.IDCity = cu.CityID
+JOIN State s ON s.IDState = c.StateID
+GROUP BY ROLLUP (s.Name, c.Name)
+ORDER BY GROUPING(s.Name), s.Name, GROUPING(c.Name), c.Name;
+```
+
+The `CASE` has no `(unknown)` branch: every customer in `AdventureWorksENG` has a city.
+
+Result (the first 6 and the last of 17 rows):
+
+> The result tables show amounts rounded to two decimal places. SSMS shows six, because `TotalPrice` has six decimal places.
+
+| Country | City | Revenue |
+|---|---|---:|
+| Croatia | Osijek | 8033930.58 |
+| Croatia | Pula | 7959271.67 |
+| Croatia | Rijeka | 8808797.44 |
+| Croatia | Split | 11539959.82 |
+| Croatia | Zagreb | 9310550.36 |
+| Croatia | Total | 45652509.87 |
+| ... | ... | ... |
+| Grand total | Total | 109846381.40 |
+
+## 5.6 Check your understanding
+
+1. In Section 5.1, why can't you tell the two `Croatia` rows apart without `GROUPING()`?
+2. What does `GROUPING(City)` return for a detail row where `City` genuinely is `NULL`?
+3. Why does Section 5.4 sort by `GROUPING(City)` before `City`?
 
 <details>
 <summary>Show answers</summary>
 
-1. `SELECT Color, SUM(...) FROM Product GROUP BY ROLLUP(Color)` where some products really have `Color = NULL`. The result has two rows with `Color = NULL` — one real, one the grand total — and the raw values alone don't distinguish them.
+1. Both have `Country = 'Croatia'` and `City = NULL`. In one the city is really unknown; in the other `ROLLUP` removed the column to build the subtotal. The values are identical; only `GROUPING(City)` (`0` or `1`) differs.
 2. `0` — the row is still a genuine detail row, even though the column's value happens to be `NULL`.
-3. `ORDER BY GROUPING(col), col` — sort by the grouping flag first (`0` for detail, `1` for rolled-away), then by the actual value. Extends to more columns by repeating the pattern for each one.
+3. Detail rows have `GROUPING(City) = 0`, the country subtotal has `1`. Sorting by the flag first puts the subtotal after the cities of its country, whatever its label is. Sorting by `City` alone sorts the labels as text.
 
 </details>
 
@@ -485,39 +661,36 @@ Part A produced subtotals and grand totals in one query — but every one of `RO
 
 The tool built for exactly that is the window function. It aggregates across a set of rows **without collapsing them**.
 
+Part B works in the `Lab11` database again, mostly on the six products of the `Product` table:
+
+```sql
+USE Lab11;
+GO
+```
+
 # Section 6 – The Anatomy of a Window Function
 
 ## 6.1 Grouped versus windowed
 
 ```sql
--- Grouped: one row per color, detail gone
-SELECT Color, SUM(PriceWithoutVAT) AS ColorTotal
+-- Grouped: one row per subcategory, detail gone
+SELECT Subcategory, SUM(Price) AS SubcategoryTotal
 FROM Product
-GROUP BY Color;
+GROUP BY Subcategory;
 ```
 
 ```sql
--- Windowed: every product, plus its color's total
-SELECT Name, Color, PriceWithoutVAT,
-       SUM(PriceWithoutVAT) OVER (PARTITION BY Color) AS ColorTotal
+-- Windowed: every product, plus its subcategory's total
+SELECT Name, Subcategory, Price,
+       SUM(Price) OVER (PARTITION BY Subcategory) AS SubcategoryTotal
 FROM Product;
 ```
 
-The grouped query returns 10 rows, one per color. Its `Plava` row has `ColorTotal` = `24015.66`.
-
-The windowed query returns all 504 products. Every one of the 26 `Plava` products carries the same `ColorTotal`; three of them:
-
-| Name | Color | PriceWithoutVAT | ColorTotal |
-|---|---|---:|---:|
-| Classic Vest, L | Plava | 63.50 | 24015.66 |
-| Classic Vest, M | Plava | 63.50 | 24015.66 |
-| HL Touring Frame - Blue, 46 | Plava | 1003.91 | 24015.66 |
-
-Same aggregate, same partitioning by color. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in this lab is a variation on that one pattern.
-
-The same pattern on six products of two subcategories:
+The grouped query returns 2 rows, one per subcategory. The windowed query returns all 6 products, and every product carries the total of its subcategory:
 
 ![Six products of two subcategories. GROUP BY Subcategory collapses them into two rows, one per subcategory. SUM(Price) OVER (PARTITION BY Subcategory) keeps all six rows and adds the subcategory total, 104.97 or 93.97, to each](../images/lab11/grouped-vs-windowed.svg)
+
+Same aggregate, same partitioning by subcategory. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in Part B is a variation on that one pattern.
 
 ## 6.2 The shape of every window function
 
@@ -592,96 +765,83 @@ NTILE(n)        bucket rows into n groups
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    ROW_NUMBER() OVER (ORDER BY p.PriceWithoutVAT DESC) AS RN,
-    RANK()       OVER (ORDER BY p.PriceWithoutVAT DESC) AS RK,
-    DENSE_RANK() OVER (ORDER BY p.PriceWithoutVAT DESC) AS DR,
-    NTILE(4)     OVER (ORDER BY p.PriceWithoutVAT DESC) AS Quartile
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT DESC;
+    Name,
+    Price,
+    ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN,
+    RANK()       OVER (ORDER BY Price DESC) AS RK,
+    DENSE_RANK() OVER (ORDER BY Price DESC) AS DR,
+    NTILE(3)     OVER (ORDER BY Price DESC) AS Third
+FROM Product
+ORDER BY Price DESC;
 ```
 
-Result (the first 10 of 304 rows, with the middle of each tie cut):
+Result:
 
-| Name | PriceWithoutVAT | RN | RK | DR | Quartile |
+| Name | Price | RN | RK | DR | Third |
 |---|---:|---:|---:|---:|---:|
-| Road-150 Red, 62 | 3578.27 | 1 | 1 | 1 | 1 |
-| Road-150 Red, 44 | 3578.27 | 2 | 1 | 1 | 1 |
-| ... | ... | ... | ... | ... | ... |
-| Road-150 Red, 56 | 3578.27 | 5 | 1 | 1 | 1 |
-| Mountain-100 Silver, 38 | 3399.99 | 6 | 6 | 2 | 1 |
-| ... | ... | ... | ... | ... | ... |
-| Mountain-100 Silver, 48 | 3399.99 | 9 | 6 | 2 | 1 |
-| Mountain-100 Black, 38 | 3374.99 | 10 | 10 | 3 | 1 |
+| Headlights - Weatherproof | 44.99 | 1 | 1 | 1 | 1 |
+| Headlights - Dual-Beam | 34.99 | 2 | 2 | 2 | 1 |
+| Sport-100 Helmet, Red | 34.99 | 3 | 2 | 2 | 2 |
+| Sport-100 Helmet, Black | 34.99 | 4 | 2 | 2 | 2 |
+| Sport-100 Helmet, Blue | 34.99 | 5 | 2 | 2 | 3 |
+| Taillights - Battery-Powered | 13.99 | 6 | 6 | 3 | 3 |
 
-The five `Road-150 Red` bikes have the same price. `ROW_NUMBER` still numbers them 1 to 5; `RANK` and `DENSE_RANK` give all five `1`. The next price differs in the two: `RANK` continues with `6` (five rows were ahead), `DENSE_RANK` with `2` (one distinct price was ahead). `NTILE(4)` puts the first 76 of the 304 rows into quartile `1`.
+Four products cost `34.99`. `ROW_NUMBER` still numbers them 2 to 5; `RANK` and `DENSE_RANK` give all four `2`. The next price, `13.99`, shows the difference between the two: `RANK` continues with `6` (five rows were ahead), `DENSE_RANK` with `3` (two distinct prices were ahead). `NTILE(3)` splits the six rows into three buckets of two.
 
-The order of tied rows is not defined, so `ROW_NUMBER` can number the five bikes in a different order on your computer.
+The order of tied rows is not defined, so `ROW_NUMBER` can number the four `34.99` products in a different order on your computer.
 
 ## 7.3 Restarting per partition
 
 ```sql
 SELECT
-    p.Name,
-    p.Color,
-    p.PriceWithoutVAT,
-    ROW_NUMBER() OVER (PARTITION BY p.Color
-                       ORDER BY p.PriceWithoutVAT DESC) AS RankInColor
-FROM Product p
-WHERE p.Color IS NOT NULL
-ORDER BY p.Color, p.PriceWithoutVAT DESC;
+    Name,
+    Subcategory,
+    Price,
+    RANK() OVER (PARTITION BY Subcategory -- NEW: restart per subcategory
+                 ORDER BY Price DESC) AS RankInSubcategory
+FROM Product
+ORDER BY Subcategory, RankInSubcategory;
 ```
 
-Result (first 8 rows):
+Result:
 
-| Name | Color | PriceWithoutVAT | RankInColor |
+| Name | Subcategory | Price | RankInSubcategory |
 |---|---|---:|---:|
-| Mountain Bike Socks, M | Bijela | 9.50 | 1 |
-| Mountain Bike Socks, L | Bijela | 9.50 | 2 |
-| Racing Socks, M | Bijela | 8.99 | 3 |
-| Racing Socks, L | Bijela | 8.99 | 4 |
-| Mountain-100 Black, 38 | Crna | 3374.99 | 1 |
-| Mountain-100 Black, 42 | Crna | 3374.99 | 2 |
-| Mountain-100 Black, 44 | Crna | 3374.99 | 3 |
-| Mountain-100 Black, 48 | Crna | 3374.99 | 4 |
+| Sport-100 Helmet, Red | Kacige | 34.99 | 1 |
+| Sport-100 Helmet, Black | Kacige | 34.99 | 1 |
+| Sport-100 Helmet, Blue | Kacige | 34.99 | 1 |
+| Headlights - Weatherproof | Svjetla | 44.99 | 1 |
+| Headlights - Dual-Beam | Svjetla | 34.99 | 2 |
+| Taillights - Battery-Powered | Svjetla | 13.99 | 3 |
 
-Adding `PARTITION BY p.Color` makes `RankInColor` restart at `1` for every new color — "the most expensive Crna product", "the most expensive Plava product", all in one query. The same pattern applies to `RANK`, `DENSE_RANK`, and `NTILE`.
+Adding `PARTITION BY Subcategory` makes the ranking restart at `1` for every subcategory — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern applies to `ROW_NUMBER`, `DENSE_RANK`, and `NTILE`.
 
 ## 7.4 Ranking the result of a GROUP BY
 
-Back to the report from Part A: which city earns the most in each country? The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
+Back to the sales from Part A: which city earns the most in each country? The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
 
 ```sql
 SELECT
-    s.Name AS Country,
-    c.Name AS City,
-    SUM(ii.TotalPrice) AS Revenue,
-    RANK() OVER (PARTITION BY s.Name
-                 ORDER BY SUM(ii.TotalPrice) DESC) AS RankInCountry -- NEW: rank by an aggregate
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY s.Name, c.Name
+    Country,
+    City,
+    SUM(Amount) AS Revenue,
+    RANK() OVER (PARTITION BY Country
+                 ORDER BY SUM(Amount) DESC) AS RankInCountry -- NEW: rank by an aggregate
+FROM Sale
+GROUP BY Country, City
 ORDER BY Country, RankInCountry;
 ```
 
-Result (Croatia and the first row of Germany, out of 13 rows):
+Result:
 
 | Country | City | Revenue | RankInCountry |
 |---|---|---:|---:|
-| Croatia | Split | 11539959.82 | 1 |
-| Croatia | Zagreb | 9310550.36 | 2 |
-| Croatia | Rijeka | 8808797.44 | 3 |
-| Croatia | Osijek | 8033930.58 | 4 |
-| Croatia | Pula | 7959271.67 | 5 |
-| Germany | Frankfurt | 8557701.41 | 1 |
-| ... | ... | ... | ... |
+| Croatia | Split | 400 | 1 |
+| Croatia | Zagreb | 300 | 2 |
+| Germany | Berlin | 600 | 1 |
+| Germany | Munich | 200 | 2 |
 
-This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 13 rows. That is why its `ORDER BY` can use `SUM(ii.TotalPrice)` — the same aggregate as in the `SELECT` list.
+This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 4 rows. That is why its `ORDER BY` can use `SUM(Amount)` — the same aggregate as in the `SELECT` list.
 
 Here the window function seeing the grouped rows is exactly what we want: we rank the groups themselves. The rule is the same as always — a window function sees the rows that exist when `SELECT` runs.
 
@@ -699,7 +859,7 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 1. What does `RANK` do differently from `ROW_NUMBER`?
 2. What does `DENSE_RANK` do differently from `RANK`?
 3. You want the top 3 rows per partition, and you don't want ties to give you more or fewer than 3. Which function do you use?
-4. In Section 7.4, why can the `ORDER BY` inside `OVER` use `SUM(ii.TotalPrice)`?
+4. In Section 7.4, why can the `ORDER BY` inside `OVER` use `SUM(Amount)`?
 
 <details>
 <summary>Show answers</summary>
@@ -728,21 +888,22 @@ The same aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, 
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    SUM(p.PriceWithoutVAT) OVER () AS TotalOfAllPrices
-FROM Product p
-WHERE p.PriceWithoutVAT > 0;
+    Name,
+    Price,
+    SUM(Price) OVER () AS TotalOfAllPrices
+FROM Product;
 ```
 
-Result (first 4 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | TotalOfAllPrices |
+| Name | Price | TotalOfAllPrices |
 |---|---:|---:|
-| LL Mountain Seat Assembly | 133.34 | 221087.79 |
-| ML Mountain Seat Assembly | 147.14 | 221087.79 |
-| HL Mountain Seat Assembly | 196.92 | 221087.79 |
-| LL Road Seat Assembly | 133.34 | 221087.79 |
+| Sport-100 Helmet, Red | 34.99 | 198.94 |
+| Sport-100 Helmet, Black | 34.99 | 198.94 |
+| Sport-100 Helmet, Blue | 34.99 | 198.94 |
+| Taillights - Battery-Powered | 13.99 | 198.94 |
+| Headlights - Dual-Beam | 34.99 | 198.94 |
+| Headlights - Weatherproof | 44.99 | 198.94 |
 
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
@@ -750,34 +911,33 @@ An empty `OVER ()` means no partition and no order — the window is the entire 
 
 ```sql
 SELECT
-    i.InvoiceDate,
-    i.IDInvoice,
-    ii.IDInvoiceItem,
-    ii.TotalPrice,
-    SUM(ii.TotalPrice) OVER
+    SaleDate,
+    City,
+    Amount,
+    SUM(Amount) OVER
     (
-        PARTITION BY YEAR(i.InvoiceDate)
-        ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate
     ) AS RunningTotalThisYear
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem;
+FROM Sale
+ORDER BY SaleDate;
 ```
 
-`IDInvoiceItem` makes the order unique, so every row adds exactly one item to the total.
+Every sale has a different date, so the order is unique and every row adds exactly one sale to the total.
 
-Result (the last rows of 2001 and the first rows of 2002, out of 121317 rows):
+Result:
 
-| InvoiceDate | IDInvoice | IDInvoiceItem | TotalPrice | RunningTotalThisYear |
-|---|---:|---:|---:|---:|
-| 2001-12-31 | 45035 | 5149 | 3578.27 | 11327531.59 |
-| 2001-12-31 | 45036 | 5150 | 3578.27 | 11331109.86 |
-| 2001-12-31 | 45037 | 5151 | 699.10 | 11331808.96 |
-| 2002-01-01 | 45038 | 5152 | 11.40 | 11.40 |
-| 2002-01-01 | 45038 | 5153 | 115.36 | 126.76 |
-| 2002-01-01 | 45038 | 5154 | 1429.41 | 1556.17 |
+| SaleDate | City | Amount | RunningTotalThisYear |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | 100 |
+| 2024-03-15 | Berlin | 200 | 300 |
+| 2024-06-20 | Split | 300 | 600 |
+| 2025-01-12 | Zagreb | 200 | 200 |
+| 2025-04-05 | Berlin | 400 | 600 |
+| 2025-05-18 | Split | 100 | 700 |
+| 2025-09-30 | Munich | 200 | 900 |
 
-The running total climbs as the rows go by in date order. The last row of 2001 shows `11331808.96` — the 2001 revenue from Section 3.2. On January 1st, the total starts again from the first item, because the partition is `YEAR(InvoiceDate)`, and a new year is a new partition. One query, no loop.
+The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 3.2. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. One query, no loop.
 
 ## 8.4 Why ORDER BY inside OVER produces a running total
 
@@ -787,7 +947,7 @@ The default frame when `ORDER BY` is present is:
 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 ```
 
-— "aggregate every row from the start of the partition up to and including this one." That is the running-total definition. Section 10 covers frames directly; for now, this explains why "aggregate + `ORDER BY`" behaves the way it does.
+— "aggregate every row from the start of the partition up to and including this one." That is the running-total definition. Section 10 covers frames directly, including what `RANGE` does when rows tie on the `ORDER BY` value; for now, this explains why "aggregate + `ORDER BY`" behaves the way it does.
 
 ## 8.5 Check your understanding
 
@@ -824,122 +984,136 @@ PARTITION BY   optional — restarts per partition
 
 `LAG` and `LEAD` are the two you will reach for most often: `LAG(col, 1)` is the value of `col` in the previous row; `LEAD(col, 1)` is the value in the next row.
 
-## 9.2 Demo: LAG for a time-series diff
+## 9.2 Demo: LAG — compare with the previous sale
+
+How did each city's sale change from its previous one?
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    LAG(p.PriceWithoutVAT, 1) OVER (ORDER BY p.PriceWithoutVAT) AS PrevPrice,
-    p.PriceWithoutVAT
-      - LAG(p.PriceWithoutVAT, 1) OVER (ORDER BY p.PriceWithoutVAT) AS DeltaFromPrev
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+    City,
+    SaleDate,
+    Amount,
+    LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS PrevAmount,
+    Amount
+      - LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS Change
+FROM Sale
+ORDER BY City, SaleDate;
 ```
 
-Result (first 5 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | PrevPrice | DeltaFromPrev |
-|---|---:|---:|---:|
-| Patch Kit/8 Patches | 2.29 | NULL | NULL |
-| Road Tire Tube | 3.99 | 2.29 | 1.70 |
-| Touring Tire Tube | 4.99 | 3.99 | 1.00 |
-| Mountain Tire Tube | 4.99 | 4.99 | .0000 |
-| Water Bottle - 30 oz. | 4.99 | 4.99 | .0000 |
+| City | SaleDate | Amount | PrevAmount | Change |
+|---|---|---:|---:|---:|
+| Berlin | 2024-03-15 | 200 | NULL | NULL |
+| Berlin | 2025-04-05 | 400 | 200 | 200 |
+| Munich | 2025-09-30 | 200 | NULL | NULL |
+| Split | 2024-06-20 | 300 | NULL | NULL |
+| Split | 2025-05-18 | 100 | 300 | -200 |
+| Zagreb | 2024-02-10 | 100 | NULL | NULL |
+| Zagreb | 2025-01-12 | 200 | 100 | 100 |
 
-`PrevPrice` is the previous product's price on every row; the first row's `PrevPrice` is `NULL`, because nothing precedes it — that's `LAG`'s default at the edge of a partition. `DeltaFromPrev` is how much more this product costs than the one before it. "Compare each row to the one before it" is one of the most common analytical patterns in real code.
+`PrevAmount` is the amount of the city's previous sale. The first sale of every city has `NULL`, because nothing precedes it in its partition — that's `LAG`'s default at the edge of a partition. `Change` is the difference: Berlin doubled, Split fell by `200`. "Compare each row to the one before it" is one of the most common analytical patterns in real code.
 
 ## 9.3 LEAD: the mirror
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    LEAD(p.PriceWithoutVAT, 1) OVER (ORDER BY p.PriceWithoutVAT) AS NextPrice
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+    City,
+    SaleDate,
+    LEAD(SaleDate, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS NextSaleDate
+FROM Sale
+ORDER BY City, SaleDate;
 ```
 
-Result (first 3 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | NextPrice |
-|---|---:|---:|
-| Patch Kit/8 Patches | 2.29 | 3.99 |
-| Road Tire Tube | 3.99 | 4.99 |
-| Touring Tire Tube | 4.99 | 4.99 |
+| City | SaleDate | NextSaleDate |
+|---|---|---|
+| Berlin | 2024-03-15 | 2025-04-05 |
+| Berlin | 2025-04-05 | NULL |
+| Munich | 2025-09-30 | NULL |
+| Split | 2024-06-20 | 2025-05-18 |
+| Split | 2025-05-18 | NULL |
+| Zagreb | 2024-02-10 | 2025-01-12 |
+| Zagreb | 2025-01-12 | NULL |
 
-Same idea, mirrored: the last row's `NextPrice` is `NULL`, since nothing follows it. Common use: "when does the next event happen after this one" — timestamps, schedules, version history.
+Same idea, mirrored: the last sale of every city has `NextSaleDate = NULL`, since nothing follows it. Common use: "when does the next event happen after this one" — timestamps, schedules, version history.
 
 ## 9.4 FIRST_VALUE and the LAST_VALUE trap
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    FIRST_VALUE(p.Name) OVER (ORDER BY p.PriceWithoutVAT) AS CheapestProduct
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+    Name,
+    Price,
+    FIRST_VALUE(Name) OVER (ORDER BY Price, Name) AS CheapestProduct
+FROM Product
+ORDER BY Price, Name;
 ```
 
-Result (first 4 of 304 rows):
+`Name` in `ORDER BY` breaks the tie between the four `34.99` products, so the order of the rows is unique.
 
-| Name | PriceWithoutVAT | CheapestProduct |
+Result:
+
+| Name | Price | CheapestProduct |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.29 | Patch Kit/8 Patches |
-| Road Tire Tube | 3.99 | Patch Kit/8 Patches |
-| Touring Tire Tube | 4.99 | Patch Kit/8 Patches |
-| Mountain Tire Tube | 4.99 | Patch Kit/8 Patches |
+| Taillights - Battery-Powered | 13.99 | Taillights - Battery-Powered |
+| Headlights - Dual-Beam | 34.99 | Taillights - Battery-Powered |
+| Sport-100 Helmet, Black | 34.99 | Taillights - Battery-Powered |
+| Sport-100 Helmet, Blue | 34.99 | Taillights - Battery-Powered |
+| Sport-100 Helmet, Red | 34.99 | Taillights - Battery-Powered |
+| Headlights - Weatherproof | 44.99 | Taillights - Battery-Powered |
 
 Every row shows the name of the cheapest product — the first row of the ordered window. `LAST_VALUE` looks symmetric, but is not, with default settings:
 
 ```sql
 SELECT
-    p.Name, p.PriceWithoutVAT,
-    LAST_VALUE(p.Name) OVER (ORDER BY p.PriceWithoutVAT) AS LastValueDefault
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+    Name,
+    Price,
+    LAST_VALUE(Name) OVER (ORDER BY Price, Name) AS LastValueDefault
+FROM Product
+ORDER BY Price, Name;
 ```
 
-Result (first 4 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | LastValueDefault |
+| Name | Price | LastValueDefault |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.29 | Patch Kit/8 Patches |
-| Road Tire Tube | 3.99 | Road Tire Tube |
-| Touring Tire Tube | 4.99 | Water Bottle - 30 oz. |
-| Mountain Tire Tube | 4.99 | Water Bottle - 30 oz. |
+| Taillights - Battery-Powered | 13.99 | Taillights - Battery-Powered |
+| Headlights - Dual-Beam | 34.99 | Headlights - Dual-Beam |
+| Sport-100 Helmet, Black | 34.99 | Sport-100 Helmet, Black |
+| Sport-100 Helmet, Blue | 34.99 | Sport-100 Helmet, Blue |
+| Sport-100 Helmet, Red | 34.99 | Sport-100 Helmet, Red |
+| Headlights - Weatherproof | 44.99 | Headlights - Weatherproof |
 
-`LastValueDefault` is not the most expensive product. It is "the last value seen so far". The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4), so the window ends at the current row: on the first two rows, `LastValueDefault` is the row's own `Name`. On the rows priced `4.99`, it is `Water Bottle - 30 oz.`, the last of the products with that price — with `RANGE`, "current row" includes every row that ties on the `ORDER BY` value (Section 10.1).
+`LastValueDefault` is not the most expensive product. It is the row's own `Name`, on every row. The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4): the window ends at the current row, so "the last row of the window" is the current row.
 
 The fix is an explicit frame covering the whole partition:
 
 ```sql
 SELECT
-    p.Name, p.PriceWithoutVAT,
-    LAST_VALUE(p.Name) OVER
+    Name,
+    Price,
+    LAST_VALUE(Name) OVER
     (
-        ORDER BY p.PriceWithoutVAT
-        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-    ) AS ActuallyMostExpensive
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+        ORDER BY Price, Name
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: the whole partition
+    ) AS MostExpensiveProduct
+FROM Product
+ORDER BY Price, Name;
 ```
 
-Result (first 4 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | ActuallyMostExpensive |
+| Name | Price | MostExpensiveProduct |
 |---|---:|---|
-| Patch Kit/8 Patches | 2.29 | Road-150 Red, 56 |
-| Road Tire Tube | 3.99 | Road-150 Red, 56 |
-| Touring Tire Tube | 4.99 | Road-150 Red, 56 |
-| Mountain Tire Tube | 4.99 | Road-150 Red, 56 |
+| Taillights - Battery-Powered | 13.99 | Headlights - Weatherproof |
+| Headlights - Dual-Beam | 34.99 | Headlights - Weatherproof |
+| Sport-100 Helmet, Black | 34.99 | Headlights - Weatherproof |
+| Sport-100 Helmet, Blue | 34.99 | Headlights - Weatherproof |
+| Sport-100 Helmet, Red | 34.99 | Headlights - Weatherproof |
+| Headlights - Weatherproof | 44.99 | Headlights - Weatherproof |
 
-Now the window covers the whole partition, and every row shows a product with the highest price. Five products share that price, so which of them appears depends on the order of the tied rows.
+Now the window covers the whole partition, and every row shows the most expensive product.
 
 > [!IMPORTANT]
 > Whenever you use `LAST_VALUE`, add the explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` frame. Always.
@@ -999,41 +1173,69 @@ Endpoints:
 
 Together these four cover most of what you'll write in real code.
 
-The picture shows them for one current row — `Mountain Tire Tube` — in a partition of the six cheapest products, ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price, which is why `LAST_VALUE` returned `Water Bottle - 30 oz.` in Section 9.4.
+The picture shows them for one current row — `Sport-100 Helmet, Blue` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price. Section 10.4 shows what that does to a sum.
 
-![Six products ordered by price; the current row is Mountain Tire Tube. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 3 to 5 tie on the price 4.99](../images/lab11/window-frames.svg)
+![Six products ordered by price; the current row is Sport-100 Helmet, Blue. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 34.99](../images/lab11/window-frames.svg)
 
-## 10.3 Demo: a moving 3-item average
+## 10.3 Demo: a moving window of three sales
 
 ```sql
 SELECT
-    p.Name,
-    p.PriceWithoutVAT,
-    AVG(p.PriceWithoutVAT) OVER
+    SaleDate,
+    City,
+    Amount,
+    SUM(Amount) OVER
     (
-        ORDER BY p.PriceWithoutVAT
-        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
-    ) AS Moving3Avg
-FROM Product p
-WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+        ORDER BY SaleDate
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: the current sale and the two before it
+    ) AS LastThreeSales
+FROM Sale
+ORDER BY SaleDate;
 ```
 
-Result (first 5 of 304 rows):
+Result:
 
-| Name | PriceWithoutVAT | Moving3Avg |
-|---|---:|---:|
-| Patch Kit/8 Patches | 2.29 | 2.29 |
-| Road Tire Tube | 3.99 | 3.14 |
-| Touring Tire Tube | 4.99 | 3.76 |
-| Mountain Tire Tube | 4.99 | 4.66 |
-| Water Bottle - 30 oz. | 4.99 | 4.99 |
+| SaleDate | City | Amount | LastThreeSales |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | 100 |
+| 2024-03-15 | Berlin | 200 | 300 |
+| 2024-06-20 | Split | 300 | 600 |
+| 2025-01-12 | Zagreb | 200 | 700 |
+| 2025-04-05 | Berlin | 400 | 900 |
+| 2025-05-18 | Split | 100 | 700 |
+| 2025-09-30 | Munich | 200 | 700 |
 
-The first row's window has just 1 row (nothing precedes it), so the average equals that row's own price. The second row's window has 2 rows; the third row onward, 3. This is the standard shape for smoothing a time series with a moving average.
+The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
 
 ## 10.4 The default frame, revisited
 
-Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. That default is why "aggregate + `ORDER BY`" gives a running total (Section 8), and why `LAST_VALUE` without an explicit frame looks broken (Section 9.4) — the frame ends at the current row, so "the last value" is the current row. Always be explicit when using `LAST_VALUE`.
+When `ORDER BY` is present inside `OVER` with no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4). Without ties, `RANGE` and `ROWS` give the same result. With ties, they don't:
+
+```sql
+SELECT
+    Name,
+    Price,
+    SUM(Price) OVER (ORDER BY Price) AS RangeTotal,
+    SUM(Price) OVER (ORDER BY Price
+                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RowsTotal
+FROM Product
+ORDER BY Price;
+```
+
+Result:
+
+| Name | Price | RangeTotal | RowsTotal |
+|---|---:|---:|---:|
+| Taillights - Battery-Powered | 13.99 | 13.99 | 13.99 |
+| Headlights - Dual-Beam | 34.99 | 153.95 | 48.98 |
+| Sport-100 Helmet, Red | 34.99 | 153.95 | 83.97 |
+| Sport-100 Helmet, Black | 34.99 | 153.95 | 118.96 |
+| Sport-100 Helmet, Blue | 34.99 | 153.95 | 153.95 |
+| Headlights - Weatherproof | 44.99 | 198.94 | 198.94 |
+
+The four `34.99` products tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `153.95` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `48.98`, `83.97` and `118.96` to different helmets on your computer.
+
+That is why Section 9.4 orders by `Price, Name`: with a unique order there are no ties, and `RANGE` behaves like `ROWS`. The safe habit is the same as for `LAST_VALUE` — write the frame explicitly.
 
 ## 10.5 Check your understanding
 
@@ -1052,13 +1254,91 @@ Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explic
 
 ---
 
-# Section 11 – Common Mistakes and Final Review
+# Section 11 – On the Real Data, Common Mistakes and Final Review
 
-## 11.1 Common mistakes
+## 11.1 On the real data
+
+Two queries from Part B on `AdventureWorksENG`. Nothing in them is new; only the `FROM` is longer.
+
+Which city earns the most in each country (Section 7.4):
+
+```sql
+USE AdventureWorksENG;
+GO
+
+SELECT
+    s.Name AS Country,
+    c.Name AS City,
+    SUM(ii.TotalPrice) AS Revenue,
+    RANK() OVER (PARTITION BY s.Name
+                 ORDER BY SUM(ii.TotalPrice) DESC) AS RankInCountry
+FROM InvoiceItem ii
+JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
+JOIN Customer cu ON cu.IDCustomer = i.CustomerID
+JOIN City c ON c.IDCity = cu.CityID
+JOIN State s ON s.IDState = c.StateID
+GROUP BY s.Name, c.Name
+ORDER BY Country, RankInCountry;
+```
+
+Result (Croatia and the first row of Germany, out of 13 rows):
+
+| Country | City | Revenue | RankInCountry |
+|---|---|---:|---:|
+| Croatia | Split | 11539959.82 | 1 |
+| Croatia | Zagreb | 9310550.36 | 2 |
+| Croatia | Rijeka | 8808797.44 | 3 |
+| Croatia | Osijek | 8033930.58 | 4 |
+| Croatia | Pula | 7959271.67 | 5 |
+| Germany | Frankfurt | 8557701.41 | 1 |
+| ... | ... | ... | ... |
+
+A running total per year over all 121317 invoice items (Section 8.3):
+
+```sql
+SELECT
+    i.InvoiceDate,
+    i.IDInvoice,
+    ii.IDInvoiceItem,
+    ii.TotalPrice,
+    SUM(ii.TotalPrice) OVER
+    (
+        PARTITION BY YEAR(i.InvoiceDate)
+        ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem
+    ) AS RunningTotalThisYear
+FROM InvoiceItem ii
+JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
+ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem;
+```
+
+Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 10.4).
+
+Result (the last rows of 2001 and the first rows of 2002):
+
+| InvoiceDate | IDInvoice | IDInvoiceItem | TotalPrice | RunningTotalThisYear |
+|---|---:|---:|---:|---:|
+| 2001-12-31 | 45035 | 5149 | 3578.27 | 11327531.59 |
+| 2001-12-31 | 45036 | 5150 | 3578.27 | 11331109.86 |
+| 2001-12-31 | 45037 | 5151 | 699.10 | 11331808.96 |
+| 2002-01-01 | 45038 | 5152 | 11.40 | 11.40 |
+| 2002-01-01 | 45038 | 5153 | 115.36 | 126.76 |
+| 2002-01-01 | 45038 | 5154 | 1429.41 | 1556.17 |
+
+When you are done with the lab, remove the practice database:
+
+```sql
+USE master;
+GO
+
+DROP DATABASE Lab11;
+```
+
+## 11.2 Common mistakes
 
 | Mistake | Why it matters | Better approach |
 |---|---|---|
 | Treating a `ROLLUP` `NULL` as always meaning "no data" | It can also mean "this column was rolled away" | Use `GROUPING(col)` to tell the two apart |
+| Sorting a labeled report by the label columns | `Total` and `Grand total` are sorted as text, between the other values | `ORDER BY GROUPING(col), col` for each grouping column |
 | Reaching for `CUBE` by default | Grows as `2^n`; most reports only need a hierarchy | Start with `ROLLUP`; escalate only if you need sideways combinations |
 | Assuming `GROUPING SETS` always needs `ROLLUP` or `CUBE` first | `GROUPING SETS` is the general form, not an extension | List exactly the levels you want directly |
 | Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | List the columns from the top of the hierarchy down: the most detailed column goes last, on the right |
@@ -1069,11 +1349,11 @@ Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explic
 | Expecting `RANK` to give exactly `N` rows per partition when filtering top-`N` | Ties can produce more or fewer than `N` | Use `ROW_NUMBER` when you need exactly `N`, `RANK`/`DENSE_RANK` when ties should matter |
 | Assuming `RANGE` and `ROWS` always behave the same | They agree only when there are no ties on the `ORDER BY` column | Default to `ROWS` unless you have a specific reason for value-based framing |
 
-## 11.2 Final questions
+## 11.3 Final questions
 
 1. What does a window function do that `GROUP BY` — including `ROLLUP`, `CUBE`, and `GROUPING SETS` — cannot?
-2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every product with its color's total price on the same row. Which tool do you use for each?
-3. Why can't a plain `WHERE Color IS NOT NULL` filter out a `ROLLUP` grand-total row?
+2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every product with its subcategory's total price on the same row. Which tool do you use for each?
+3. Why can't a plain `WHERE City IS NOT NULL` filter out a `ROLLUP` subtotal row?
 4. What is the practical rule of thumb for choosing between `ROLLUP`, `CUBE`, and `GROUPING SETS`?
 5. Name the three families of window functions.
 
@@ -1081,8 +1361,8 @@ Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explic
 <summary>Show answers</summary>
 
 1. It aggregates across a set of rows without collapsing those rows — every input row survives, with an extra column summarizing its neighborhood. `GROUP BY` and its extensions always turn each group into one output row.
-2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Color)` — every product must stay in the result.
-3. The grand-total row's `Color` is `NULL` because the column was rolled away, not because of a `WHERE` filter applied before grouping — `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward.
+2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Subcategory)` — every product must stay in the result.
+3. The subtotal row's `City` is `NULL` because the column was rolled away, not because of the data. `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward. It would only remove sales whose city really is `NULL`.
 4. `ROLLUP` for subtotals up a real hierarchy (most reports); `CUBE` only when you genuinely need every combination; `GROUPING SETS` when you want an exact, explicit list that neither of the other two can produce alone.
 5. Ranking, aggregate, analytical.
 
@@ -1096,15 +1376,15 @@ Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explic
 - **`ROLLUP(a, b, c)` walks up the hierarchy.** Four grouping levels for three columns.
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
-- **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", and a `CASE WHEN GROUPING(col) = 1 THEN 'ALL' ELSE col END` to make the report readable.
+- **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
 - **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood.
 - **The shape is always `func(...) OVER (PARTITION BY ... ORDER BY ... frame)`.** Three optional pieces, each with a specific job.
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).
-- **Aggregate + `ORDER BY` inside `OVER` = a running total**, reset at each partition boundary.
+- **Aggregate + `ORDER BY` inside `OVER` = a running total**, reset at each partition boundary — as long as the order has no ties.
 - **`LAG`/`LEAD` reach back and forward** — the two most-used analytical functions in real code.
 - **`LAST_VALUE` needs an explicit frame.** Always write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
-Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Color` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Color)` keeps every row and adds it.
+Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Subcategory` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Subcategory)` keeps every row and adds it.
 
 **Looking ahead:** Between advanced grouping and window functions, you now have the two tools that cover almost every analytical query written outside specialized BI tools.
 
@@ -1112,7 +1392,7 @@ Back to the opening questions: a report with subtotals and a grand total is what
 
 ## Additional practice
 
-Exercises for this lab are in [Advanced Grouping and Window Function Exercises](../exercises/lab11-grouping-and-window-functions.md).
+Exercises for this lab are in [Advanced Grouping and Window Function Exercises](../exercises/lab11-grouping-and-window-functions.md). They use `AdventureWorksENG`.
 
 ---
 

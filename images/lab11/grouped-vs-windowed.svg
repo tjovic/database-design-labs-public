@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="780" viewBox="0 0 1400 780" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">GROUP BY versus a window function</title>
+  <desc id="svgDesc">Six products of two subcategories. GROUP BY collapses them into one row per subcategory. SUM OVER PARTITION BY keeps all six rows and adds the subcategory total to each.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="780" fill="#ffffff"/>
+  <rect x="30" y="30" width="520" height="420" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="190.0" y="52" width="200" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="290.0" y="80" text-anchor="middle" fill="#334155">THE ROWS</text>
+  <rect x="50" y="110" width="240" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="170.0" y="133.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">Name</text>
+  <rect x="293" y="110" width="120" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="353.0" y="133.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">Subcategory</text>
+  <rect x="416" y="110" width="100" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="466.0" y="133.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">Price</text>
+  <rect x="50" y="150" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="60" y="173.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Red</text>
+  <rect x="293" y="150" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="303" y="173.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <rect x="416" y="150" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="506" y="173.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.9900</text>
+  <rect x="50" y="190" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="60" y="213.0" text-anchor="start" fill="#334155" style="font-size:15px;">Taillights - Battery-Powered</text>
+  <rect x="293" y="190" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="303" y="213.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <rect x="416" y="190" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="506" y="213.0" text-anchor="end" fill="#334155" style="font-size:15px;">13.9900</text>
+  <rect x="50" y="230" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="60" y="253.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Black</text>
+  <rect x="293" y="230" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="303" y="253.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <rect x="416" y="230" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="506" y="253.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.9900</text>
+  <rect x="50" y="270" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="60" y="293.0" text-anchor="start" fill="#334155" style="font-size:15px;">Headlights - Dual-Beam</text>
+  <rect x="293" y="270" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="303" y="293.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <rect x="416" y="270" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="506" y="293.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.9900</text>
+  <rect x="50" y="310" width="240" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="60" y="333.0" text-anchor="start" fill="#334155" style="font-size:15px;">Sport-100 Helmet, Blue</text>
+  <rect x="293" y="310" width="120" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="303" y="333.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <rect x="416" y="310" width="100" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="506" y="333.0" text-anchor="end" fill="#334155" style="font-size:15px;">34.9900</text>
+  <rect x="50" y="350" width="240" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="60" y="373.0" text-anchor="start" fill="#334155" style="font-size:15px;">Headlights - Weatherproof</text>
+  <rect x="293" y="350" width="120" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="303" y="373.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <rect x="416" y="350" width="100" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="506" y="373.0" text-anchor="end" fill="#334155" style="font-size:15px;">44.9900</text>
+  <text class="font small" x="290" y="420" text-anchor="middle" style="font-weight:650;font-size:16px;">six products, two subcategories</text>
+  <rect x="580" y="30" width="790" height="300" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="805.0" y="52" width="340" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="975.0" y="80" text-anchor="middle" fill="#0369a1">GROUP BY Subcategory</text>
+  <text class="mono body" x="600" y="108" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;" xml:space="preserve">SELECT Subcategory, SUM(Price) … GROUP BY Subcategory</text>
+  <rect x="600" y="128" width="200" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="700.0" y="151.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">Subcategory</text>
+  <rect x="803" y="128" width="160" height="36" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="883.0" y="151.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:14px;">SUM(Price)</text>
+  <rect x="600" y="168" width="200" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="610" y="191.0" text-anchor="start" fill="#334155" style="font-size:15px;">Kacige</text>
+  <rect x="803" y="168" width="160" height="36" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="953" y="191.0" text-anchor="end" fill="#334155" style="font-size:15px;">104.9700</text>
+  <rect x="600" y="208" width="200" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="610" y="231.0" text-anchor="start" fill="#334155" style="font-size:15px;">Svjetla</text>
+  <rect x="803" y="208" width="160" height="36" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="953" y="231.0" text-anchor="end" fill="#334155" style="font-size:15px;">93.9700</text>
+  <text class="font subheading" x="1000" y="180" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:18px;">2 rows:</text>
+  <text class="font body" x="1000" y="208" text-anchor="start">the individual products are gone</text>
+  <text class="font body" x="1000" y="236" text-anchor="start">— one row per group</text>
+  <rect x="580" y="360" width="790" height="390" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <rect x="695.0" y="382" width="560" height="42" rx="21" fill="#dcfce7"/>
+  <text class="font section" x="975.0" y="410" text-anchor="middle" fill="#15803d">SUM(Price) OVER (PARTITION BY Subcategory)</text>
+  <rect x="600" y="436" width="220" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="710.0" y="458.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
+  <rect x="823" y="436" width="110" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="878.0" y="458.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Subcategory</text>
+  <rect x="936" y="436" width="85" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="978.5" y="458.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
+  <rect x="1024" y="436" width="150" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1099.0" y="458.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">SubcategoryTotal</text>
+  <rect x="600" y="474" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="610" y="496.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Red</text>
+  <rect x="823" y="474" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="833" y="496.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <rect x="936" y="474" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1011" y="496.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.9900</text>
+  <rect x="1024" y="474" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1164" y="496.0" text-anchor="end" fill="#334155" style="font-size:14px;">104.9700</text>
+  <rect x="600" y="512" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="610" y="534.0" text-anchor="start" fill="#334155" style="font-size:14px;">Taillights - Battery-Powered</text>
+  <rect x="823" y="512" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="833" y="534.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <rect x="936" y="512" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1011" y="534.0" text-anchor="end" fill="#334155" style="font-size:14px;">13.9900</text>
+  <rect x="1024" y="512" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1164" y="534.0" text-anchor="end" fill="#334155" style="font-size:14px;">93.9700</text>
+  <rect x="600" y="550" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="610" y="572.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Black</text>
+  <rect x="823" y="550" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="833" y="572.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <rect x="936" y="550" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1011" y="572.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.9900</text>
+  <rect x="1024" y="550" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1164" y="572.0" text-anchor="end" fill="#334155" style="font-size:14px;">104.9700</text>
+  <rect x="600" y="588" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="610" y="610.0" text-anchor="start" fill="#334155" style="font-size:14px;">Headlights - Dual-Beam</text>
+  <rect x="823" y="588" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="833" y="610.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <rect x="936" y="588" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1011" y="610.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.9900</text>
+  <rect x="1024" y="588" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1164" y="610.0" text-anchor="end" fill="#334155" style="font-size:14px;">93.9700</text>
+  <rect x="600" y="626" width="220" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="610" y="648.0" text-anchor="start" fill="#334155" style="font-size:14px;">Sport-100 Helmet, Blue</text>
+  <rect x="823" y="626" width="110" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="833" y="648.0" text-anchor="start" fill="#334155" style="font-size:14px;">Kacige</text>
+  <rect x="936" y="626" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1011" y="648.0" text-anchor="end" fill="#334155" style="font-size:14px;">34.9900</text>
+  <rect x="1024" y="626" width="150" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1164" y="648.0" text-anchor="end" fill="#334155" style="font-size:14px;">104.9700</text>
+  <rect x="600" y="664" width="220" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="610" y="686.0" text-anchor="start" fill="#334155" style="font-size:14px;">Headlights - Weatherproof</text>
+  <rect x="823" y="664" width="110" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="833" y="686.0" text-anchor="start" fill="#334155" style="font-size:14px;">Svjetla</text>
+  <rect x="936" y="664" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1011" y="686.0" text-anchor="end" fill="#334155" style="font-size:14px;">44.9900</text>
+  <rect x="1024" y="664" width="150" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1164" y="686.0" text-anchor="end" fill="#334155" style="font-size:14px;">93.9700</text>
+  <text class="font subheading" x="1270" y="560" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:18px;">6 rows:</text>
+  <text class="font body" x="1270" y="588" text-anchor="middle">every product stays,</text>
+  <text class="font body" x="1270" y="614" text-anchor="middle">with its group’s total</text>
+  <text class="font body" x="1270" y="640" text-anchor="middle">as a new column</text>
+  <path d="M550 200 C565 200 565 180 578 180" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M550 300 C565 300 565 560 578 560" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+</svg>

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="620" viewBox="0 0 1400 620" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">ROLLUP, CUBE and GROUPING SETS</title>
+  <desc id="svgDesc">ROLLUP (Country, City) drops the rightmost column first: 13 city rows, 3 country subtotals, 1 grand total. CUBE (Country, Year) produces every combination: 12 detail rows, 3 country totals, 4 year totals, 1 grand total. GROUPING SETS lists exactly the levels you want, here country totals, year totals and the grand total.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="620" fill="#ffffff"/>
+  <rect x="30" y="30" width="420" height="560" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="155.0" y="52" width="170" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="240.0" y="80" text-anchor="middle" fill="#0369a1">ROLLUP</text>
+  <text class="mono body" x="240" y="106" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">ROLLUP (Country, City)</text>
+  <path d="M240 218 L240 276" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M240 358 L240 416" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="140.0" y="145.0" width="200" height="70" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="240" y="176" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country, City)</text>
+  <text class="font small" x="240" y="200" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">13 rows: cities</text>
+  <rect x="140.0" y="285.0" width="200" height="70" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="240" y="316" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country)</text>
+  <text class="font small" x="240" y="340" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">3 rows: countries</text>
+  <rect x="140.0" y="425.0" width="200" height="70" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="240" y="456" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">()</text>
+  <text class="font small" x="240" y="480" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">1 row: grand total</text>
+  <text class="font tiny" x="258" y="254" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">drop City</text>
+  <text class="font tiny" x="258" y="394" text-anchor="start" fill="#0369a1" style="font-weight:700;font-size:14px;">drop Country</text>
+  <text class="font small" x="240" y="540" text-anchor="middle" fill="#0369a1" style="font-weight:650;font-size:15px;">the rightmost column goes first</text>
+  <text class="font small" x="240" y="562" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:15px;">17 rows</text>
+  <rect x="475" y="30" width="450" height="560" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="625.0" y="52" width="150" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="700.0" y="80" text-anchor="middle" fill="#6d28d9">CUBE</text>
+  <text class="mono body" x="700" y="106" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">CUBE (Country, Year)</text>
+  <path d="M677 210 L617 285" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M723 210 L783 285" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M613 350 L673 425" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M787 350 L727 425" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="610.0" y="145.0" width="180" height="70" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="700" y="176" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country, Year)</text>
+  <text class="font small" x="700" y="200" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">12 rows</text>
+  <rect x="500.0" y="285.0" width="180" height="70" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="590" y="316" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country)</text>
+  <text class="font small" x="590" y="340" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">3 rows</text>
+  <rect x="720.0" y="285.0" width="180" height="70" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="810" y="316" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">(Year)</text>
+  <text class="font small" x="810" y="340" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">4 rows</text>
+  <rect x="610.0" y="425.0" width="180" height="70" rx="14" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="700" y="456" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">()</text>
+  <text class="font small" x="700" y="480" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">1 row</text>
+  <text class="font small" x="700" y="540" text-anchor="middle" fill="#6d28d9" style="font-weight:650;font-size:15px;">every combination of the columns</text>
+  <text class="font small" x="700" y="562" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:15px;">20 rows</text>
+  <rect x="950" y="30" width="420" height="560" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <rect x="1030.0" y="52" width="260" height="42" rx="21" fill="#dcfce7"/>
+  <text class="font section" x="1160.0" y="80" text-anchor="middle" fill="#15803d">GROUPING SETS</text>
+  <text class="mono body" x="1160" y="110" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;" xml:space="preserve">GROUPING SETS</text>
+  <text class="mono body" x="1160" y="130" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;" xml:space="preserve">((Country), (Year), ())</text>
+  <path d="M1136 220 L1083 286" stroke="#cbd5e1" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)" stroke-dasharray="6 6"/>
+  <path d="M1184 220 L1237 286" stroke="#cbd5e1" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)" stroke-dasharray="6 6"/>
+  <path d="M1078 350 L1134 425" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M1242 350 L1186 425" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="1070.0" y="155.0" width="180" height="70" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="7 6"/>
+  <text class="mono body" x="1160" y="186" text-anchor="middle" fill="#94a3b8" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country, Year)</text>
+  <text class="font small" x="1160" y="210" text-anchor="middle" fill="#94a3b8" style="font-weight:600;font-size:14px;">not requested</text>
+  <rect x="965.0" y="285.0" width="180" height="70" rx="14" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="1055" y="316" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;" xml:space="preserve">(Country)</text>
+  <text class="font small" x="1055" y="340" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">3 rows</text>
+  <rect x="1175.0" y="285.0" width="180" height="70" rx="14" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="1265" y="316" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;" xml:space="preserve">(Year)</text>
+  <text class="font small" x="1265" y="340" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">4 rows</text>
+  <rect x="1070.0" y="425.0" width="180" height="70" rx="14" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono body" x="1160" y="456" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:16px;" xml:space="preserve">()</text>
+  <text class="font small" x="1160" y="480" text-anchor="middle" fill="#334155" style="font-weight:600;font-size:14px;">1 row</text>
+  <text class="font small" x="1160" y="540" text-anchor="middle" fill="#15803d" style="font-weight:650;font-size:15px;">exactly the levels you list</text>
+  <text class="font small" x="1160" y="562" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:15px;">8 rows</text>
+</svg>

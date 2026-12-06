@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="660" viewBox="0 0 1400 660" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Window frames</title>
+  <desc id="svgDesc">Six products ordered by price; the current row is Mountain Tire Tube. Each column shows which rows a different frame includes: running total, whole partition, moving window of three rows, from the current row forward, everything before the current row, and the default RANGE frame, which includes the rows that tie on price.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="660" fill="#ffffff"/>
+  <rect x="30" y="30" width="1340" height="600" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="440.0" y="52" width="520" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="700.0" y="80" text-anchor="middle" fill="#334155">WHICH ROWS DOES THE CURRENT ROW SEE?</text>
+  <rect x="50" y="202" width="200" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="150.0" y="227.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
+  <rect x="253" y="202" width="80" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="293.0" y="227.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
+  <rect x="50" y="246" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="60" y="271.0" text-anchor="start" fill="#334155" style="font-size:14px;">Patch Kit/8 Patches</text>
+  <rect x="253" y="246" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="323" y="271.0" text-anchor="end" fill="#334155" style="font-size:14px;">2.2900</text>
+  <rect x="50" y="290" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="60" y="315.0" text-anchor="start" fill="#334155" style="font-size:14px;">Road Tire Tube</text>
+  <rect x="253" y="290" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="323" y="315.0" text-anchor="end" fill="#334155" style="font-size:14px;">3.9900</text>
+  <rect x="50" y="334" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="60" y="359.0" text-anchor="start" fill="#334155" style="font-size:14px;">Touring Tire Tube</text>
+  <rect x="253" y="334" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="323" y="359.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.9900</text>
+  <rect x="50" y="378" width="200" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text class="font body" x="60" y="403.0" text-anchor="start" fill="#334155" style="font-weight:700;font-size:14px;">Mountain Tire Tube</text>
+  <rect x="253" y="378" width="80" height="40" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+  <text class="font body" x="323" y="403.0" text-anchor="end" fill="#334155" style="font-weight:700;font-size:14px;">4.9900</text>
+  <rect x="50" y="422" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="60" y="447.0" text-anchor="start" fill="#334155" style="font-size:14px;">Water Bottle - 30 oz.</text>
+  <rect x="253" y="422" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="323" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">4.9900</text>
+  <rect x="50" y="466" width="200" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="60" y="491.0" text-anchor="start" fill="#334155" style="font-size:14px;">Bike Wash - Dissolver</text>
+  <rect x="253" y="466" width="80" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="323" y="491.0" text-anchor="end" fill="#334155" style="font-size:14px;">7.9500</text>
+  <text class="mono body" x="50" y="186" text-anchor="start" fill="#334155" style="font-weight:700;font-size:14px;" xml:space="preserve">ORDER BY PriceWithoutVAT</text>
+  <text class="font small" x="190" y="538" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:15px;">current row: Mountain Tire Tube</text>
+  <text class="font body" x="427.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">Running total</text>
+  <text class="mono tiny" x="427.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">ROWS BETWEEN</text>
+  <text class="mono tiny" x="427.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">UNBOUNDED PRECEDING</text>
+  <text class="mono tiny" x="427.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND CURRENT ROW</text>
+  <rect x="348" y="246" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="427.0" y="272.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="348" y="290" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="427.0" y="316.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="348" y="334" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="427.0" y="360.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="348" y="378" width="158" height="40" rx="6" fill="#dcfce7" stroke="#334155" stroke-width="3.5"/>
+  <text class="font body" x="427.0" y="404.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="348" y="422" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="348" y="466" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="593.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">Whole partition</text>
+  <text class="mono tiny" x="593.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">ROWS BETWEEN</text>
+  <text class="mono tiny" x="593.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">UNBOUNDED PRECEDING</text>
+  <text class="mono tiny" x="593.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND UNBOUNDED FOLLOWING</text>
+  <rect x="514" y="246" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="593.0" y="272.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="514" y="290" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="593.0" y="316.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="514" y="334" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="593.0" y="360.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="514" y="378" width="158" height="40" rx="6" fill="#dcfce7" stroke="#334155" stroke-width="3.5"/>
+  <text class="font body" x="593.0" y="404.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="514" y="422" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="593.0" y="448.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="514" y="466" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="593.0" y="492.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <text class="font body" x="759.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">Moving window</text>
+  <text class="mono tiny" x="759.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">ROWS BETWEEN</text>
+  <text class="mono tiny" x="759.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">2 PRECEDING</text>
+  <text class="mono tiny" x="759.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND CURRENT ROW</text>
+  <rect x="680" y="246" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="680" y="290" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="759.0" y="316.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="680" y="334" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="759.0" y="360.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="680" y="378" width="158" height="40" rx="6" fill="#dcfce7" stroke="#334155" stroke-width="3.5"/>
+  <text class="font body" x="759.0" y="404.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="680" y="422" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="680" y="466" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="925.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">From here forward</text>
+  <text class="mono tiny" x="925.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">ROWS BETWEEN</text>
+  <text class="mono tiny" x="925.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">CURRENT ROW</text>
+  <text class="mono tiny" x="925.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND UNBOUNDED FOLLOWING</text>
+  <rect x="846" y="246" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="846" y="290" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="846" y="334" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="846" y="378" width="158" height="40" rx="6" fill="#dcfce7" stroke="#334155" stroke-width="3.5"/>
+  <text class="font body" x="925.0" y="404.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="846" y="422" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="925.0" y="448.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="846" y="466" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="925.0" y="492.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <text class="font body" x="1091.0" y="118" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:15px;">Everything before</text>
+  <text class="mono tiny" x="1091.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">ROWS BETWEEN</text>
+  <text class="mono tiny" x="1091.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">UNBOUNDED PRECEDING</text>
+  <text class="mono tiny" x="1091.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND 1 PRECEDING</text>
+  <rect x="1012" y="246" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1091.0" y="272.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1012" y="290" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1091.0" y="316.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1012" y="334" width="158" height="40" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1091.0" y="360.0" text-anchor="middle" fill="#2e7d32" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1012" y="378" width="158" height="40" rx="6" fill="#ffffff" stroke="#334155" stroke-width="3.5"/>
+  <rect x="1012" y="422" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <rect x="1012" y="466" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1257.0" y="118" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:15px;">Default (RANGE)</text>
+  <text class="mono tiny" x="1257.0" y="142" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">RANGE BETWEEN</text>
+  <text class="mono tiny" x="1257.0" y="160" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">UNBOUNDED PRECEDING</text>
+  <text class="mono tiny" x="1257.0" y="178" text-anchor="middle" fill="#475569" style="font-weight:700;font-size:11.5px;" xml:space="preserve">AND CURRENT ROW</text>
+  <rect x="1178" y="246" width="158" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1257.0" y="272.0" text-anchor="middle" fill="#f59e0b" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1178" y="290" width="158" height="40" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text class="font body" x="1257.0" y="316.0" text-anchor="middle" fill="#f59e0b" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1178" y="334" width="158" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1257.0" y="360.0" text-anchor="middle" fill="#d97706" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1178" y="378" width="158" height="40" rx="6" fill="#fde68a" stroke="#334155" stroke-width="3.5"/>
+  <text class="font body" x="1257.0" y="404.0" text-anchor="middle" fill="#d97706" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1178" y="422" width="158" height="40" rx="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+  <text class="font body" x="1257.0" y="448.0" text-anchor="middle" fill="#d97706" style="font-weight:800;font-size:17px;">✓</text>
+  <rect x="1178" y="466" width="158" height="40" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font small" x="1257.0" y="538" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">3 rows tie on 4.9900:</text>
+  <text class="font small" x="1257.0" y="558" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">RANGE takes all of them</text>
+  <text class="font small" x="1257.0" y="584" text-anchor="middle" fill="#b45309" style="font-weight:700;font-size:14px;">LAST_VALUE → Water Bottle</text>
+  <text class="font small" x="763.0" y="538" text-anchor="middle" fill="#15803d" style="font-weight:650;font-size:15px;">SUM over the ✓ rows gives a running total, a grand total, a moving sum …</text>
+</svg>

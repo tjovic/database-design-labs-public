@@ -146,7 +146,7 @@ Both return `109846381.399888`. They differ only on an empty input:
 
 ## 2.1 The algorithm
 
-`ROLLUP` takes a list of columns, ordered from most detailed (left) to least detailed (right), and groups repeatedly — dropping the rightmost column each time — until it reaches the grand total:
+`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right), and groups repeatedly — dropping the rightmost column each time — until it reaches the grand total:
 
 ```text
 GROUP BY ROLLUP (a, b, c)
@@ -363,6 +363,10 @@ GROUP BY ROLLUP(a, b)  ==  GROUP BY GROUPING SETS ((a, b), (a), ())
 GROUP BY CUBE(a, b)    ==  GROUP BY GROUPING SETS ((a, b), (a), (b), ())
 ```
 
+The three tools side by side, with the reports of Sections 2.2, 3.2 and 4.2 — the grouping levels each one produces, and how many rows each level returns:
+
+![ROLLUP (Country, City) drops the rightmost column first: 13 city rows, 3 country subtotals and 1 grand total. CUBE (Country, Year) produces every combination: 12 detail rows, 3 country totals, 4 year totals and 1 grand total. GROUPING SETS ((Country), (Year), ()) returns only the levels it lists: 8 rows](../images/lab11/rollup-cube-grouping-sets.svg)
+
 ## 4.2 Demo: totals without the detail rows
 
 Management now wants only the totals from Section 3.2: one row per country, one row per year, and the grand total — without the 12 country-and-year detail rows.
@@ -548,6 +552,10 @@ The windowed query returns all 504 products. Every one of the 26 `Plava` product
 
 Same aggregate, same partitioning by color. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in this lab is a variation on that one pattern.
 
+The same pattern on six products of two subcategories:
+
+![Six products of two subcategories. GROUP BY Subcategory collapses them into two rows, one per subcategory. SUM(Price) OVER (PARTITION BY Subcategory) keeps all six rows and adds the subcategory total, 104.97 or 93.97, to each](../images/lab11/grouped-vs-windowed.svg)
+
 ## 6.2 The shape of every window function
 
 ```
@@ -561,6 +569,8 @@ OVER
 ```
 
 A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame (Section 10) defines a sliding window inside the ordered strip.
+
+![The three pieces of OVER on six products: PARTITION BY Subcategory splits them into Kacige and Svjetla; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Headlights - Dual-Beam the sum 13.99 + 34.99 = 48.98](../images/lab11/window-anatomy.svg)
 
 Which pieces you need depends on the function:
 
@@ -1037,6 +1047,10 @@ Endpoints:
 
 Together these four cover most of what you'll write in real code.
 
+The picture shows them for one current row — `Mountain Tire Tube` — in a partition of the six cheapest products, ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price, which is why `LAST_VALUE` returned `Water Bottle - 30 oz.` in Section 9.4.
+
+![Six products ordered by price; the current row is Mountain Tire Tube. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 3 to 5 tie on the price 4.99](../images/lab11/window-frames.svg)
+
 ## 10.3 Demo: a moving 3-item average
 
 ```sql
@@ -1095,7 +1109,7 @@ Recall from Section 8.4: when `ORDER BY` is present inside `OVER` with no explic
 | Treating a `ROLLUP` `NULL` as always meaning "no data" | It can also mean "this column was rolled away" | Use `GROUPING(col)` to tell the two apart |
 | Reaching for `CUBE` by default | Grows as `2^n`; most reports only need a hierarchy | Start with `ROLLUP`; escalate only if you need sideways combinations |
 | Assuming `GROUPING SETS` always needs `ROLLUP` or `CUBE` first | `GROUPING SETS` is the general form, not an extension | List exactly the levels you want directly |
-| Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | Put the most detailed column on the left |
+| Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | List the columns from the top of the hierarchy down: the most detailed column goes last, on the right |
 | Forgetting `WHERE` before grouping sensitive columns | Subtotals then include rows you didn't mean to report on | Filter first, then apply `ROLLUP`/`CUBE`/`GROUPING SETS` |
 | Using `LAST_VALUE` without an explicit frame | Default frame ends at the current row — you get the row itself, not the true last value | Always add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
 | Forgetting `ORDER BY` on a ranking or analytical function | The function has nothing to rank or reach relative to — syntax error or meaningless result | Treat `ORDER BY` as mandatory for ranking and analytical functions |

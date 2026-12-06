@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="780" viewBox="0 0 1300 780" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">The rows of CUBE (Country, Year)</title>
+  <desc id="svgDesc">The nine rows of GROUP BY CUBE (Country, YEAR(SaleDate)), colored by grouping level. Four detail rows come from GROUP BY Country, YEAR(SaleDate); two country totals from GROUP BY Country; two year totals from GROUP BY YEAR(SaleDate), with Country rolled away to NULL, which ROLLUP does not produce; one grand total from no GROUP BY.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1300" height="780" fill="#ffffff"/>
+  <rect x="30" y="30" width="1240" height="720" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="420.0" y="52" width="460" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="650.0" y="80" text-anchor="middle" fill="#334155">ONE RESULT, FOUR GROUPINGS</text>
+  <text class="mono body" x="70" y="122" text-anchor="start" fill="#334155" style="font-weight:700;font-size:16px;" xml:space="preserve">GROUP BY CUBE (Country, YEAR(SaleDate))</text>
+  <text class="mono body" x="70" y="146" text-anchor="start" fill="#334155" style="font-weight:700;font-size:16px;" xml:space="preserve">ORDER BY Country, SaleYear</text>
+  <rect x="70" y="176" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="155.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">Country</text>
+  <rect x="244" y="176" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="329.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">SaleYear</text>
+  <rect x="418" y="176" width="130" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="483.0" y="202.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:15px;">Revenue</text>
+  <rect x="70" y="222" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="82" y="248.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="244" y="222" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="248.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="222" width="130" height="40" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font body" x="536" y="248.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">1500</text>
+  <path class="arrow" d="M554 242.0 L582 242.0" stroke="#6d28d9" stroke-width="2"/>
+  <rect x="588" y="225" width="340" height="34" rx="17" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="mono" x="758" y="248.0" text-anchor="middle" style="fill:#6d28d9;font-weight:700;font-size:15px">no GROUP BY</text>
+  <text class="font" x="944" y="248.0" text-anchor="start" style="fill:#6d28d9;font-weight:650;font-size:15px">grand total</text>
+  <rect x="70" y="268" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="82" y="294.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="244" y="268" width="170" height="40" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="256" y="294.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2024</text>
+  <rect x="418" y="268" width="130" height="40" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="536" y="294.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">600</text>
+  <path class="arrow" d="M554 288.0 L582 288.0" stroke="#b45309" stroke-width="2"/>
+  <rect x="588" y="271" width="340" height="34" rx="17" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="mono" x="758" y="294.0" text-anchor="middle" style="fill:#b45309;font-weight:700;font-size:15px">GROUP BY YEAR(SaleDate)</text>
+  <text class="font" x="944" y="294.0" text-anchor="start" style="fill:#b45309;font-weight:650;font-size:15px">year total — new in CUBE</text>
+  <rect x="70" y="314" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="82" y="340.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="244" y="314" width="170" height="40" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="256" y="340.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2025</text>
+  <rect x="418" y="314" width="130" height="40" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="font body" x="536" y="340.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">900</text>
+  <path class="arrow" d="M554 334.0 L582 334.0" stroke="#b45309" stroke-width="2"/>
+  <rect x="588" y="317" width="340" height="34" rx="17" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="mono" x="758" y="340.0" text-anchor="middle" style="fill:#b45309;font-weight:700;font-size:15px">GROUP BY YEAR(SaleDate)</text>
+  <text class="font" x="944" y="340.0" text-anchor="start" style="fill:#b45309;font-weight:650;font-size:15px">year total — new in CUBE</text>
+  <rect x="70" y="360" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="82" y="386.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="360" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="386.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="360" width="130" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="536" y="386.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">700</text>
+  <path class="arrow" d="M554 380.0 L582 380.0" stroke="#0369a1" stroke-width="2"/>
+  <rect x="588" y="363" width="340" height="34" rx="17" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="758" y="386.0" text-anchor="middle" style="fill:#0369a1;font-weight:700;font-size:15px">GROUP BY Country</text>
+  <text class="font" x="944" y="386.0" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">country total</text>
+  <rect x="70" y="406" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="432.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="406" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="432.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2024</text>
+  <rect x="418" y="406" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="432.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">400</text>
+  <path class="arrow" d="M554 426.0 L582 426.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="409" width="340" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="758" y="432.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, YEAR(SaleDate)</text>
+  <text class="font" x="944" y="432.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: country and year</text>
+  <rect x="70" y="452" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="478.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Croatia</text>
+  <rect x="244" y="452" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="478.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2025</text>
+  <rect x="418" y="452" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="478.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">300</text>
+  <path class="arrow" d="M554 472.0 L582 472.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="455" width="340" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="758" y="478.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, YEAR(SaleDate)</text>
+  <text class="font" x="944" y="478.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: country and year</text>
+  <rect x="70" y="498" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="82" y="524.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="498" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono body" x="256" y="524.0" text-anchor="start" fill="#64748b" style="font-weight:700;font-size:15px;" xml:space="preserve">NULL</text>
+  <rect x="418" y="498" width="130" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="536" y="524.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">800</text>
+  <path class="arrow" d="M554 518.0 L582 518.0" stroke="#0369a1" stroke-width="2"/>
+  <rect x="588" y="501" width="340" height="34" rx="17" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="758" y="524.0" text-anchor="middle" style="fill:#0369a1;font-weight:700;font-size:15px">GROUP BY Country</text>
+  <text class="font" x="944" y="524.0" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">country total</text>
+  <rect x="70" y="544" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="570.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="544" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="570.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2024</text>
+  <rect x="418" y="544" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="570.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">200</text>
+  <path class="arrow" d="M554 564.0 L582 564.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="547" width="340" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="758" y="570.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, YEAR(SaleDate)</text>
+  <text class="font" x="944" y="570.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: country and year</text>
+  <rect x="70" y="590" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="82" y="616.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">Germany</text>
+  <rect x="244" y="590" width="170" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="256" y="616.0" text-anchor="start" fill="#1e293b" style="font-weight:600;font-size:15px;">2025</text>
+  <rect x="418" y="590" width="130" height="40" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font body" x="536" y="616.0" text-anchor="end" fill="#1e293b" style="font-weight:600;font-size:15px;">600</text>
+  <path class="arrow" d="M554 610.0 L582 610.0" stroke="#15803d" stroke-width="2"/>
+  <rect x="588" y="593" width="340" height="34" rx="17" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="758" y="616.0" text-anchor="middle" style="fill:#15803d;font-weight:700;font-size:15px">GROUP BY Country, YEAR(SaleDate)</text>
+  <text class="font" x="944" y="616.0" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">detail: country and year</text>
+  <rect x="70" y="650" width="24" height="24" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font" x="106" y="668" text-anchor="start" style="fill:#15803d;font-weight:700;font-size:15px">4 rows: country and year</text>
+  <rect x="370" y="650" width="24" height="24" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font" x="406" y="668" text-anchor="start" style="fill:#0369a1;font-weight:700;font-size:15px">2 rows: one per country</text>
+  <rect x="670" y="650" width="24" height="24" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="font" x="706" y="668" text-anchor="start" style="fill:#b45309;font-weight:700;font-size:15px">2 rows: one per year</text>
+  <rect x="970" y="650" width="24" height="24" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="font" x="1006" y="668" text-anchor="start" style="fill:#6d28d9;font-weight:700;font-size:15px">1 row: grand total</text>
+  <rect x="70" y="690" width="24" height="24" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font body" x="106" y="708" text-anchor="start" fill="#475569" style="font-weight:650;font-size:15px;">NULL: the column was rolled away at this level — it is not part of the grouping</text>
+</svg>

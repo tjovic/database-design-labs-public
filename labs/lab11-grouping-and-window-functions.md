@@ -285,28 +285,26 @@ You cannot tell these apart from the value alone. Section 5 shows the problem an
 
 ## 3.1 The algorithm
 
-`CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it produces every possible combination of the grouping columns:
+`CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it groups by every combination of the columns.
 
-```text
-CUBE (a, b, c) gives these grouping levels:
+For `Country` and `City`, that would add rows grouped by `City` alone, "revenue for this city across all countries". Every city belongs to exactly one country, so those rows only repeat the detail rows. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
 
-  (a, b, c)                   all three columns
-  (a, b)   (a, c)   (b, c)    any two
-  (a)      (b)      (c)       any one
-  ()                          none: the grand total
+`CUBE (Country, YEAR(SaleDate))` gives four grouping levels:
 
-8 grouping levels for 3 columns. For n columns: 2^n levels.
-```
+| Level | The same as | Rows |
+|---|---|---|
+| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
+| `(Country)` | `GROUP BY Country` | one per country |
+| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
+| `()` | no `GROUP BY` | the grand total |
 
-Each level is one `GROUP BY` with those columns; `()` is no `GROUP BY` at all.
+Compared to `ROLLUP (Country, YEAR(SaleDate))`, there is one extra level, `(SaleYear)`: `ROLLUP` never drops a column on the left while keeping one on the right.
 
-`ROLLUP` with three columns gave four levels; `CUBE` gives eight. The difference is the "middle" combinations `CUBE` includes — group by `(b, c)` while skipping `a` entirely, group by just `b`, and so on. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations.
+Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. With three columns that is eight. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
 
 ![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
 
 ## 3.2 Demo: country and year
-
-For `Country` and `City`, `CUBE` would add rows grouped by `City` alone, "revenue for this city across all countries". Every city belongs to exactly one country, so those rows only repeat the detail rows. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
 
 ```sql
 SELECT
@@ -332,16 +330,11 @@ Result:
 | Germany | 2024 | 200 |
 | Germany | 2025 | 600 |
 
-Four kinds of row come back:
+Each row comes from one of the four grouping levels:
 
-| Row shape | Meaning |
-|---|---|
-| `Country` and `SaleYear` both filled in | Detail — revenue for one country in one year |
-| `Country` filled in, `SaleYear` is `NULL` | Revenue for that country across all years |
-| `Country` is `NULL`, `SaleYear` filled in | Revenue for that year across all countries |
-| Both `NULL` | Grand total |
+![The nine rows of the CUBE result, colored by grouping level. Four detail rows come from GROUP BY Country, YEAR(SaleDate). Two country totals come from GROUP BY Country; their SaleYear is NULL. Two year totals, 600 for 2024 and 900 for 2025, come from GROUP BY YEAR(SaleDate); their Country is NULL. ROLLUP does not produce these two rows. The grand total comes from no GROUP BY](../images/lab11/cube-result-levels.svg)
 
-`ROLLUP (Country, YEAR(SaleDate))` would return the same rows except the two yearly totals across all countries (`600` and `900`): it never skips the left column.
+The two year totals, `600` and `900`, are the rows that `ROLLUP (Country, YEAR(SaleDate))` would not return.
 
 ## 3.3 When to use CUBE — and when not
 

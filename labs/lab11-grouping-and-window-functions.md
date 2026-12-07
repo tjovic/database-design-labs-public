@@ -379,22 +379,21 @@ The two year totals, `600` and `900`, are the rows that `ROLLUP (Country, YEAR(S
 
 ## 4.1 The general form
 
-`GROUPING SETS` is the explicit, general form. The name is literal — a *set of groupings*: you list exactly which grouping levels you want, nothing more:
+`GROUPING SETS` is the explicit, general form. The name is literal — a *set of groupings*: you list exactly which grouping levels you want, nothing more.
+
+`GROUPING SETS ((Country), (YEAR(SaleDate)), ())` gives exactly the three levels it lists:
+
+| Level | The same as | Rows |
+|---|---|---|
+| `(Country)` | `GROUP BY Country` | one per country |
+| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
+| `()` | no `GROUP BY` | the grand total |
+
+`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 3.2 could be written like this:
 
 ```text
-GROUP BY GROUPING SETS
-(
-    (a, b),   -- this level
-    (a),      -- and this one
-    ()        -- and the grand total
-)
-```
-
-`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists:
-
-```text
-GROUP BY ROLLUP(a, b)  ==  GROUP BY GROUPING SETS ((a, b), (a), ())
-GROUP BY CUBE(a, b)    ==  GROUP BY GROUPING SETS ((a, b), (a), (b), ())
+ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), ())
+CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (Country), (YEAR(SaleDate)), ())
 ```
 
 ## 4.2 Demo: totals without the detail rows

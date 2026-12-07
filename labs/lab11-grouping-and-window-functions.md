@@ -699,6 +699,19 @@ FROM Product
 GROUP BY Subcategory;
 ```
 
+`GROUP BY` returns 2 rows, one per subcategory, and the products are gone. With the tools you already know, the way to keep every product **and** show its subcategory's total is a correlated subquery in `SELECT`:
+
+```sql
+-- With a subquery: every product, plus its subcategory's total
+SELECT p.Name, p.Subcategory, p.Price,
+       (SELECT SUM(p2.Price)
+        FROM Product p2
+        WHERE p2.Subcategory = p.Subcategory) AS SubcategoryTotal
+FROM Product p;
+```
+
+The result is right: all 6 products, each with the total of its subcategory. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
+
 ```sql
 -- Windowed: every product, plus its subcategory's total
 SELECT Name, Subcategory, Price,
@@ -706,7 +719,7 @@ SELECT Name, Subcategory, Price,
 FROM Product;
 ```
 
-The grouped query returns 2 rows, one per subcategory. The windowed query returns all 6 products, and every product carries the total of its subcategory:
+The windowed query returns the same 6 rows as the subquery. Side by side with the grouped query:
 
 ![Six products of two subcategories. GROUP BY Subcategory collapses them into two rows, one per subcategory. SUM(Price) OVER (PARTITION BY Subcategory) keeps all six rows and adds the subcategory total, 104.97 or 93.97, to each](../images/lab11/grouped-vs-windowed.svg)
 
@@ -1021,6 +1034,24 @@ With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
 SUM(col) OVER (PARTITION BY x)              -- the same value on every row of the partition
 SUM(col) OVER (PARTITION BY x ORDER BY y)   -- a running total, restarting in every partition
 ```
+
+Without a window function, the same running total needs a correlated subquery whose two conditions do by hand what `PARTITION BY` and `ORDER BY` say directly:
+
+```sql
+SELECT
+    s.SaleDate,
+    s.City,
+    s.Amount,
+    (SELECT SUM(s2.Amount)
+     FROM Sale s2
+     WHERE YEAR(s2.SaleDate) = YEAR(s.SaleDate) -- the partition
+       AND s2.SaleDate <= s.SaleDate            -- "up to this row"
+    ) AS RunningTotalThisYear
+FROM Sale s
+ORDER BY s.SaleDate;
+```
+
+It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
 ## 8.4 Why ORDER BY inside OVER produces a running total
 

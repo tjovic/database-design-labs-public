@@ -2,7 +2,7 @@
 
 **Database:** `AdventureWorksENG`
 
-These exercises build on [Lab 11 – Advanced Grouping and Window Functions](../labs/lab11-grouping-and-window-functions.md) and use `AdventureWorksENG`. They are grouped like the lab: Part A practises `ROLLUP`, `CUBE`, `GROUPING SETS`, and `GROUPING()`; Parts B–D practise ranking functions, aggregate window functions with running totals and frames, and the analytical functions `LAG`, `LEAD`, and `FIRST_VALUE`. The last exercise combines several of them.
+These exercises build on [Lab 11 – Advanced Grouping and Window Functions](../labs/lab11-grouping-and-window-functions.md) and use `AdventureWorksENG`. They are grouped like the lab: Part A practises `ROLLUP`, `CUBE`, `GROUPING SETS`, and `GROUPING()`; Parts B–D practise ranking functions, aggregate window functions with running totals and frames, and the analytical functions `LAG`, `LEAD`, and `FIRST_VALUE`. Exercise 22 adds a function the lab does not cover, the median. The last exercise combines several of them.
 
 All exercises are plain `SELECT` statements, except Exercise 19, which creates a small table.
 
@@ -571,7 +571,7 @@ FROM Product p
 ORDER BY p.Color, p.Name;
 ```
 
-No `ORDER BY` inside `OVER`, so `COUNT(*)` is computed across the whole partition — every product of a given color gets the same count. This is the "constant per partition" case from [Section 8.1 of Lab 11](../labs/lab11-grouping-and-window-functions.md#81-two-shapes).
+No `ORDER BY` inside `OVER`, so `COUNT(*)` is computed across the whole partition — every product of a given color gets the same count. This is the "constant per partition" case from [Section 8.1 of Lab 11](../labs/lab11-grouping-and-window-functions.md#81-aggregates-with-over).
 
 Expected result: one row per product (504). Products without a color show `248` in `ProductsInColor`; black (`Crna`) products show `93`.
 
@@ -820,9 +820,72 @@ Expected result: 4 rows, 2001–2004. The first two years have `NULL` in the las
 
 ---
 
+## Exercise 22 — The typical price: the median [ADVANCED]
+
+The average price can mislead: a few very expensive products pull it up. The **median** is the middle value — half of the products are cheaper, half are more expensive — and a few extreme prices do not move it.
+
+SQL Server has no `MEDIAN` function. The median is the 50th percentile:
+
+```text
+PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY column) OVER (PARTITION BY ...)
+```
+
+`WITHIN GROUP (ORDER BY ...)` says which values to put in order; `OVER` may contain only `PARTITION BY`.
+
+For every product category, show the number of products, the average price (`PriceWithoutVAT`), and the median price. One row per category. In which category do the average and the median differ the most?
+
+<details>
+<summary>Hint 1</summary>
+
+`PERCENTILE_CONT` cannot be used with `GROUP BY`. Try it: SQL Server answers `The function 'PERCENTILE_CONT' must have an OVER clause.` It is a window function, so it repeats the median on every product row of the partition.
+
+</details>
+
+<details>
+<summary>Hint 2</summary>
+
+Compute all three values as window functions over the same partition (`COUNT(*) OVER (PARTITION BY c.Name)`, `AVG(...) OVER (PARTITION BY c.Name)`), and add `DISTINCT` to keep one row per category.
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```sql
+SELECT DISTINCT
+    c.Name AS Category,
+    COUNT(*) OVER (PARTITION BY c.Name) AS Products,
+    AVG(p.PriceWithoutVAT) OVER (PARTITION BY c.Name) AS AveragePrice,
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY p.PriceWithoutVAT)
+        OVER (PARTITION BY c.Name) AS MedianPrice
+FROM Product p
+JOIN Subcategory s ON s.IDSubcategory = p.SubcategoryID
+JOIN Category c ON c.IDCategory = s.CategoryID
+ORDER BY Category;
+```
+
+Expected result:
+
+| Category | Products | AveragePrice | MedianPrice |
+|---|---:|---:|---:|
+| Accessories | 29 | 34.35 | 24.99 |
+| Bicycles | 97 | 1586.74 | 1120.49 |
+| Clothes | 35 | 50.99 | 53.99 |
+| Parts | 134 | 469.86 | 333.42 |
+
+The table rounds the amounts to two decimal places. `PERCENTILE_CONT` returns `float`, so SSMS can also show a value such as `24.989999999999998`.
+
+The difference is largest for bicycles: the most expensive bikes pull the average about 466 above the median. In Clothes the median is above the average, because a few cheap items pull the average down.
+
+`PERCENTILE_CONT` interpolates: with an even number of values it returns the value halfway between the two middle ones, which may not exist in the data. `PERCENTILE_DISC(0.5)` always returns a value that exists in the data. Other values than `0.5` give other percentiles: `PERCENTILE_CONT(0.9)` is the price below which 90 % of the products lie.
+
+</details>
+
+---
+
 # Part E – Putting it together
 
-## Exercise 22 — The leader in each category [ADVANCED]
+## Exercise 23 — The leader in each category [ADVANCED]
 
 Category managers want to see how their subcategories compare. For each category, list its subcategories with their revenue (`SUM(InvoiceItem.TotalPrice)`) and their position **within that category**, the highest revenue first. Each category's list starts again at position `1`.
 

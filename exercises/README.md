@@ -155,7 +155,7 @@ The collection is in [Advanced Grouping and Window Function Exercises](lab11-gro
 1. **Advanced grouping (Part A)** — `ROLLUP` and why the column order matters, `CUBE`, `GROUPING SETS` (also as a rewrite of `ROLLUP`), readable labels with `GROUPING()`, and choosing the right tool for a report request.
 2. **Ranking functions (Part B)** — `ROW_NUMBER`, `RANK`, `DENSE_RANK`, fixed-size buckets, and ranking the result of a `GROUP BY`.
 3. **Aggregate window functions (Part C)** — running totals, values that are constant per partition, and moving averages with a `ROWS` frame.
-4. **Analytical functions (Part D)** — `LAG` and `LEAD` (also more than one row away) and `FIRST_VALUE` per partition.
+4. **Analytical functions (Part D)** — `LAG` and `LEAD` (also more than one row away), `FIRST_VALUE` per partition, and the median with `PERCENTILE_CONT`, which the lab does not cover.
 5. **Putting it together (Part E)** — rank grouped totals within each group.
 
 All exercises are plain `SELECT` statements on `AdventureWorksENG`, except one that creates a small test table.

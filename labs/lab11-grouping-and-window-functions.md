@@ -437,14 +437,20 @@ Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the
 
 ## 4.3 Check your understanding
 
+Questions 2 to 4 are about choosing the tool. Decide which rows the result must contain before you think about the syntax.
+
 1. Rewrite `ROLLUP(a, b, c)` as a `GROUPING SETS` list.
-2. Give one scenario where `GROUPING SETS` is the only tool that produces the shape you need.
+2. You need revenue for every country and city, a subtotal for every country, and a grand total. Which tool do you choose, and why?
+3. You need only the totals: one row per country, one row per year, and the grand total — without the rows per country and year. Which tool do you choose?
+4. You need every combination: rows per country and year, totals per country, totals per year, and the grand total. Which tool do you choose?
 
 <details>
 <summary>Show answers</summary>
 
 1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
-2. Revenue by country, revenue by year, and a grand total — but *without* the `(country, year)` detail rows. Neither `ROLLUP` nor `CUBE` skips that level; `GROUPING SETS` lets you list exactly those three levels.
+2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
+3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 4.2).
+4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 3.2).
 
 </details>
 
@@ -689,6 +695,11 @@ The grouped query returns 2 rows, one per subcategory. The windowed query return
 
 Same aggregate, same partitioning by subcategory. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in Part B is a variation on that one pattern.
 
+> [!IMPORTANT]
+> Before you write the query, ask: **do I keep every source row, or do I want one row per group?**
+> - One row per group → `GROUP BY` (with `ROLLUP`, `CUBE` or `GROUPING SETS` for several levels).
+> - Every row, with extra information about its group or its neighbors → a window function.
+
 ## 6.2 The shape of every window function
 
 ```
@@ -713,9 +724,8 @@ Which pieces you need depends on the function:
 | Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
 | `LAG`, `LEAD` | optional | **mandatory** | not allowed |
 | `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
-| `PERCENTILE_CONT`, `PERCENTILE_DISC` | optional | not allowed: the order goes in `WITHIN GROUP` (Section 9.5) | not allowed |
 
-A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` means "across the whole partition, same value on every row"; *with* `ORDER BY`, it means "up to and including this row" (Section 8).
+A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` means "across the whole partition, same value on every row"; Section 8 shows what `ORDER BY` changes.
 
 > [!IMPORTANT]
 > The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order — like the windowed query in Section 6.1.
@@ -752,45 +762,99 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 
 # Section 7 – Ranking Functions
 
-## 7.1 The four functions
+## 7.1 Numbering rows in order
 
-```
-ROW_NUMBER()    unique row number per partition (1, 2, 3, 4, ...)
-RANK()          rank; ties share; then skip     (1, 2, 2, 4)
-DENSE_RANK()    rank; ties share; no skip        (1, 2, 2, 3)
-NTILE(n)        bucket rows into n groups
-```
+A ranking function gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and they differ in one thing: what they do when two rows tie on the `ORDER BY` value. The six products have such a tie — four of them cost `34.99` — so the section introduces the functions one question at a time.
 
-`ROW_NUMBER` breaks every tie arbitrarily — every row gets a unique number. `RANK` gives tied rows the same number, then skips ahead (two 2nd-place rows means the next is 4th). `DENSE_RANK` also shares the rank on a tie, but never skips. `NTILE(n)` buckets the rows into `n` roughly-equal groups — quartiles, deciles, percentiles.
+## 7.2 Demo: from ROW_NUMBER to RANK and DENSE_RANK
 
-## 7.2 Demo: all four side by side
+**Step 1 — number the rows.** `ROW_NUMBER` numbers the products from the most expensive down:
 
 ```sql
 SELECT
     Name,
     Price,
-    ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN,
-    RANK()       OVER (ORDER BY Price DESC) AS RK,
-    DENSE_RANK() OVER (ORDER BY Price DESC) AS DR,
-    NTILE(3)     OVER (ORDER BY Price DESC) AS Third
+    ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN -- NEW
 FROM Product
 ORDER BY Price DESC;
 ```
 
 Result:
 
-| Name | Price | RN | RK | DR | Third |
-|---|---:|---:|---:|---:|---:|
-| Headlights - Weatherproof | 44.99 | 1 | 1 | 1 | 1 |
-| Headlights - Dual-Beam | 34.99 | 2 | 2 | 2 | 1 |
-| Sport-100 Helmet, Red | 34.99 | 3 | 2 | 2 | 2 |
-| Sport-100 Helmet, Black | 34.99 | 4 | 2 | 2 | 2 |
-| Sport-100 Helmet, Blue | 34.99 | 5 | 2 | 2 | 3 |
-| Taillights - Battery-Powered | 13.99 | 6 | 6 | 3 | 3 |
+| Name | Price | RN |
+|---|---:|---:|
+| Headlights - Weatherproof | 44.99 | 1 |
+| Headlights - Dual-Beam | 34.99 | 2 |
+| Sport-100 Helmet, Red | 34.99 | 3 |
+| Sport-100 Helmet, Black | 34.99 | 4 |
+| Sport-100 Helmet, Blue | 34.99 | 5 |
+| Taillights - Battery-Powered | 13.99 | 6 |
 
-Four products cost `34.99`. `ROW_NUMBER` still numbers them 2 to 5; `RANK` and `DENSE_RANK` give all four `2`. The next price, `13.99`, shows the difference between the two: `RANK` continues with `6` (five rows were ahead), `DENSE_RANK` with `3` (two distinct prices were ahead). `NTILE(3)` splits the six rows into three buckets of two.
+Every row gets a different number, even the four products that cost the same. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
 
-The order of tied rows is not defined, so `ROW_NUMBER` and `NTILE` can split the four `34.99` products differently on your computer: numbers 2 to 5 and the buckets of `Third` can go to different products. `RANK` and `DENSE_RANK` do not depend on that order — tied rows always get the same value.
+**Step 2 — what should a tie get?** There are two reasonable answers, and SQL Server has a function for each:
+
+```sql
+SELECT
+    Name,
+    Price,
+    ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN,
+    RANK()       OVER (ORDER BY Price DESC) AS RK, -- NEW
+    DENSE_RANK() OVER (ORDER BY Price DESC) AS DR  -- NEW
+FROM Product
+ORDER BY Price DESC;
+```
+
+Result:
+
+| Name | Price | RN | RK | DR |
+|---|---:|---:|---:|---:|
+| Headlights - Weatherproof | 44.99 | 1 | 1 | 1 |
+| Headlights - Dual-Beam | 34.99 | 2 | 2 | 2 |
+| Sport-100 Helmet, Red | 34.99 | 3 | 2 | 2 |
+| Sport-100 Helmet, Black | 34.99 | 4 | 2 | 2 |
+| Sport-100 Helmet, Blue | 34.99 | 5 | 2 | 2 |
+| Taillights - Battery-Powered | 13.99 | 6 | 6 | 3 |
+
+`RANK` and `DENSE_RANK` both give the four tied products the same rank, `2`. They differ in the row after the tie, `13.99`:
+
+- `RANK` continues with `6`: five rows were ahead of it, as in a race where four runners share second place and the next one is sixth.
+- `DENSE_RANK` continues with `3`: two distinct prices were ahead of it. The ranks have no gaps.
+
+Neither depends on the order of the tied rows, so both give the same result on every computer.
+
+**Step 3 — split the rows into buckets.** `NTILE(n)` answers a different question: it divides the ordered rows into `n` groups of (nearly) equal size — quartiles, deciles, "the most expensive third".
+
+```sql
+SELECT
+    Name,
+    Price,
+    NTILE(3) OVER (ORDER BY Price DESC) AS Third -- NEW
+FROM Product
+ORDER BY Price DESC;
+```
+
+Result:
+
+| Name | Price | Third |
+|---|---:|---:|
+| Headlights - Weatherproof | 44.99 | 1 |
+| Headlights - Dual-Beam | 34.99 | 1 |
+| Sport-100 Helmet, Red | 34.99 | 2 |
+| Sport-100 Helmet, Black | 34.99 | 2 |
+| Sport-100 Helmet, Blue | 34.99 | 3 |
+| Taillights - Battery-Powered | 13.99 | 3 |
+
+Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the `34.99` products lands in bucket 1, 2 or 3 can differ on your computer.
+
+In short:
+
+```
+ROW_NUMBER()    unique number per row; ties broken arbitrarily   (1, 2, 3, 4)
+RANK()          ties share a rank; then a gap                    (1, 2, 2, 4)
+DENSE_RANK()    ties share a rank; no gap                        (1, 2, 2, 3)
+NTILE(n)        n buckets of (nearly) equal size
+```
 
 ## 7.3 Restarting per partition
 
@@ -879,14 +943,9 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 
 # Section 8 – Aggregate Window Functions and Running Totals
 
-## 8.1 Two shapes
+## 8.1 Aggregates with OVER
 
-```
-SUM(col) OVER (PARTITION BY x)              -- constant over each partition
-SUM(col) OVER (PARTITION BY x ORDER BY y)   -- running total, resets per partition
-```
-
-The same aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY`, the aggregate is computed across the whole partition and every row sees the same value. With `ORDER BY`, it becomes a running total: each row sees the aggregate of every row up to and including itself, in the given order.
+The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the subcategory total in Section 6.1 is one example.
 
 ## 8.2 Demo: a grand total on every row
 
@@ -913,6 +972,8 @@ Result:
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
 ## 8.3 Demo: running total per year
+
+**Predict first.** The query below adds `ORDER BY SaleDate` inside `OVER`. Before you run it, decide: which rows will each row's sum include? Write down your guess for the first three rows, then run the query and compare.
 
 ```sql
 SELECT
@@ -943,6 +1004,13 @@ Result:
 | 2025-09-30 | Munich | 200 | 900 |
 
 The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 3.2. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. One query, no loop.
+
+With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
+
+```
+SUM(col) OVER (PARTITION BY x)              -- the same value on every row of the partition
+SUM(col) OVER (PARTITION BY x ORDER BY y)   -- a running total, restarting in every partition
+```
 
 ## 8.4 Why ORDER BY inside OVER produces a running total
 
@@ -1125,85 +1193,11 @@ Now the window covers the whole partition, and every row shows the most expensiv
 > [!IMPORTANT]
 > Whenever you use `LAST_VALUE`, add the explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` frame. Always.
 
-## 9.5 The median: PERCENTILE_CONT and PERCENTILE_DISC
-
-The median is the middle value: half of the values are below it, half above. Unlike the average, one unusually large value does not pull it up. SQL Server has no `MEDIAN` function; the median is the 50th percentile, `PERCENTILE_CONT(0.5)`.
-
-The obvious attempt is to use it like `AVG`, with `GROUP BY`:
-
-```sql
-SELECT
-    Country,
-    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount) AS Median
-FROM Sale
-GROUP BY Country;
-```
-
-```text
-Msg 10753, Level 15, State 3, Line 3
-The function 'PERCENTILE_CONT' must have an OVER clause.
-```
-
-In SQL Server, `PERCENTILE_CONT` is a window function. The order of the values goes into its own `WITHIN GROUP (ORDER BY ...)` clause, and `OVER` may contain only `PARTITION BY`:
-
-```sql
-SELECT
-    Country,
-    Amount,
-    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount)
-        OVER (PARTITION BY Country) AS MedianCont, -- NEW
-    PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY Amount)
-        OVER (PARTITION BY Country) AS MedianDisc  -- NEW
-FROM Sale
-ORDER BY Country, Amount;
-```
-
-Result:
-
-| Country | Amount | MedianCont | MedianDisc |
-|---|---:|---:|---:|
-| Croatia | 100 | 150 | 100 |
-| Croatia | 100 | 150 | 100 |
-| Croatia | 200 | 150 | 100 |
-| Croatia | 300 | 150 | 100 |
-| Germany | 200 | 200 | 200 |
-| Germany | 200 | 200 | 200 |
-| Germany | 400 | 200 | 200 |
-
-The two functions differ when the number of values is even:
-
-- Germany has three sales, so the middle one, `200`, is the median for both.
-- Croatia has four sales, so there are two middle values, `100` and `200`. `PERCENTILE_CONT` (*continuous*) takes the value halfway between them, `150` — a value that does not exist in the data. `PERCENTILE_DISC` (*discrete*) always returns a value from the data: the smallest value that at least half of the rows are less than or equal to. Croatia's two sales of `100` are already half of its four sales, so the result is `100`.
-
-Compare the medians with the averages: Croatia `175`, Germany `266.67`. Germany's one large sale of `400` pulls its average well above its typical sale; the median stays at `200`.
-
-Like every window function, the median repeats on every row of its partition. For one row per country, add `DISTINCT`:
-
-```sql
-SELECT DISTINCT -- NEW: one row per country
-    Country,
-    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount)
-        OVER (PARTITION BY Country) AS MedianCont,
-    PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY Amount)
-        OVER (PARTITION BY Country) AS MedianDisc
-FROM Sale;
-```
-
-Result:
-
-| Country | MedianCont | MedianDisc |
-|---|---:|---:|
-| Croatia | 150 | 100 |
-| Germany | 200 | 200 |
-
-Other values than `0.5` give other percentiles: `PERCENTILE_CONT(0.9)` is the value below which 90 % of the values lie. Other databases differ here: PostgreSQL and Oracle also accept `PERCENTILE_CONT` with `GROUP BY`, and Oracle has a `MEDIAN` function.
-
-## 9.6 Check your understanding
+## 9.5 Check your understanding
 
 1. What does `LAG(col, 1)` return in the first row of a partition?
 2. Give one real-world use for `LEAD`.
 3. Why does `LAST_VALUE` need an explicit frame to behave as its name suggests?
-4. Why do `PERCENTILE_CONT(0.5)` and `PERCENTILE_DISC(0.5)` return different medians for Croatia?
 
 <details>
 <summary>Show answers</summary>
@@ -1211,7 +1205,6 @@ Other values than `0.5` give other percentiles: `PERCENTILE_CONT(0.9)` is the va
 1. `NULL` — there is no previous row to reach back to. A third argument overrides this: `LAG(col, 1, 0)` returns `0` instead of `NULL` at the edge.
 2. "When does the next event happen after this one" — time until the next login, order, or state change; also gap detection, by filtering on an abnormally large difference between a row and its `LEAD`.
 3. The default frame with `ORDER BY` is `RANGE UNBOUNDED PRECEDING TO CURRENT ROW`, so "the last value in the window" is "the last value seen so far" — the current row. The fix is `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
-4. Croatia has four sales, so two values are in the middle (`100` and `200`). `PERCENTILE_CONT` interpolates between them (`150`); `PERCENTILE_DISC` returns a value that exists in the data (`100`). With an odd number of values, both return the middle value.
 
 </details>
 
@@ -1459,12 +1452,11 @@ DROP DATABASE Lab11;
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
 - **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
-- **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood.
+- **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood. Before writing a query, ask: every source row, or one row per group?
 - **The shape is always `func(...) OVER (PARTITION BY ... ORDER BY ... frame)`.** Three optional pieces, each with a specific job.
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).
 - **Aggregate + `ORDER BY` inside `OVER` = a running total**, reset at each partition boundary — as long as the order has no ties.
 - **`LAG`/`LEAD` reach back and forward** — the two most-used analytical functions in real code.
-- **The median is `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...) OVER (PARTITION BY ...)`.** SQL Server has no `MEDIAN`, and the percentile functions need `OVER`; add `DISTINCT` for one row per group.
 - **`LAST_VALUE` needs an explicit frame.** Always write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
 Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Subcategory` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Subcategory)` keeps every row and adds it.
@@ -1489,4 +1481,4 @@ The following topics extend the lab. They are not required for the exercises.
 
 ## B. Statistical Window Functions
 
-`PERCENT_RANK()` and `CUME_DIST()` compute a row's relative standing in its partition (for example, "this product is more expensive than 80 % of the others") — useful once `NTILE` stops being precise enough.
+`PERCENT_RANK()` and `CUME_DIST()` compute a row's relative standing in its partition (for example, "this product is more expensive than 80 % of the others") — useful once `NTILE` stops being precise enough. `PERCENTILE_CONT()` and `PERCENTILE_DISC()` return the value at a given percentile; `PERCENTILE_CONT(0.5)` is the median, which SQL Server has no separate function for. Exercise 22 uses it.

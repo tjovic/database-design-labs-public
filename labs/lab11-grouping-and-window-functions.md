@@ -12,6 +12,8 @@ This lab answers two kinds of questions:
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
 
+Both tools are part of the SQL standard, so the same ideas work in Oracle, PostgreSQL and MySQL as well. `ROLLUP`, `CUBE` and `GROUPING SETS` were added in SQL:1999, and SQL Server has supported this syntax since version 2008. Window functions came in SQL:2003. SQL Server has had ranking functions and `OVER (PARTITION BY ...)` since version 2005; frames, `LAG`/`LEAD` and `FIRST_VALUE`/`LAST_VALUE` came with SQL Server 2012. That is why older solutions you find online often build running totals and "previous row" comparisons with self-joins and subqueries: these tools did not exist yet.
+
 ---
 
 ## Learning objectives
@@ -216,6 +218,9 @@ Both return `1500`. They differ only on an empty input:
 
 ## 2.1 The algorithm
 
+> [!NOTE]
+> **Why "rollup"?** *Roll up* is a reporting term: detail data "rolls up" into a higher level — cities roll up into countries, countries into the grand total. The opposite direction, from a total down to its details, is called *drill down*.
+
 `ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right). It groups by all of them, then drops the rightmost column and groups again, and repeats until no column is left — the grand total. The results of all these groupings are stacked into one result.
 
 `ROLLUP (Country, City)` gives three grouping levels:
@@ -284,6 +289,9 @@ You cannot tell these apart from the value alone. Section 5 shows the problem an
 # Section 3 – CUBE: Every Combination
 
 ## 3.1 The algorithm
+
+> [!NOTE]
+> **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.
 
 `CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it groups by every combination of the columns.
 
@@ -368,7 +376,7 @@ The two year totals, `600` and `900`, are the rows that `ROLLUP (Country, YEAR(S
 
 ## 4.1 The general form
 
-`GROUPING SETS` is the explicit, general form: you list exactly which grouping levels you want, nothing more:
+`GROUPING SETS` is the explicit, general form. The name is literal — a *set of groupings*: you list exactly which grouping levels you want, nothing more:
 
 ```text
 GROUP BY GROUPING SETS
@@ -657,6 +665,9 @@ GO
 # Section 6 – The Anatomy of a Window Function
 
 ## 6.1 Grouped versus windowed
+
+> [!NOTE]
+> **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 10). That is where the term *sliding window* comes from.
 
 ```sql
 -- Grouped: one row per subcategory, detail gone
@@ -1104,11 +1115,85 @@ Now the window covers the whole partition, and every row shows the most expensiv
 > [!IMPORTANT]
 > Whenever you use `LAST_VALUE`, add the explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` frame. Always.
 
-## 9.5 Check your understanding
+## 9.5 The median: PERCENTILE_CONT and PERCENTILE_DISC
+
+The median is the middle value: half of the values are below it, half above. Unlike the average, one unusually large value does not pull it up. SQL Server has no `MEDIAN` function; the median is the 50th percentile, `PERCENTILE_CONT(0.5)`.
+
+The obvious attempt is to use it like `AVG`, with `GROUP BY`:
+
+```sql
+SELECT
+    Country,
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount) AS Median
+FROM Sale
+GROUP BY Country;
+```
+
+```text
+Msg 10753, Level 15, State 3, Line 3
+The function 'PERCENTILE_CONT' must have an OVER clause.
+```
+
+In SQL Server, `PERCENTILE_CONT` is a window function. The order of the values goes into its own `WITHIN GROUP (ORDER BY ...)` clause, and `OVER` may contain only `PARTITION BY`:
+
+```sql
+SELECT
+    Country,
+    Amount,
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount)
+        OVER (PARTITION BY Country) AS MedianCont, -- NEW
+    PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY Amount)
+        OVER (PARTITION BY Country) AS MedianDisc  -- NEW
+FROM Sale
+ORDER BY Country, Amount;
+```
+
+Result:
+
+| Country | Amount | MedianCont | MedianDisc |
+|---|---:|---:|---:|
+| Croatia | 100 | 150 | 100 |
+| Croatia | 100 | 150 | 100 |
+| Croatia | 200 | 150 | 100 |
+| Croatia | 300 | 150 | 100 |
+| Germany | 200 | 200 | 200 |
+| Germany | 200 | 200 | 200 |
+| Germany | 400 | 200 | 200 |
+
+The two functions differ when the number of values is even:
+
+- Germany has three sales, so the middle one, `200`, is the median for both.
+- Croatia has four sales, so there are two middle values, `100` and `200`. `PERCENTILE_CONT` (*continuous*) takes the value halfway between them, `150` — a value that does not exist in the data. `PERCENTILE_DISC` (*discrete*) always returns a value from the data: the first value at or above the middle, `100`.
+
+Compare the medians with the averages: Croatia `175`, Germany `266.67`. Germany's one large sale of `400` pulls its average well above its typical sale; the median stays at `200`.
+
+Like every window function, the median repeats on every row of its partition. For one row per country, add `DISTINCT`:
+
+```sql
+SELECT DISTINCT -- NEW: one row per country
+    Country,
+    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY Amount)
+        OVER (PARTITION BY Country) AS MedianCont,
+    PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY Amount)
+        OVER (PARTITION BY Country) AS MedianDisc
+FROM Sale;
+```
+
+Result:
+
+| Country | MedianCont | MedianDisc |
+|---|---:|---:|
+| Croatia | 150 | 100 |
+| Germany | 200 | 200 |
+
+Other values than `0.5` give other percentiles: `PERCENTILE_CONT(0.9)` is the value below which 90 % of the values lie. Other databases differ here: PostgreSQL and Oracle also accept `PERCENTILE_CONT` with `GROUP BY`, and Oracle has a `MEDIAN` function.
+
+## 9.6 Check your understanding
 
 1. What does `LAG(col, 1)` return in the first row of a partition?
 2. Give one real-world use for `LEAD`.
 3. Why does `LAST_VALUE` need an explicit frame to behave as its name suggests?
+4. Why do `PERCENTILE_CONT(0.5)` and `PERCENTILE_DISC(0.5)` return different medians for Croatia?
 
 <details>
 <summary>Show answers</summary>
@@ -1116,6 +1201,7 @@ Now the window covers the whole partition, and every row shows the most expensiv
 1. `NULL` — there is no previous row to reach back to. A third argument overrides this: `LAG(col, 1, 0)` returns `0` instead of `NULL` at the edge.
 2. "When does the next event happen after this one" — time until the next login, order, or state change; also gap detection, by filtering on an abnormally large difference between a row and its `LEAD`.
 3. The default frame with `ORDER BY` is `RANGE UNBOUNDED PRECEDING TO CURRENT ROW`, so "the last value in the window" is "the last value seen so far" — the current row. The fix is `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
+4. Croatia has four sales, so two values are in the middle (`100` and `200`). `PERCENTILE_CONT` interpolates between them (`150`); `PERCENTILE_DISC` returns a value that exists in the data (`100`). With an odd number of values, both return the middle value.
 
 </details>
 
@@ -1368,6 +1454,7 @@ DROP DATABASE Lab11;
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).
 - **Aggregate + `ORDER BY` inside `OVER` = a running total**, reset at each partition boundary — as long as the order has no ties.
 - **`LAG`/`LEAD` reach back and forward** — the two most-used analytical functions in real code.
+- **The median is `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY ...) OVER (PARTITION BY ...)`.** SQL Server has no `MEDIAN`, and the percentile functions need `OVER`; add `DISTINCT` for one row per group.
 - **`LAST_VALUE` needs an explicit frame.** Always write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
 Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Subcategory` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Subcategory)` keeps every row and adds it.
@@ -1392,4 +1479,4 @@ The following topics extend the lab. They are not required for the exercises.
 
 ## B. Statistical Window Functions
 
-`PERCENT_RANK()`, `CUME_DIST()`, and `PERCENTILE_CONT()`/`PERCENTILE_DISC()` compute relative standing and percentiles directly as window or aggregate functions — useful once `NTILE` stops being precise enough.
+`PERCENT_RANK()` and `CUME_DIST()` compute a row's relative standing in its partition (for example, "this product is more expensive than 80 % of the others") — useful once `NTILE` stops being precise enough.

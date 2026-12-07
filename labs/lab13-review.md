@@ -552,7 +552,7 @@ The same numbers, two shapes. **`GROUP BY` collapses rows into groups; a window 
 <details>
 <summary>Show answers</summary>
 
-1. `WHERE` runs before `GROUP BY`; the total row is created by `ROLLUP` afterwards ([Lab 11, Section 11](lab11-grouping-and-window-functions.md#section-11--common-mistakes-and-final-review)).
+1. `WHERE` runs before `GROUP BY`; the total row is created by `ROLLUP` afterwards ([Lab 11, Section 11](lab11-grouping-and-window-functions.md#section-11--on-the-real-data-common-mistakes-and-final-review)).
 2. A window function: `MAX(PriceWithoutVAT) OVER (PARTITION BY SubcategoryID) - PriceWithoutVAT`. Every product must stay in the result.
 
 </details>

@@ -6,8 +6,8 @@ Every lab so far has been about building a database — tables, procedures, inde
 
 This lab answers two kinds of questions:
 
-- **Part A – Advanced grouping.** A report with subtotals for every category and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
-- **Part B – Window functions.** Every product **and** its category's total on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
+- **Part A – Advanced grouping.** A report with subtotals for every country and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
+- **Part B – Window functions.** Every product **and** its subcategory's total on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
 
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
@@ -25,7 +25,7 @@ After completing this lab, you should be able to:
 - use `CUBE` to produce every combination of subtotals, and explain why it grows as `2^n`;
 - use `GROUPING SETS` to choose exactly which grouping levels appear, including levels neither `ROLLUP` nor `CUBE` can produce alone;
 - rewrite any `ROLLUP` or `CUBE` as an equivalent `GROUPING SETS` list;
-- use `GROUPING()` to tell a "this column was rolled away" `NULL` apart from a real data `NULL`, and build a readable report label from it.
+- use `GROUPING()` to tell a "this column was rolled away" `NULL` apart from a real data `NULL`, and build a readable report label from it;
 - describe the three parts of a window function's `OVER` clause, and which are mandatory for which function family;
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
@@ -749,14 +749,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 ## 6.3 Where it runs in the query
 
-```mermaid
-flowchart LR
-    A["FROM / JOIN\nraw rows come in"] --> B["WHERE\nfilter rows"]
-    B --> C["GROUP BY\ncollapse into groups\n(loses rows)"]
-    C --> D["HAVING\nfilter the groups"]
-    D --> E["SELECT\nwindow functions run here"]
-    E --> F["ORDER BY\norder the final result"]
-```
+Window functions run in `SELECT` — in the same logical order as in the picture in Section 5.2: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.
 
 If a query has a `GROUP BY`, the window function sees the **aggregated** rows, not the original table. When you need the individual rows, leave the `GROUP BY` out — most window-function queries have none. When you want to rank or compare the groups themselves, the `GROUP BY` is exactly right (Section 7.4).
 
@@ -1221,7 +1214,7 @@ Now the window covers the whole partition, and every row shows the most expensiv
 
 1. `NULL` — there is no previous row to reach back to. A third argument overrides this: `LAG(col, 1, 0)` returns `0` instead of `NULL` at the edge.
 2. "When does the next event happen after this one" — time until the next login, order, or state change; also gap detection, by filtering on an abnormally large difference between a row and its `LEAD`.
-3. The default frame with `ORDER BY` is `RANGE UNBOUNDED PRECEDING TO CURRENT ROW`, so "the last value in the window" is "the last value seen so far" — the current row. The fix is `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
+3. The default frame with `ORDER BY` is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, so "the last value in the window" is "the last value seen so far" — the current row. The fix is `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
 </details>
 
@@ -1231,7 +1224,7 @@ Now the window covers the whole partition, and every row shows the most expensiv
 
 ## 10.1 The third piece of OVER
 
-A frame is a sliding window inside the ordered partition, used only by aggregate and analytical functions — ranking functions don't use frames.
+A frame is a sliding window inside the ordered partition. Aggregate functions and `FIRST_VALUE`/`LAST_VALUE` can use one; ranking functions and `LAG`/`LEAD` cannot (the table in Section 6.2).
 
 ```
 ROWS  BETWEEN <start> AND <end>       -- row-count based
@@ -1239,13 +1232,13 @@ RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
 
 Endpoints:
     UNBOUNDED PRECEDING     from the start of the partition
-    N PRECEDING             N rows/values before the current one
+    N PRECEDING             N rows before the current one     (ROWS only)
     CURRENT ROW             this row
-    N FOLLOWING             N rows/values ahead
+    N FOLLOWING             N rows after the current one      (ROWS only)
     UNBOUNDED FOLLOWING     to the end of the partition
 ```
 
-`ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
+`ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW` as endpoints; `RANGE BETWEEN 1 PRECEDING AND CURRENT ROW` is an error. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
 
 ## 10.2 Four idioms worth memorizing
 

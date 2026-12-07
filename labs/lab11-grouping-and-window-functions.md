@@ -311,7 +311,7 @@ For `Country` and `City`, that would add rows grouped by `City` alone, "revenue 
 
 Compared to `ROLLUP (Country, YEAR(SaleDate))`, there is one extra level, `(SaleYear)`: `ROLLUP` never drops a column on the left while keeping one on the right.
 
-Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. With three columns that is eight. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
+Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. Written with `UNION ALL` as in Section 1.1, this report would be four `SELECT`s; with three columns it would be eight, with four columns sixteen — while the `CUBE` stays one line of `GROUP BY`. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
 
 ![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
 

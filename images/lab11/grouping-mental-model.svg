@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="880" viewBox="0 0 1300 880" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Who makes the rows, who reads them</title>
+  <desc id="svgDesc">The logical order of a SELECT with ROLLUP: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY with ROLLUP, CUBE or GROUPING SETS makes the rows: one row per group on every requested level. GROUPING() reads each finished row and tells whether a column was rolled away. It can be used in HAVING, SELECT and ORDER BY, but not in WHERE, which runs before the levels exist.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1300" height="880" fill="#ffffff"/>
+  <rect x="30" y="30" width="1240" height="820" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="390.0" y="52" width="520" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="650.0" y="80" text-anchor="middle" fill="#334155">WHO MAKES THE ROWS, WHO READS THEM</text>
+  <rect x="70" y="110" width="290" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="mono" x="90" y="145" text-anchor="start" xml:space="preserve" style="fill:#334155;font-weight:800;font-size:18px">FROM / JOIN</text>
+  <text class="font" x="344" y="145" text-anchor="end" style="fill:#64748b;font-weight:600;font-size:14px">read the tables</text>
+  <path class="arrow" d="M215.0 170 L215.0 190"/>
+  <rect x="70" y="196" width="290" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="mono" x="90" y="231" text-anchor="start" xml:space="preserve" style="fill:#334155;font-weight:800;font-size:18px">WHERE</text>
+  <text class="font" x="344" y="231" text-anchor="end" style="fill:#64748b;font-weight:600;font-size:14px">filter the source rows</text>
+  <path class="arrow" d="M215.0 256 L215.0 276"/>
+  <rect x="70" y="282" width="290" height="170" rx="12" fill="#e0e7ff" stroke="#c7d2fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono" x="90" y="361.0" text-anchor="start" xml:space="preserve" style="fill:#3730a3;font-weight:800;font-size:22px">GROUP BY</text>
+  <text class="font" x="90" y="389.0" text-anchor="start" style="fill:#3730a3;font-weight:700;font-size:17px">makes the rows</text>
+  <path class="arrow" d="M215.0 456 L215.0 476"/>
+  <rect x="70" y="482" width="290" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="mono" x="90" y="517" text-anchor="start" xml:space="preserve" style="fill:#334155;font-weight:800;font-size:18px">HAVING</text>
+  <text class="font" x="344" y="517" text-anchor="end" style="fill:#64748b;font-weight:600;font-size:14px">filter the groups</text>
+  <path class="arrow" d="M215.0 542 L215.0 562"/>
+  <rect x="70" y="568" width="290" height="170" rx="12" fill="#e0e7ff" stroke="#c7d2fe" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="mono" x="90" y="647.0" text-anchor="start" xml:space="preserve" style="fill:#3730a3;font-weight:800;font-size:22px">SELECT</text>
+  <text class="font" x="90" y="675.0" text-anchor="start" style="fill:#3730a3;font-weight:700;font-size:17px">reads each row</text>
+  <path class="arrow" d="M215.0 742 L215.0 762"/>
+  <rect x="70" y="768" width="290" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="mono" x="90" y="803" text-anchor="start" xml:space="preserve" style="fill:#334155;font-weight:800;font-size:18px">ORDER BY</text>
+  <text class="font" x="344" y="803" text-anchor="end" style="fill:#64748b;font-weight:600;font-size:14px">sorts the result</text>
+  <rect x="400" y="204" width="840" height="40" rx="20" fill="#fee2e2" stroke="#fecaca" stroke-width="2"/>
+  <text class="mono" x="420" y="230" text-anchor="start" xml:space="preserve" style="fill:#b91c1c;font-weight:800;font-size:16px">✗ GROUPING()</text>
+  <text class="font" x="560" y="230" text-anchor="start" style="fill:#b91c1c;font-weight:650;font-size:15px">not available: WHERE runs before GROUP BY, so the levels do not exist yet</text>
+  <rect x="400" y="490" width="840" height="40" rx="20" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="420" y="516" text-anchor="start" xml:space="preserve" style="fill:#15803d;font-weight:800;font-size:16px">✓ GROUPING()</text>
+  <text class="font" x="560" y="516" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">allowed: keep or remove whole levels, e.g. HAVING GROUPING(City) = 1</text>
+  <rect x="400" y="776" width="840" height="40" rx="20" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="420" y="802" text-anchor="start" xml:space="preserve" style="fill:#15803d;font-weight:800;font-size:16px">✓ GROUPING()</text>
+  <text class="font" x="560" y="802" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">allowed: put each total after its rows (Section 5.4)</text>
+  <rect x="400" y="282" width="840" height="170" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
+  <text class="font" x="420" y="314" text-anchor="start" style="fill:#3730a3;font-weight:800;font-size:17px">The order form: which levels do you want?</text>
+  <text class="mono" x="420" y="344" text-anchor="start" xml:space="preserve" style="fill:#1e293b;font-weight:700;font-size:16px">GROUP BY ROLLUP (Country, City)</text>
+  <rect x="420" y="364" width="250" height="66" rx="12" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="545" y="391" text-anchor="middle" xml:space="preserve" style="fill:#15803d;font-weight:800;font-size:16px">(Country, City)</text>
+  <text class="font" x="545" y="415" text-anchor="middle" style="fill:#15803d;font-weight:650;font-size:14px">one row per city</text>
+  <rect x="690" y="364" width="250" height="66" rx="12" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="815" y="391" text-anchor="middle" xml:space="preserve" style="fill:#0369a1;font-weight:800;font-size:16px">(Country)</text>
+  <text class="font" x="815" y="415" text-anchor="middle" style="fill:#0369a1;font-weight:650;font-size:14px">one row per country</text>
+  <rect x="960" y="364" width="250" height="66" rx="12" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="mono" x="1085" y="391" text-anchor="middle" xml:space="preserve" style="fill:#6d28d9;font-weight:800;font-size:16px">()</text>
+  <text class="font" x="1085" y="415" text-anchor="middle" style="fill:#6d28d9;font-weight:650;font-size:14px">the grand total</text>
+  <rect x="400" y="568" width="840" height="170" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
+  <text class="font" x="420" y="600" text-anchor="start" style="fill:#3730a3;font-weight:800;font-size:17px">The label on each finished row: was this column rolled away?</text>
+  <rect x="420" y="620" width="110" height="44" rx="8" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font" x="432" y="648" text-anchor="start" style="fill:#1e293b;font-weight:650;font-size:15px">Croatia</text>
+  <rect x="534" y="620" width="80" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="546" y="648" text-anchor="start" xml:space="preserve" style="fill:#64748b;font-weight:700;font-size:15px">NULL</text>
+  <rect x="618" y="620" width="70" height="44" rx="8" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="font" x="676" y="648" text-anchor="end" style="fill:#1e293b;font-weight:650;font-size:15px">50</text>
+  <path class="arrow" d="M694 642 L714 642" stroke="#15803d" stroke-width="2"/>
+  <rect x="720" y="624" width="210" height="36" rx="18" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="mono" x="825" y="648" text-anchor="middle" xml:space="preserve" style="fill:#15803d;font-weight:800;font-size:15px">GROUPING(City) = 0</text>
+  <text class="font" x="946" y="648" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">a real sale with an unknown city</text>
+  <rect x="420" y="676" width="110" height="44" rx="8" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font" x="432" y="704" text-anchor="start" style="fill:#1e293b;font-weight:650;font-size:15px">Croatia</text>
+  <rect x="534" y="676" width="80" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="546" y="704" text-anchor="start" xml:space="preserve" style="fill:#64748b;font-weight:700;font-size:15px">NULL</text>
+  <rect x="618" y="676" width="70" height="44" rx="8" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font" x="676" y="704" text-anchor="end" style="fill:#1e293b;font-weight:650;font-size:15px">750</text>
+  <path class="arrow" d="M694 698 L714 698" stroke="#0369a1" stroke-width="2"/>
+  <rect x="720" y="680" width="210" height="36" rx="18" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="mono" x="825" y="704" text-anchor="middle" xml:space="preserve" style="fill:#0369a1;font-weight:800;font-size:15px">GROUPING(City) = 1</text>
+  <text class="font" x="946" y="704" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">City was rolled away: the subtotal</text>
+</svg>

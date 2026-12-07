@@ -522,6 +522,10 @@ Result:
 
 Now the two `Croatia` rows differ: `CityRolledUp = 0` is the real sale with no city, `CityRolledUp = 1` is the subtotal. The grand-total row has `1` in both columns.
 
+`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist:
+
+![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
+
 ## 5.3 Readable labels
 
 A report should not show `0` and `1` columns. `CASE` turns the flags into labels:

@@ -169,7 +169,7 @@ Result:
 
 The numbers are right, but the query is not good:
 
-- the table is read three times, once per level. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 5.5 shows the real report);
+- every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 5.5 shows the real report);
 - every level needs its own `SELECT`, so a report with four levels needs four queries;
 - `NULL` fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
 - the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities. Section 5.4 puts the totals at the bottom.
@@ -256,7 +256,7 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
-These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one `SELECT`, reading the table once. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
+These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. How the server computes the levels, and how many times it reads the table, is up to the query optimizer. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
 
 ![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
 
@@ -707,13 +707,18 @@ A function, the keyword `OVER`, and up to three optional pieces inside the paren
 
 Which pieces you need depends on the function:
 
-| Function family | `PARTITION BY` | `ORDER BY` | Frame |
+| Functions | `PARTITION BY` | `ORDER BY` in `OVER` | Frame |
 |---|:---:|:---:|:---:|
-| Ranking | optional | **mandatory** | n/a |
-| Aggregate | optional | optional | optional |
-| Analytical | optional | **mandatory** | optional |
+| Ranking: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | optional | **mandatory** | not allowed |
+| Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
+| `LAG`, `LEAD` | optional | **mandatory** | not allowed |
+| `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
+| `PERCENTILE_CONT`, `PERCENTILE_DISC` | optional | not allowed: the order goes in `WITHIN GROUP` (Section 9.5) | not allowed |
 
 A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` means "across the whole partition, same value on every row"; *with* `ORDER BY`, it means "up to and including this row" (Section 8).
+
+> [!IMPORTANT]
+> The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order — like the windowed query in Section 6.1.
 
 ## 6.3 Where it runs in the query
 
@@ -785,7 +790,7 @@ Result:
 
 Four products cost `34.99`. `ROW_NUMBER` still numbers them 2 to 5; `RANK` and `DENSE_RANK` give all four `2`. The next price, `13.99`, shows the difference between the two: `RANK` continues with `6` (five rows were ahead), `DENSE_RANK` with `3` (two distinct prices were ahead). `NTILE(3)` splits the six rows into three buckets of two.
 
-The order of tied rows is not defined, so `ROW_NUMBER` can number the four `34.99` products in a different order on your computer.
+The order of tied rows is not defined, so `ROW_NUMBER` and `NTILE` can split the four `34.99` products differently on your computer: numbers 2 to 5 and the buckets of `Third` can go to different products. `RANK` and `DENSE_RANK` do not depend on that order — tied rows always get the same value.
 
 ## 7.3 Restarting per partition
 
@@ -888,19 +893,20 @@ SELECT
     Name,
     Price,
     SUM(Price) OVER () AS TotalOfAllPrices
-FROM Product;
+FROM Product
+ORDER BY Name;
 ```
 
 Result:
 
 | Name | Price | TotalOfAllPrices |
 |---|---:|---:|
-| Sport-100 Helmet, Red | 34.99 | 198.94 |
-| Sport-100 Helmet, Black | 34.99 | 198.94 |
-| Sport-100 Helmet, Blue | 34.99 | 198.94 |
-| Taillights - Battery-Powered | 13.99 | 198.94 |
 | Headlights - Dual-Beam | 34.99 | 198.94 |
 | Headlights - Weatherproof | 44.99 | 198.94 |
+| Sport-100 Helmet, Black | 34.99 | 198.94 |
+| Sport-100 Helmet, Blue | 34.99 | 198.94 |
+| Sport-100 Helmet, Red | 34.99 | 198.94 |
+| Taillights - Battery-Powered | 13.99 | 198.94 |
 
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
@@ -1010,6 +1016,8 @@ Result:
 | Zagreb | 2025-01-12 | 200 | 100 | 100 |
 
 `PrevAmount` is the amount of the city's previous sale. The first sale of every city has `NULL`, because nothing precedes it in its partition — that's `LAG`'s default at the edge of a partition. `Change` is the difference: Berlin doubled, Split fell by `200`. "Compare each row to the one before it" is one of the most common analytical patterns in real code.
+
+The sales of each city have different dates, so "the previous sale" is well defined. On real data, where several rows can share a date, add a unique column to the `ORDER BY` — as the running total in Section 11.1 does with `IDInvoice` and `IDInvoiceItem`. Otherwise the server picks the previous row arbitrarily.
 
 ## 9.3 LEAD: the mirror
 
@@ -1163,7 +1171,7 @@ Result:
 The two functions differ when the number of values is even:
 
 - Germany has three sales, so the middle one, `200`, is the median for both.
-- Croatia has four sales, so there are two middle values, `100` and `200`. `PERCENTILE_CONT` (*continuous*) takes the value halfway between them, `150` — a value that does not exist in the data. `PERCENTILE_DISC` (*discrete*) always returns a value from the data: the first value at or above the middle, `100`.
+- Croatia has four sales, so there are two middle values, `100` and `200`. `PERCENTILE_CONT` (*continuous*) takes the value halfway between them, `150` — a value that does not exist in the data. `PERCENTILE_DISC` (*discrete*) always returns a value from the data: the smallest value that at least half of the rows are less than or equal to. Croatia's two sales of `100` are already half of its four sales, so the result is `100`.
 
 Compare the medians with the averages: Croatia `175`, Germany `266.67`. Germany's one large sale of `400` pulls its average well above its typical sale; the median stays at `200`.
 

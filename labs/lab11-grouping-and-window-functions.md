@@ -155,6 +155,9 @@ FROM Sale
 ORDER BY Country, City;
 ```
 
+> [!NOTE]
+> **A reminder: `UNION ALL`.** It stacks the results of two queries, one under the other. All parts must have the same number of columns with compatible types; the column names come from the first query, and `ORDER BY` is written only once, at the end, and sorts the whole result. `UNION` without `ALL` also removes duplicate rows, so the server has to compare all of them. The levels here can never produce the same row twice, so `UNION ALL` is both correct and cheaper. The other set operators work the same way: `INTERSECT` returns the rows that are in both results, `EXCEPT` the rows of the first result that are not in the second.
+
 Result:
 
 | Country | City | Revenue |

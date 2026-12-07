@@ -658,6 +658,19 @@ Result (the first 6 and the last of 17 rows):
 
 ---
 
+## Practice before Part B
+
+[Exercises 1–8](../exercises/lab11-grouping-and-window-functions.md#part-a--advanced-grouping) practise Part A on `AdventureWorksENG`:
+
+- 1–2: `ROLLUP`, and why the column order matters
+- 3: `CUBE`
+- 4: `GROUPING SETS`
+- 5: the same report two ways, with `ROLLUP` and with `GROUPING SETS`
+- 6: a labeled report with `GROUPING()`
+- 7–8: choosing the tool for a report request
+
+---
+
 # 🟩 Part B – Window Functions
 
 Part A produced subtotals and grand totals in one query — but every one of `ROLLUP`, `CUBE`, and `GROUPING SETS` *collapses* rows. Each group becomes one output row; the detail is gone. That's fine for a report. It's no help when you want to see every product **and** its category's total on the same row, or rank rows without losing the rows themselves, or compute a running total that updates on every row.
@@ -1470,7 +1483,7 @@ Back to the opening questions: a report with subtotals and a grand total is what
 
 ## Additional practice
 
-Exercises for this lab are in [Advanced Grouping and Window Function Exercises](../exercises/lab11-grouping-and-window-functions.md). They use `AdventureWorksENG`.
+Exercises for this lab are in [Advanced Grouping and Window Function Exercises](../exercises/lab11-grouping-and-window-functions.md). They use `AdventureWorksENG`. Exercises 1–8 practise Part A (see [Practice before Part B](#practice-before-part-b)); [Exercises 9–23](../exercises/lab11-grouping-and-window-functions.md#part-b--ranking-functions) practise Part B, including the median (Exercise 22), which this lab does not cover.
 
 ---
 

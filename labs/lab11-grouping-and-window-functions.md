@@ -295,7 +295,7 @@ You cannot tell these apart from the value alone. Section 5 shows the problem an
 
 `CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it groups by every combination of the columns.
 
-For `Country` and `City`, that would add rows grouped by `City` alone, "revenue for this city across all countries". Every city belongs to exactly one country, so those rows only repeat the detail rows. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
+For `Country` and `City`, that would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows only repeat the detail rows. Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
 
 `CUBE (Country, YEAR(SaleDate))` gives four grouping levels:
 
@@ -862,6 +862,7 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 2. What does `DENSE_RANK` do differently from `RANK`?
 3. You want the top 3 rows per partition, and you don't want ties to give you more or fewer than 3. Which function do you use?
 4. In Section 7.4, why can the `ORDER BY` inside `OVER` use `SUM(Amount)`?
+5. `NTILE(3)` splits six products into three buckets of two. What happens with seven rows?
 
 <details>
 <summary>Show answers</summary>
@@ -870,6 +871,7 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 2. `DENSE_RANK` also shares a rank across ties, but does not skip — the next distinct value gets the next integer (`1, 2, 2, 3`).
 3. `ROW_NUMBER`, filtered to `<= 3` in an outer query — it guarantees exactly 3 rows per partition regardless of ties. `RANK` could return more or fewer than 3 if there's a tie at the boundary.
 4. The query has a `GROUP BY`, which runs before the window function. When the window function runs, each row is a group, so it can be ordered by that group's aggregate.
+5. Seven rows cannot be split evenly, so the buckets differ by one row: `3`, `2`, `2`. The larger buckets come first.
 
 </details>
 
@@ -1404,7 +1406,7 @@ Result (the last rows of 2001 and the first rows of 2002):
 | 2002-01-01 | 45038 | 5153 | 115.36 | 126.76 |
 | 2002-01-01 | 45038 | 5154 | 1429.41 | 1556.17 |
 
-When you are done with the lab, remove the practice database:
+When you are done with the lab, remove the practice database. `DROP DATABASE` deletes the database with all its tables and data; skip this step if you want to keep `Lab11` for practice:
 
 ```sql
 USE master;
@@ -1422,7 +1424,7 @@ DROP DATABASE Lab11;
 | Reaching for `CUBE` by default | Grows as `2^n`; most reports only need a hierarchy | Start with `ROLLUP`; escalate only if you need sideways combinations |
 | Assuming `GROUPING SETS` always needs `ROLLUP` or `CUBE` first | `GROUPING SETS` is the general form, not an extension | List exactly the levels you want directly |
 | Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | List the columns from the top of the hierarchy down: the most detailed column goes last, on the right |
-| Forgetting `WHERE` before grouping sensitive columns | Subtotals then include rows you didn't mean to report on | Filter first, then apply `ROLLUP`/`CUBE`/`GROUPING SETS` |
+| Filtering rows after grouping instead of before | Subtotals then include rows you didn't mean to report on | Filter first, then apply `ROLLUP`/`CUBE`/`GROUPING SETS` |
 | Using `LAST_VALUE` without an explicit frame | Default frame ends at the current row — you get the row itself, not the true last value | Always add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
 | Forgetting `ORDER BY` on a ranking or analytical function | The function has nothing to rank or reach relative to — syntax error or meaningless result | Treat `ORDER BY` as mandatory for ranking and analytical functions |
 | Mixing a `GROUP BY` into a window-function query without meaning to | The window function sees aggregated rows, not the originals | Drop the `GROUP BY` unless you want to rank or compare the groups themselves (Section 7.4) |

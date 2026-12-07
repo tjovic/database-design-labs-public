@@ -397,10 +397,6 @@ GROUP BY ROLLUP(a, b)  ==  GROUP BY GROUPING SETS ((a, b), (a), ())
 GROUP BY CUBE(a, b)    ==  GROUP BY GROUPING SETS ((a, b), (a), (b), ())
 ```
 
-The three tools side by side, with the reports of Sections 2.2, 3.2 and 4.2 — the grouping levels each one produces, and how many rows each level returns:
-
-![ROLLUP (Country, City) drops the rightmost column first: 4 city rows, 2 country subtotals and 1 grand total. CUBE (Country, Year) produces every combination: 4 detail rows, 2 country totals, 2 year totals and 1 grand total. GROUPING SETS ((Country), (Year), ()) returns only the levels it lists: 5 rows](../images/lab11/rollup-cube-grouping-sets.svg)
-
 ## 4.2 Demo: totals without the detail rows
 
 Management now wants only the totals from Section 3.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
@@ -429,6 +425,8 @@ Result:
 | NULL | 2025 | 900 |
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
+
+These are the rows of the `CUBE` result in Section 3.2 without the four green detail rows: the totals per year, per country and the grand total.
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 

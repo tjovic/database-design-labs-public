@@ -1372,7 +1372,7 @@ Unlike XML, JSON had no data type of its own before SQL Server 2025, so it is st
 
 </details>
 
-## 5.2 Reading a Single Value – JSON_VALUE
+## 5.2 JSON Paths and JSON_VALUE
 
 Unlike XML, JSON is read with ordinary **functions**, not methods: the JSON is passed as an argument, as in `JSON_VALUE(@Customer, ...)`. JSON is usually stored as `nvarchar`, and `nvarchar` has no methods.
 
@@ -1582,22 +1582,7 @@ For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named
 JSON property names are **case-sensitive**. The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row, without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`. If you get unexpected `NULL` values, first check the letter case of every property name in your paths.
 
 > [!NOTE]
-> **Can `OPENJSON` and `JSON_VALUE` be combined?** Yes. In Step 1, the `value` column holds each customer as a JSON object, so `JSON_VALUE` can read a property from it:
->
-> ```sql
-> DECLARE @Customers nvarchar(max) = N'
-> [
->     { "FirstName": "Nina", "LastName": "Novak", "Email": "nina.novak@example.com" },
->     { "FirstName": "Ivan", "LastName": "Horvat", "Email": "ivan.horvat@example.com" }
-> ]';
->
-> SELECT
->     JSON_VALUE(j.value, '$.FirstName') AS FirstName,
->     JSON_VALUE(j.value, '$.LastName') AS LastName
-> FROM OPENJSON(@Customers) AS j;
-> ```
->
-> The result is the same as in Step 2, but `WITH` is the better choice: it is shorter, and it converts each value to its data type, while `JSON_VALUE` always returns text. For the same reason, Section 5.5 reads both the invoice header and its items with `OPENJSON ... WITH`.
+> **Can `OPENJSON` and `JSON_VALUE` be combined?** Yes: `JSON_VALUE(j.value, '$.FirstName')` reads a property from the `value` column of Step 1. `WITH` does the same job more briefly, and with data types.
 
 ## 5.4 Passing JSON to a Stored Procedure
 

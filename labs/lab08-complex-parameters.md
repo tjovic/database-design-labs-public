@@ -1584,7 +1584,7 @@ JSON property names are **case-sensitive**. The path `'$.firstName'` does not ma
 > FROM OPENJSON(@Customers) AS j;
 > ```
 >
-> The result is the same as in Step 2, but `WITH` is the better choice: it is shorter, and it converts each value to its data type, while `JSON_VALUE` always returns text. Section 5.5 combines the two functions in a different way: `JSON_VALUE` reads the single values of the invoice header, and `OPENJSON ... WITH` reads the rows of its items.
+> The result is the same as in Step 2, but `WITH` is the better choice: it is shorter, and it converts each value to its data type, while `JSON_VALUE` always returns text. For the same reason, Section 5.5 reads both the invoice header and its items with `OPENJSON ... WITH`.
 
 ## 5.4 Passing JSON to a Stored Procedure
 
@@ -1675,7 +1675,7 @@ This document contains two levels of information:
 
 ### Step 1 – Read the invoice header
 
-The header fields are single values, so we read them with `JSON_VALUE` (Section 5.2). The path follows the nesting: `$.Invoice.CustomerID` is the `CustomerID` property inside the `Invoice` object. `Invoice` is an object, not an array, so each path leads to exactly one value. Only `Lines` is an array; that part needs `OPENJSON` (Step 2).
+We read the header the same way as in Section 4.4, where `.nodes('/Invoice')` returned **one row**. `OPENJSON` with the path `'$.Invoice'` starts at the `Invoice` object. With a `WITH` clause, an object gives exactly **one row** (without `WITH`, it would give one row per property, as in Section 5.3), and `WITH` defines its columns and data types:
 
 ```sql
 DECLARE @Json nvarchar(max) = N'
@@ -1693,9 +1693,16 @@ DECLARE @Json nvarchar(max) = N'
 }';
 
 SELECT
-    JSON_VALUE(@Json, '$.Invoice.CustomerID') AS CustomerID,
-    JSON_VALUE(@Json, '$.Invoice.InvoiceDate') AS InvoiceDate,
-    JSON_VALUE(@Json, '$.Invoice.InvoiceNumber') AS InvoiceNumber;
+    CustomerID,
+    InvoiceDate,
+    InvoiceNumber
+FROM OPENJSON(@Json, '$.Invoice')
+WITH
+(
+    CustomerID    int          '$.CustomerID',
+    InvoiceDate   date         '$.InvoiceDate',
+    InvoiceNumber nvarchar(20) '$.InvoiceNumber'
+);
 ```
 
 Result:
@@ -1703,6 +1710,10 @@ Result:
 | CustomerID | InvoiceDate | InvoiceNumber |
 |---|---|---|
 | 5 | 2026-11-04 | SO-TEST-002 |
+
+The paths in `WITH` are relative to the `Invoice` object, so `'$.CustomerID'` is the `CustomerID` property of the invoice. The `Lines` property is not listed in `WITH`, so it is ignored here; Step 2 reads it.
+
+The header could also be read with `JSON_VALUE(@Json, '$.Invoice.CustomerID')` and similar calls (Section 5.2), but the values would then arrive as text. With `OPENJSON ... WITH`, each value already has its data type, and the header and the items are read in the same way.
 
 ### Step 2 – Read the invoice items
 
@@ -1756,11 +1767,16 @@ BEGIN
 
     -- Insert the invoice header
     INSERT INTO Invoice (CustomerID, InvoiceDate, InvoiceNumber)
-    VALUES
+    SELECT
+        CustomerID,
+        InvoiceDate,
+        InvoiceNumber
+    FROM OPENJSON(@Json, '$.Invoice')
+    WITH
     (
-        JSON_VALUE(@Json, '$.Invoice.CustomerID'),
-        JSON_VALUE(@Json, '$.Invoice.InvoiceDate'),
-        JSON_VALUE(@Json, '$.Invoice.InvoiceNumber')
+        CustomerID    int          '$.CustomerID',
+        InvoiceDate   date         '$.InvoiceDate',
+        InvoiceNumber nvarchar(20) '$.InvoiceNumber'
     );
 
     -- Get the generated invoice ID
@@ -1965,7 +1981,7 @@ All three methods so far — delimited strings, XML, and JSON — send text that
 <details>
 <summary>Show answers</summary>
 
-1. `JSON_VALUE` reads **one** scalar value, such as the invoice number. `OPENJSON` turns an **array** into rows, such as the invoice lines.
+1. `JSON_VALUE` reads **one** scalar value and always returns it as text. `OPENJSON` turns an **array** into rows, such as the invoice lines, or an **object** into one row, such as the invoice header; with `WITH`, each column gets its data type.
 2. It sets the starting point: `OPENJSON` returns one row for each element of the `Lines` array. The paths in `WITH` are relative to that element.
 3. A column named `Quantity`, of type `int`, read from the `Quantity` property. A missing property gives `NULL`, without an error.
 4. Use a **dot** in the column alias: `[Contact.Email]` creates a `Contact` object with an `Email` property. `FOR XML PATH` uses a slash for the same purpose.
@@ -2332,7 +2348,7 @@ We have now inserted the same invoice in three ways. The procedure body is the s
 
 | | 4.4 – XML | 5.5 – JSON | 6.4 – TVP |
 |---|---|---|---|
-| Header | `.value()` reads three attributes | `JSON_VALUE` reads three properties | Three scalar parameters |
+| Header | `.nodes('/Invoice')` and `.value()` | `OPENJSON(@Json, '$.Invoice') WITH (...)` | Three scalar parameters |
 | Items | `.nodes('/Invoice/Lines/Line')` and `.value()` | `OPENJSON(@Json, '$.Invoice.Lines') WITH (...)` | `FROM @Lines` |
 | Data types checked | When the procedure shreds the XML | When the procedure shreds the JSON | When the caller fills the TVP |
 
@@ -2425,7 +2441,7 @@ A **TVP** is a natural choice when the client supports it: the items arrive as t
 
 A web application sends the invoice as a JSON document, like the one in Section 5.5.
 
-A procedure with a **JSON** parameter reads the header with `JSON_VALUE` and the items with `OPENJSON`.
+A procedure with a **JSON** parameter reads the header and the items with `OPENJSON ... WITH`.
 
 **Why?** JSON is already the format used by the API. Depending on the application architecture, the backend could also convert the JSON into a TVP before calling SQL Server. Both designs are valid.
 

@@ -1566,6 +1566,19 @@ For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named
 
 **The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 4.
 
+> [!IMPORTANT]
+> **Use `OPENJSON ... WITH` to read JSON into rows.** It works for an array (one row per element) and for a single object (one row, as for the invoice header in Section 5.5), and every column gets its data type. Use `JSON_VALUE` only when you need one value and text is enough.
+>
+> ```sql
+> SELECT Column1, Column2
+> FROM OPENJSON(@Json, '$.Path')
+> WITH
+> (
+>     Column1 data_type '$.Property1',
+>     Column2 data_type '$.Property2'
+> );
+> ```
+
 JSON property names are **case-sensitive**. The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row, without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`. If you get unexpected `NULL` values, first check the letter case of every property name in your paths.
 
 > [!NOTE]

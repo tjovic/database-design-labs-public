@@ -253,7 +253,7 @@ flowchart TD
 
 The procedure works in three steps:
 
-1. **Read the header** with `JSON_VALUE` — one scalar value per call ([Lab 8, Section 5.2](../../labs/lab08-complex-parameters.md#52-reading-a-single-value--json_value)):
+1. **Read the header** with `JSON_VALUE` — one scalar value per call ([Lab 8, Section 5.2](../../labs/lab08-complex-parameters.md#52-json-paths-and-json_value)):
 
    ```sql
    DECLARE @CustomerID AS INT = JSON_VALUE(@Json, '$.customerId');

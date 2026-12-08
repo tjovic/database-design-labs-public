@@ -816,7 +816,110 @@ Notice:
 
 # JSON
 
-## Exercise 10 — JSON: Insert Customers from JSON [INTERMEDIATE]
+## Exercise 10 — JSON: Read Paths and Nested Objects [BEGINNER]
+
+This exercise needs no procedure, only queries. Use this customer document:
+
+```sql
+DECLARE @Customer nvarchar(max) = N'
+{
+    "FirstName": "Ana",
+    "LastName": "Horvat",
+    "Address": {
+        "Street": "Ilica 10",
+        "City": "Zagreb",
+        "PostalCode": "10000"
+    },
+    "Emails": ["ana.horvat@example.com", "ana@work.example.com"]
+}';
+```
+
+Write queries that:
+
+1. Read the first name, the city, and the postal code with `JSON_VALUE`.
+2. Read the first and the second e-mail address with `JSON_VALUE`.
+3. Return the customer as **one row** with the columns `FirstName`, `LastName`, `City`, and `PostalCode`, using `OPENJSON ... WITH`.
+4. Return every e-mail address in its own row.
+
+Run the `DECLARE` and all four queries together, in one batch.
+
+<details>
+<summary>Hint</summary>
+
+- A dot moves one level down: `'$.Address.City'` is the `City` property inside `Address` (Lab 8, Section 5.2).
+- Array positions start at `0`: `'$.Emails[0]'` is the first e-mail address.
+- `OPENJSON` on an object with `WITH` returns one row, as for the invoice header in Lab 8, Section 5.5. The paths in `WITH` can go down into nested objects too.
+- `OPENJSON(@Customer, '$.Emails')` returns one row per e-mail address, with the address in the `value` column.
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```sql
+DECLARE @Customer nvarchar(max) = N'
+{
+    "FirstName": "Ana",
+    "LastName": "Horvat",
+    "Address": {
+        "Street": "Ilica 10",
+        "City": "Zagreb",
+        "PostalCode": "10000"
+    },
+    "Emails": ["ana.horvat@example.com", "ana@work.example.com"]
+}';
+
+-- 1. Single values with JSON_VALUE
+SELECT
+    JSON_VALUE(@Customer, '$.FirstName') AS FirstName,
+    JSON_VALUE(@Customer, '$.Address.City') AS City,
+    JSON_VALUE(@Customer, '$.Address.PostalCode') AS PostalCode;
+
+-- 2. Array elements by position (counting from 0)
+SELECT
+    JSON_VALUE(@Customer, '$.Emails[0]') AS FirstEmail,
+    JSON_VALUE(@Customer, '$.Emails[1]') AS SecondEmail;
+
+-- 3. The whole customer as one row, with data types
+SELECT FirstName, LastName, City, PostalCode
+FROM OPENJSON(@Customer)
+WITH
+(
+    FirstName  nvarchar(50) '$.FirstName',
+    LastName   nvarchar(50) '$.LastName',
+    City       nvarchar(50) '$.Address.City',
+    PostalCode nvarchar(10) '$.Address.PostalCode'
+);
+
+-- 4. One row per e-mail address
+SELECT value AS Email
+FROM OPENJSON(@Customer, '$.Emails');
+```
+
+Expected results:
+
+| FirstName | City | PostalCode |
+|---|---|---|
+| Ana | Zagreb | 10000 |
+
+| FirstEmail | SecondEmail |
+|---|---|
+| ana.horvat@example.com | ana@work.example.com |
+
+| FirstName | LastName | City | PostalCode |
+|---|---|---|---|
+| Ana | Horvat | Zagreb | 10000 |
+
+| Email |
+|---|
+| ana.horvat@example.com |
+| ana@work.example.com |
+
+</details>
+
+---
+
+## Exercise 11 — JSON: Insert Customers from JSON [INTERMEDIATE]
 
 Write a procedure `dbo.usp_InsertCustomersFromJson` that:
 
@@ -876,7 +979,7 @@ Expected result: two rows, Xavier Xavier and Yolanda Yates.
 
 ---
 
-## Exercise 11 — JSON: Insert a Parent and Its Children [INTERMEDIATE]
+## Exercise 12 — JSON: Insert a Parent and Its Children [INTERMEDIATE]
 
 In Lab 8, Section 5.5, we inserted an invoice and its items from one JSON document. Here, the children are a simple array of names.
 
@@ -980,7 +1083,7 @@ Expected result:
 
 ---
 
-## Exercise 12 — JSON: Delete by a List of IDs [INTERMEDIATE]
+## Exercise 13 — JSON: Delete by a List of IDs [INTERMEDIATE]
 
 This exercise uses the tables and rows from the previous exercise.
 
@@ -1046,7 +1149,183 @@ If deleting the teams failed after the members were deleted, the members would a
 
 ---
 
-## Exercise 13 — FOR JSON PATH: Build a Product List [INTERMEDIATE]
+## Exercise 14 — JSON: Find or Create Related Records [ADVANCED]
+
+> [!TIP]
+> Optional extension or homework: this exercise repeats Exercise 7 with JSON input.
+
+[Exercise 7](#exercise-7--xml-find-or-create-related-records-advanced) inserted a customer together with their city and state, and created only the records that were missing. Now the application sends the same information as JSON, with the location in a nested object:
+
+```json
+{
+    "FirstName": "Luka",
+    "LastName": "Modric",
+    "Location": {
+        "City": "Madrid",
+        "State": "Spain"
+    }
+}
+```
+
+### Requirements
+
+Create a stored procedure named `dbo.usp_InsertCustomerWithLocationFromJson` that:
+
+1. Accepts one parameter named `@Customer` of type `nvarchar(max)`.
+2. Reads `FirstName`, `LastName`, `City`, and `State` from the JSON into variables.
+3. Finds or creates the state, the city **within that state**, and the customer, exactly as in Exercise 7.
+4. Returns the customer's ID, name, city, and state.
+
+As in Exercise 7, assume that the combination of first and last name uniquely identifies a customer.
+
+### Expected behavior
+
+Calling the procedure twice with the same JSON inserts the records only once, and both calls return the same customer ID.
+
+<details>
+<summary>Hint</summary>
+
+- The document is one object, so `OPENJSON(@Customer) WITH (...)` returns one row. Read it into variables with `SELECT @Variable = Column FROM OPENJSON(...) WITH (...)`.
+- The city and the state are inside `Location`: use the paths `'$.Location.City'` and `'$.Location.State'`.
+- Only the reading part is new. The find-or-create part is the same as in Exercise 7.
+
+</details>
+
+<details>
+<summary>Solution</summary>
+
+```sql
+CREATE OR ALTER PROCEDURE dbo.usp_InsertCustomerWithLocationFromJson
+    @Customer nvarchar(max)
+AS
+BEGIN
+    DECLARE @FirstName nvarchar(50);
+    DECLARE @LastName nvarchar(50);
+    DECLARE @CityName nvarchar(50);
+    DECLARE @StateName nvarchar(50);
+    DECLARE @StateID int;
+    DECLARE @CityID int;
+    DECLARE @CustomerID int;
+
+    -- Read the customer and the nested location (one row)
+    SELECT
+        @FirstName = FirstName,
+        @LastName = LastName,
+        @CityName = City,
+        @StateName = State
+    FROM OPENJSON(@Customer)
+    WITH
+    (
+        FirstName nvarchar(50) '$.FirstName',
+        LastName  nvarchar(50) '$.LastName',
+        City      nvarchar(50) '$.Location.City',
+        State     nvarchar(50) '$.Location.State'
+    );
+
+    -- Step 1: Find or create the state
+    SELECT @StateID = IDState
+    FROM State
+    WHERE Name = @StateName;
+
+    IF @StateID IS NULL
+    BEGIN
+        INSERT INTO State (Name)
+        VALUES (@StateName);
+
+        SET @StateID = SCOPE_IDENTITY();
+    END;
+
+    -- Step 2: Find or create the city
+    SELECT @CityID = IDCity
+    FROM City
+    WHERE Name = @CityName
+      AND StateID = @StateID;
+
+    IF @CityID IS NULL
+    BEGIN
+        INSERT INTO City (Name, StateID)
+        VALUES (@CityName, @StateID);
+
+        SET @CityID = SCOPE_IDENTITY();
+    END;
+
+    -- Step 3: Find or create the customer
+    SELECT @CustomerID = IDCustomer
+    FROM Customer
+    WHERE FirstName = @FirstName
+      AND LastName = @LastName;
+
+    IF @CustomerID IS NULL
+    BEGIN
+        INSERT INTO Customer (FirstName, LastName, CityID)
+        VALUES (@FirstName, @LastName, @CityID);
+
+        SET @CustomerID = SCOPE_IDENTITY();
+    END;
+
+    -- Return customer information
+    SELECT
+        c.IDCustomer,
+        c.FirstName,
+        c.LastName,
+        ci.Name AS CityName,
+        s.Name AS StateName
+    FROM Customer c
+    LEFT JOIN City ci ON ci.IDCity = c.CityID
+    LEFT JOIN State s ON s.IDState = ci.StateID
+    WHERE c.IDCustomer = @CustomerID;
+END;
+GO
+```
+
+### Test the procedure
+
+Use distinctive names that do not already exist in the training database or in Exercise 7:
+
+```sql
+-- First call
+EXEC dbo.usp_InsertCustomerWithLocationFromJson
+    @Customer = N'
+{
+    "FirstName": "ZZ_JsonLuka",
+    "LastName": "ZZ_JsonModric",
+    "Location": { "City": "ZZ_JsonMadrid", "State": "ZZ_JsonSpain" }
+}';
+
+-- Second call with identical data
+EXEC dbo.usp_InsertCustomerWithLocationFromJson
+    @Customer = N'
+{
+    "FirstName": "ZZ_JsonLuka",
+    "LastName": "ZZ_JsonModric",
+    "Location": { "City": "ZZ_JsonMadrid", "State": "ZZ_JsonSpain" }
+}';
+```
+
+### Verify the results
+
+```sql
+SELECT
+    (SELECT COUNT(*) FROM State WHERE Name = N'ZZ_JsonSpain') AS StateCount,
+    (SELECT COUNT(*) FROM City WHERE Name = N'ZZ_JsonMadrid') AS CityCount,
+    (SELECT COUNT(*) FROM Customer
+     WHERE FirstName = N'ZZ_JsonLuka' AND LastName = N'ZZ_JsonModric') AS CustomerCount;
+```
+
+Expected results:
+
+| StateCount | CityCount | CustomerCount |
+|---|---|---|
+| 1 | 1 | 1 |
+
+</details>
+
+> [!IMPORTANT]
+> The real-world considerations from Exercise 7 apply here too: concurrent calls need unique constraints and concurrency control, and a transaction ([Lab 9](../labs/lab09-transactions.md)) makes the related inserts succeed or fail together.
+
+---
+
+## Exercise 15 — FOR JSON PATH: Build a Product List [INTERMEDIATE]
 
 Write a query (no procedure) that returns the five most expensive products as JSON of this shape:
 
@@ -1102,7 +1381,7 @@ Compare it with Exercise 9: JSON uses a dot in the alias where XML uses a slash.
 
 # Table-Valued Parameters
 
-## Exercise 14 — TVP Fundamentals [BEGINNER]
+## Exercise 16 — TVP Fundamentals [BEGINNER]
 
 Create a **table type** `dbo.IDList` with a single `int` column called `ID` (primary key).
 
@@ -1160,7 +1439,7 @@ Expected result: three rows — `1` Adjustable Race, `2` Bearing Ball, and `316`
 
 ---
 
-## Exercise 15 — TVP: Insert Multiple Products [INTERMEDIATE]
+## Exercise 17 — TVP: Insert Multiple Products [INTERMEDIATE]
 
 Create a **table type** `dbo.ProductInput` with columns `Name nvarchar(50)`, `ProductNumber nvarchar(25)`, and `PriceWithoutVAT money` (all `NOT NULL`).
 
@@ -1224,7 +1503,7 @@ Expected result: two rows, `ZZ_TestWidget1` (`19.99`) and `ZZ_TestWidget2` (`29.
 
 # Choosing a method
 
-## Exercise 16 — Choose the Right Method [INTERMEDIATE]
+## Exercise 18 — Choose the Right Method [INTERMEDIATE]
 
 For each scenario below, decide which of the five methods from Lab 8 (client-side query, delimited string, XML, JSON, TVP) is most appropriate. Write one sentence defending your choice.
 

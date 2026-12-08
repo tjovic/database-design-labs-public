@@ -1500,34 +1500,33 @@ The columns represent:
 
 This is similar to `.nodes()` in Section 4.2: one row per customer, but each row still holds the whole customer, not separate values.
 
-> [!NOTE]
-> **The other type codes.** `OPENJSON` on a single **object** returns one row for each property, with `key` holding the property name. A customer with values of every kind shows all six codes:
->
-> ```sql
-> DECLARE @Customer nvarchar(max) = N'
-> {
->     "CustomerID": 1,
->     "FirstName": "Nina",
->     "Active": true,
->     "Phone": null,
->     "Emails": ["nina.novak@example.com", "nina@work.example.com"],
->     "Address": { "City": "Zagreb", "PostalCode": "10000" }
-> }';
->
-> SELECT [key], [value], [type]
-> FROM OPENJSON(@Customer);
-> ```
->
-> | key | value | type |
-> |---|---|---|
-> | CustomerID | 1 | 2 (number) |
-> | FirstName | Nina | 1 (string) |
-> | Active | true | 3 (true/false) |
-> | Phone | NULL | 0 (null) |
-> | Emails | `["nina.novak@example.com", "nina@work.example.com"]` | 4 (array) |
-> | Address | `{ "City": "Zagreb", "PostalCode": "10000" }` | 5 (object) |
->
-> The `type` column only describes the JSON value. It is not a SQL data type: those you choose yourself in Step 2.
+To see the other type codes, run `OPENJSON` on a single **object**: it returns one row for each property, with `key` holding the property name. A customer with values of every kind shows all six codes:
+
+```sql
+DECLARE @Customer nvarchar(max) = N'
+{
+    "CustomerID": 1,
+    "FirstName": "Nina",
+    "Active": true,
+    "Phone": null,
+    "Emails": ["nina.novak@example.com", "nina@work.example.com"],
+    "Address": { "City": "Zagreb", "PostalCode": "10000" }
+}';
+
+SELECT [key], [value], [type]
+FROM OPENJSON(@Customer);
+```
+
+| key | value | type |
+|---|---|---|
+| CustomerID | 1 | 2 (number) |
+| FirstName | Nina | 1 (string) |
+| Active | true | 3 (true/false) |
+| Phone | NULL | 0 (null) |
+| Emails | `["nina.novak@example.com", "nina@work.example.com"]` | 4 (array) |
+| Address | `{ "City": "Zagreb", "PostalCode": "10000" }` | 5 (object) |
+
+The `type` column only describes the JSON value. It is not a SQL data type: those you choose yourself in Step 2.
 
 ### Step 2 – Define columns with WITH
 
@@ -1567,10 +1566,7 @@ For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named
 
 **The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 4.
 
-> [!WARNING]
-> **JSON property names are case-sensitive.** The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row — without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`.
->
-> If you get unexpected `NULL` values, first check the letter case of every property name in your paths.
+JSON property names are **case-sensitive**. The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row, without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`. If you get unexpected `NULL` values, first check the letter case of every property name in your paths.
 
 > [!NOTE]
 > **Can `OPENJSON` and `JSON_VALUE` be combined?** Yes. In Step 1, the `value` column holds each customer as a JSON object, so `JSON_VALUE` can read a property from it:

@@ -1468,7 +1468,7 @@ The root of this document is an array, not an object, so `$.FirstName` matches n
 
 ## 5.3 Converting JSON Arrays into Rows – OPENJSON
 
-To turn a JSON **array** into rows, one row per element, SQL Server provides the **`OPENJSON`** function.
+Section 5.2 showed two limits of `JSON_VALUE`: it reads **one value per call**, so an array would need a separate call for every element, and it always returns **text**. The **`OPENJSON`** function solves both: it turns a JSON **array** into rows, one row per element, and with `WITH` (Step 2) every column gets its data type.
 
 ### Step 1 – Turn array elements into rows
 

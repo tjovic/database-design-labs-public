@@ -85,7 +85,7 @@ The complex parameters collection is in [Complex Parameters Exercises](lab08-com
 1. **Delimited strings** — accept a comma-separated list, split it with `STRING_SPLIT`, and use it in an `IN` clause or `JOIN`.
 2. **XML shredding** — use `.nodes()` and `.value()` to turn XML attributes and element text into rows, including a parent with its children.
 3. **Building XML** — use `FOR XML PATH` with slash-separated aliases to create nested XML structures from queries.
-4. **JSON** — use `JSON_VALUE` and `OPENJSON` to insert a parent with its children and to delete by a list of IDs, and build JSON with `FOR JSON PATH`.
+4. **JSON** — read values and nested objects with JSON paths, use `OPENJSON` to insert a parent with its children, find or create related records, and delete by a list of IDs, and build JSON with `FOR JSON PATH`.
 5. **Table-Valued Parameters** — define a table type and pass typed rows to a procedure.
 6. **Choosing the right method** — reason about when to use delimited strings, XML, JSON, or TVPs.
 

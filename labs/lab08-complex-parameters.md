@@ -1530,7 +1530,9 @@ The `type` column only describes the JSON value. It is not a SQL data type: thos
 
 ### Step 2 – Define columns with WITH
 
-To get one column per property, we add `WITH (...)` and specify which properties should become SQL columns:
+In Step 1, every row still holds the whole customer as one piece of JSON text in the `value` column. We could read each property from it with `JSON_VALUE`, but that would be one call per column, and every value would be text.
+
+The `WITH` clause does this work in one place: it names the columns, says which property each column comes from, and gives each column its data type. It is the JSON counterpart of the `.value()` calls that turned XML elements into columns in Section 4.2:
 
 ```sql
 DECLARE @Customers nvarchar(max) = N'
@@ -1563,6 +1565,21 @@ The `WITH` clause defines, for every column:
 3. The JSON path containing the value.
 
 For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named `FirstName`, convert its value to `nvarchar(50)`, and read it from the `FirstName` property.
+
+`WITH` is needed when the array elements are **objects** with several properties. When the elements are simple values, such as a list of IDs, the `value` column already holds what we need, so no `WITH` is required. This is a JSON alternative to the delimited string from Section 3:
+
+```sql
+SELECT CAST(value AS int) AS ProductID
+FROM OPENJSON(N'[1, 2, 3]');
+```
+
+| ProductID |
+|---|
+| 1 |
+| 2 |
+| 3 |
+
+As with `STRING_SPLIT`, `value` is text, so we convert it with `CAST`.
 
 **The JSON array has now become a relational result set.** This is the JSON counterpart of XML shredding with `.nodes()` and `.value()`; the result is the same as in Section 4.2, Step 4.
 

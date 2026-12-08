@@ -1408,6 +1408,8 @@ JSON_VALUE(json_expression, path)
 
 The path tells SQL Server which property to read. The `$` symbol represents the root of the JSON document, so `$.FirstName` is the `FirstName` property of the root object.
 
+`JSON_VALUE` always returns **text** (`nvarchar(4000)`), even when the JSON value is a number. To use the value as a number or a date, convert it yourself, for example `CAST(JSON_VALUE(@Json, '$.CustomerID') AS int)`. This is different from `.value()` in XML and from `OPENJSON ... WITH` in Section 5.3, where you give the data type directly.
+
 A property can also hold another object. Here, `Address` is an object with its own properties, and a dot in the path moves one level down:
 
 ```sql
@@ -1498,6 +1500,35 @@ The columns represent:
 
 This is similar to `.nodes()` in Section 4.2: one row per customer, but each row still holds the whole customer, not separate values.
 
+> [!NOTE]
+> **The other type codes.** `OPENJSON` on a single **object** returns one row for each property, with `key` holding the property name. A customer with values of every kind shows all six codes:
+>
+> ```sql
+> DECLARE @Customer nvarchar(max) = N'
+> {
+>     "CustomerID": 1,
+>     "FirstName": "Nina",
+>     "Active": true,
+>     "Phone": null,
+>     "Emails": ["nina.novak@example.com", "nina@work.example.com"],
+>     "Address": { "City": "Zagreb", "PostalCode": "10000" }
+> }';
+>
+> SELECT [key], [value], [type]
+> FROM OPENJSON(@Customer);
+> ```
+>
+> | key | value | type |
+> |---|---|---|
+> | CustomerID | 1 | 2 (number) |
+> | FirstName | Nina | 1 (string) |
+> | Active | true | 3 (true/false) |
+> | Phone | NULL | 0 (null) |
+> | Emails | `["nina.novak@example.com", "nina@work.example.com"]` | 4 (array) |
+> | Address | `{ "City": "Zagreb", "PostalCode": "10000" }` | 5 (object) |
+>
+> The `type` column only describes the JSON value. It is not a SQL data type: those you choose yourself in Step 2.
+
 ### Step 2 – Define columns with WITH
 
 To get one column per property, we add `WITH (...)` and specify which properties should become SQL columns:
@@ -1540,6 +1571,24 @@ For example, `FirstName nvarchar(50) '$.FirstName'` means: create a column named
 > **JSON property names are case-sensitive.** The path `'$.firstName'` does not match the property `"FirstName"`, so the `FirstName` column is `NULL` in every row — without an error. The same happens with a misspelled or missing property, in `OPENJSON ... WITH` and in `JSON_VALUE`.
 >
 > If you get unexpected `NULL` values, first check the letter case of every property name in your paths.
+
+> [!NOTE]
+> **Can `OPENJSON` and `JSON_VALUE` be combined?** Yes. In Step 1, the `value` column holds each customer as a JSON object, so `JSON_VALUE` can read a property from it:
+>
+> ```sql
+> DECLARE @Customers nvarchar(max) = N'
+> [
+>     { "FirstName": "Nina", "LastName": "Novak", "Email": "nina.novak@example.com" },
+>     { "FirstName": "Ivan", "LastName": "Horvat", "Email": "ivan.horvat@example.com" }
+> ]';
+>
+> SELECT
+>     JSON_VALUE(j.value, '$.FirstName') AS FirstName,
+>     JSON_VALUE(j.value, '$.LastName') AS LastName
+> FROM OPENJSON(@Customers) AS j;
+> ```
+>
+> The result is the same as in Step 2, but `WITH` is the better choice: it is shorter, and it converts each value to its data type, while `JSON_VALUE` always returns text. Section 5.5 combines the two functions in a different way: `JSON_VALUE` reads the single values of the invoice header, and `OPENJSON ... WITH` reads the rows of its items.
 
 ## 5.4 Passing JSON to a Stored Procedure
 

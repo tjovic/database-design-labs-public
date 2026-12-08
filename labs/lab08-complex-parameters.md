@@ -1513,7 +1513,7 @@ DECLARE @Customer nvarchar(max) = N'
     "Address": { "City": "Zagreb", "PostalCode": "10000" }
 }';
 
-SELECT [key], [value], [type]
+SELECT *
 FROM OPENJSON(@Customer);
 ```
 

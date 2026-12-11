@@ -146,23 +146,22 @@ WHERE AccountID = 2;
 Now transfer `600.00` from Account B to Account A — but Account B has only `500.00`. This transfer makes the deposit to the destination first and the withdrawal from the source second. Predict the final balances and the total before you run the block:
 
 ```sql
-BEGIN TRY
-    -- Deposit to Account A.
-    UPDATE dbo.BankAccount
-    SET Balance = Balance + 600.00
-    WHERE AccountID = 1;
+-- Deposit to Account A.
+UPDATE dbo.BankAccount
+SET Balance = Balance + 600.00
+WHERE AccountID = 1;
 
-    -- Withdrawal from Account B: 500.00 - 600.00 would be negative, so CHECK fails.
-    UPDATE dbo.BankAccount
-    SET Balance = Balance - 600.00
-    WHERE AccountID = 2;
-END TRY
-BEGIN CATCH
-    SELECT ERROR_MESSAGE() AS ErrorMessage;
-END CATCH;
+-- Withdrawal from Account B: 500.00 - 600.00 would be negative, so CHECK fails.
+UPDATE dbo.BankAccount
+SET Balance = Balance - 600.00
+WHERE AccountID = 2;
 ```
 
-The `CHECK` constraint error is expected. Check the balances and the total:
+The second statement fails with a `CHECK` constraint error, which is expected:
+
+*"The UPDATE statement conflicted with the CHECK constraint "CK_BankAccount_Balance". … The statement has been terminated."*
+
+Check the balances and the total:
 
 ```sql
 SELECT AccountID, AccountName, Balance
@@ -179,9 +178,9 @@ FROM dbo.BankAccount;
 | Account B | 500.00 |
 | **Total** | **2100.00** |
 
-The bank has just created `600.00` out of nothing. The deposit succeeded and was committed. The withdrawal failed and was undone. The `CATCH` block displayed the error, but it did not undo the deposit.
+The bank has just created `600.00` out of nothing. The deposit succeeded and was committed. The withdrawal failed, and only **that statement** was undone — as the message says, *the statement has been terminated*.
 
-**Handling an error does not automatically make several statements atomic.**
+**Each statement runs on its own: an error in the second statement does not undo the first.**
 
 ## 1.4 ACID: four promises of a transaction
 
@@ -240,15 +239,13 @@ Section 2 shows how to group the two statements of the transfer into one explici
 **Check your understanding**
 
 1. Why did Account A remain changed after the error?
-2. Does `TRY/CATCH` alone guarantee all-or-nothing execution?
-3. Why might a single procedure call still need an explicit transaction?
+2. Why might a single procedure call still need an explicit transaction?
 
 <details>
 <summary>Show answers</summary>
 
 1. Its deposit was a separate, successful autocommit transaction.
-2. No. `TRY/CATCH` controls error handling; it does not create a transaction around the statements.
-3. A procedure can execute several statements. Calling it once does not automatically group them into one transaction.
+2. A procedure can execute several statements. Calling it once does not automatically group them into one transaction.
 
 </details>
 
@@ -374,7 +371,7 @@ Part B moves the transaction into code that chooses the outcome itself: it rolls
 
 Manual `COMMIT` and `ROLLBACK` are useful while learning. An application needs code that chooses the correct outcome when an operation fails.
 
-[Lab 0 – T-SQL Essentials, Section 10](lab00-tsql-essentials.md#section-10--basic-error-handling-with-trycatch) introduced the basic `TRY/CATCH` block. Here we combine it with transactions.
+[Lab 0 – T-SQL Essentials, Section 10](lab00-tsql-essentials.md#section-10--basic-error-handling-with-trycatch) introduced the basic `TRY/CATCH` block. Catching an error, however, does not undo the statements that have already succeeded: `CATCH` only decides what happens next. Here we combine `TRY/CATCH` with a transaction, so that `CATCH` can undo the whole operation.
 
 ## 3.1 TRY/CATCH with ROLLBACK
 
@@ -392,7 +389,7 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-Then run the `600.00` transfer from 1.3 again. Compared with 1.3, the two `UPDATE`s and the `TRY/CATCH` are the same; what is new is the transaction around the `UPDATE`s (Section 2) and the rollback in `CATCH`:
+Then run the `600.00` transfer from 1.3 again. The two `UPDATE`s are the same as in 1.3, now inside the `TRY/CATCH` block from Lab 0. What is new is the transaction around the `UPDATE`s (Section 2) and the rollback in `CATCH`:
 
 ```sql
 BEGIN TRY
@@ -608,18 +605,20 @@ This time the result is `0`: SQL Server rolled back the withdrawal itself, even 
 
 **Check your understanding**
 
-1. In 3.1, the balances were correct. What was still wrong, and which statement fixes it?
-2. Why must `ROLLBACK` come before `THROW` in the `CATCH` block?
-3. After the cancelled query in 3.3, `@@TRANCOUNT` was `1`. Why did `CATCH` not roll the transaction back?
-4. With `SET XACT_ABORT ON`, why does the pattern still need its own `ROLLBACK` in `CATCH`?
+1. Does `TRY/CATCH` alone guarantee all-or-nothing execution?
+2. In 3.1, the balances were correct. What was still wrong, and which statement fixes it?
+3. Why must `ROLLBACK` come before `THROW` in the `CATCH` block?
+4. After the cancelled query in 3.3, `@@TRANCOUNT` was `1`. Why did `CATCH` not roll the transaction back?
+5. With `SET XACT_ABORT ON`, why does the pattern still need its own `ROLLBACK` in `CATCH`?
 
 <details>
 <summary>Show answers</summary>
 
-1. The caller received no error, so it would report a transfer that never happened. `THROW;` passes the error on to the caller.
-2. `THROW` ends the batch, so a `ROLLBACK` placed after it would never run. In 3.2, without `XACT_ABORT`, the transaction would stay open.
-3. The client stopped the batch. No T-SQL code ran after that point, `CATCH` included.
-4. When `CATCH` runs, the transaction is still open; it just can no longer be committed. `CATCH` must roll it back before reporting the error.
+1. No. `TRY/CATCH` controls error handling; it does not create a transaction around the statements. Without the transaction in 3.1, the deposit from 1.3 would stay even though `CATCH` caught the error.
+2. The caller received no error, so it would report a transfer that never happened. `THROW;` passes the error on to the caller.
+3. `THROW` ends the batch, so a `ROLLBACK` placed after it would never run. In 3.2, without `XACT_ABORT`, the transaction would stay open.
+4. The client stopped the batch. No T-SQL code ran after that point, `CATCH` included.
+5. When `CATCH` runs, the transaction is still open; it just can no longer be committed. `CATCH` must roll it back before reporting the error.
 
 </details>
 

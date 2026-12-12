@@ -511,7 +511,7 @@ The pattern assumes that this block owns the whole operation. Section 9 explains
 ## 3.3 When CATCH never runs: SET XACT_ABORT ON
 
 > [!TIP]
-> **Best practice.** The pattern from 3.2 is already correct for every error that reaches `CATCH`. `SET XACT_ABORT ON` adds protection for the cases that never reach it, such as a cancelled query or a client timeout. Professional code uses it in every procedure with a transaction, and so does the rest of this lab. In practice, a transaction left open after such an interruption is one of the most common causes of blocked applications and a fast-growing log file.
+> **Best practice.** The pattern from 3.2 is already correct for every error that reaches `CATCH`. `SET XACT_ABORT ON` adds protection for the cases that never reach it, such as a cancelled query or a client timeout. Professional code uses it in every procedure with a transaction. The rest of this lab leaves it out to keep the examples short. In practice, a transaction left open after such an interruption is one of the most common causes of blocked applications and a fast-growing log file.
 
 In 3.1 and 3.2, `CATCH` ran and rolled back. But some interruptions never reach `CATCH`. The most common one is a **cancelled query**: the user presses *Cancel* in SSMS, or an application gives up after its command timeout. The client stops the batch, so no T-SQL code runs after that point, `CATCH` included.
 
@@ -595,9 +595,13 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 This time the result is `0`: SQL Server rolled back the withdrawal itself, even though `CATCH` never ran.
 
 > [!NOTE]
-> The block with `SET XACT_ABORT ON` is the complete pattern; the `WAITFOR` was only there to give you time to cancel. From now on, transactional code with `TRY/CATCH` in this lab, including the procedure in Section 5, starts with `SET XACT_ABORT ON`.
->
-> The setting belongs to the **session**: it stays `ON` in this query window until you run `SET XACT_ABORT OFF;` or close the window. Later examples in this window therefore run with it `ON` even where they do not repeat the line. To repeat the first demo of this subsection, run `SET XACT_ABORT OFF;` first.
+> The block with `SET XACT_ABORT ON` is the complete pattern; the `WAITFOR` was only there to give you time to cancel. Use it in production code. The rest of this lab leaves it out to keep the examples short; every example still works correctly for errors that reach `CATCH`.
+
+The setting belongs to the **session**: it stays `ON` in this query window until you turn it off or close the window. Turn it off now, so that the next examples behave as described:
+
+```sql
+SET XACT_ABORT OFF;
+```
 
 `XACT_ABORT ON` is a safety net, not a replacement for the rest of the pattern:
 
@@ -644,11 +648,9 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-Transfer `200.00` from Account A to account `999`, which does not exist. The block uses the complete pattern from Section 3. Predict the result before you run it:
+Transfer `200.00` from Account A to account `999`, which does not exist. The block uses the pattern from 3.2. Predict the result before you run it:
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN;
 
@@ -718,8 +720,6 @@ WHERE AccountID = 2;
 Run the same transfer again. The block is the same as in 4.1, except for two new checks, one after each `UPDATE`; the verification `SELECT` is again a separate block:
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN;
 
@@ -866,8 +866,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_TransferFunds
     @Amount decimal(12, 2)
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     IF @SourceAccountID IS NULL
        OR @DestinationAccountID IS NULL
        OR @Amount IS NULL
@@ -1349,13 +1347,11 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-The demo starts like 6.1, adds a third transfer with a second savepoint, rolls back to the **first** savepoint, and then tries to roll back to the second one. Run the steps one after another, in the same window.
+The demo starts like 6.1, adds a third transfer with a second savepoint, rolls back to the **first** savepoint, tries to roll back to the second one, and finally finishes the transaction. Run the steps one after another, in the same window.
 
 **Step 1 – Start the transaction, make the first transfer, and mark the first savepoint.**
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRAN;
 
 -- First transfer.
@@ -1483,7 +1479,7 @@ Msg 6401: Cannot roll back AfterSecondTransfer. No transaction or savepoint of t
 
 Rolling back to `AfterFirstTransfer` in Step 4 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
 
-Because `XACT_ABORT` is `ON`, the error also rolled back the whole transaction. Check the open transactions:
+The error affects only this statement. Check the open transactions:
 
 ```sql
 SELECT @@TRANCOUNT AS OpenTransactionCount;
@@ -1491,7 +1487,7 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 | OpenTransactionCount |
 |---:|
-| 0 |
+| 1 |
 
 Check the balances:
 
@@ -1503,17 +1499,47 @@ ORDER BY AccountID;
 
 | AccountID | Balance |
 |---|---:|
+| 1 | 900.00 |
+| 2 | 600.00 |
+
+Nothing has changed since Step 4: the transaction is still open, and the first transfer is still in it.
+
+**Step 6 – Finish the transaction.**
+
+The failed rollback does not end the transaction, so we must still finish it. Undo everything with a full rollback:
+
+```sql
+ROLLBACK TRAN;
+```
+
+Check the open transactions and the balances:
+
+```sql
+SELECT @@TRANCOUNT AS OpenTransactionCount;
+
+SELECT AccountID, Balance
+FROM dbo.BankAccount
+ORDER BY AccountID;
+```
+
+| OpenTransactionCount |
+|---:|
+| 0 |
+
+| AccountID | Balance |
+|---|---:|
 | 1 | 1000.00 |
 | 2 | 500.00 |
 
-Even the first transfer is gone: the error ended the transaction with a full rollback.
+> [!NOTE]
+> With `SET XACT_ABORT ON` (3.3), error 6401 would have rolled back the whole transaction by itself, and Step 6 would find `@@TRANCOUNT` already at `0`.
 
 **Check your understanding**
 
 1. After `ROLLBACK TRAN AfterFirstTransfer` in 6.1, what is `@@TRANCOUNT`, and what must you still do?
 2. A transaction contains a savepoint, and you run `ROLLBACK TRAN` without a name. What is left of the work done before the savepoint?
 3. Why did `ROLLBACK TRAN AfterSecondTransfer` fail in 6.4?
-4. At the end of 6.4, even the first transfer was gone. Why?
+4. After the error in Step 5 of 6.4, was the transaction still open? What did we still have to do?
 
 <details>
 <summary>Show answers</summary>
@@ -1521,7 +1547,7 @@ Even the first transfer is gone: the error ended the transaction with a full rol
 1. It is still `1`: the transaction is open. You must finish it with `COMMIT` or a full `ROLLBACK`.
 2. Nothing. A full rollback undoes the whole transaction and ignores savepoints.
 3. Rolling back to the earlier savepoint, `AfterFirstTransfer`, also removed every savepoint defined after it.
-4. `XACT_ABORT` was `ON`, so error 6401 rolled back the whole transaction.
+4. Yes. The error affected only the failed `ROLLBACK` statement: `@@TRANCOUNT` was still `1`, and the first transfer was still in the transaction. We had to finish it with `COMMIT` or a full `ROLLBACK`.
 
 </details>
 
@@ -1817,8 +1843,6 @@ WHERE AccountID = 2;
 The caller groups two calls:
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN;
 
@@ -1847,8 +1871,6 @@ Expected balances: `900.00` and `600.00`.
 The helper participates in the caller's transaction without starting its own. That only matters when something fails. Run the same block again, but let the second call fail. The block is the same as above, except for the account ID in the second call:
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN;
 
@@ -1951,8 +1973,6 @@ This time the caller first renames Account A, its own work, and then calls the p
 The balances are still `1000.00` and `500.00` after 9.3, so no reset is needed.
 
 ```sql
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN; -- count: 0 -> 1
 
@@ -2013,7 +2033,7 @@ Step by step:
 2. The procedure passes error `50014` on with `THROW;`.
 3. **In the caller**, `CATCH` finds `@@TRANCOUNT` already at `0`. The `IF @@TRANCOUNT > 0` check skips the `ROLLBACK`, and `THROW;` passes error `50014` on.
 
-Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Without it, the caller's `ROLLBACK` would fail with error 3903 (*"The ROLLBACK TRAN request has no corresponding BEGIN TRAN"*). With `SET XACT_ABORT ON`, that error ends the batch before `THROW` runs, so the caller would see only error 3903 and never learn the real reason, error `50014`.
+Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Without it, the caller's `ROLLBACK` would fail with error 3903 (*"The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION"*). The caller would then see error 3903 first, and the real reason, error `50014`, would be hidden behind it. With `SET XACT_ABORT ON`, it would be even worse: error 3903 ends the batch before `THROW` runs, so error `50014` would never reach the caller.
 
 **A procedure's full `ROLLBACK` is not limited to the statements inside that procedure. It ends the entire current transaction.** For this lab's transfer procedure, a failure means the complete enclosing operation fails. A caller must not continue toward a commit after that failure.
 

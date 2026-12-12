@@ -210,7 +210,7 @@ Write a procedure `dbo.usp_DeleteState` that takes one parameter, `@StateID`, an
 
 - `SCOPE_IDENTITY()` immediately after each `INSERT` gives you the new `IDState`.
 - The procedure body is a single `DELETE` statement — no `BEGIN TRY`, no transaction commands.
-- The caller uses the complete pattern from Lab 9, Section 3: `SET XACT_ABORT ON`, `ROLLBACK` in `CATCH`, then `THROW;`. The procedure never starts or ends a transaction — the caller's is the only one open.
+- The caller uses the pattern from Lab 9, Section 3: `ROLLBACK` in `CATCH`, then `THROW;`. The procedure never starts or ends a transaction — the caller's is the only one open.
 
 </details>
 
@@ -232,8 +232,6 @@ DECLARE @ID1 int, @ID2 int, @ID3 int;
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State A'); SET @ID1 = SCOPE_IDENTITY();
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State B'); SET @ID2 = SCOPE_IDENTITY();
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State C'); SET @ID3 = SCOPE_IDENTITY();
-
-SET XACT_ABORT ON;
 
 BEGIN TRY
     BEGIN TRAN;
@@ -257,8 +255,6 @@ DECLARE @ID1 int, @ID2 int;
 
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State D'); SET @ID1 = SCOPE_IDENTITY();
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State E'); SET @ID2 = SCOPE_IDENTITY();
-
-SET XACT_ABORT ON;
 
 BEGIN TRY
     BEGIN TRAN;
@@ -360,8 +356,6 @@ VALUES
     (N'Test', N'ExerciseTxCascade', @CityB);
 
 -- 1. Both deletes succeed
-SET XACT_ABORT ON;
-
 BEGIN TRY
     BEGIN TRAN;
 
@@ -384,8 +378,6 @@ DECLARE @StateC int;
 
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx Cascade C'); SET @StateC = SCOPE_IDENTITY();
 INSERT INTO dbo.City (Name, StateID) VALUES (N'ExerciseTx City C', @StateC);
-
-SET XACT_ABORT ON;
 
 BEGIN TRY
     BEGIN TRAN;
@@ -430,7 +422,7 @@ Write a procedure `dbo.usp_DeleteThreeStates` that takes three parameters (`@Sta
 <details>
 <summary>Hint</summary>
 
-- This is the same pattern as Lab 9's `usp_TransferFunds` (`SET XACT_ABORT ON`, `BEGIN TRY / BEGIN TRAN ... COMMIT`, `CATCH` with `ROLLBACK` and `THROW;`), just with three `DELETE` statements instead of two `UPDATE` statements.
+- This is the same pattern as Lab 9's `usp_TransferFunds` (`BEGIN TRY / BEGIN TRAN ... COMMIT`, `CATCH` with `ROLLBACK` and `THROW;`), just with three `DELETE` statements instead of two `UPDATE` statements.
 
 </details>
 
@@ -444,8 +436,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_DeleteThreeStates
     @StateID3 int
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     BEGIN TRY
         BEGIN TRAN;
         DELETE FROM dbo.State WHERE IDState = @StateID1;
@@ -523,8 +513,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_ExtendCardExpiry
     @IDCreditCard int
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     BEGIN TRY
         BEGIN TRAN;
 
@@ -627,8 +615,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_MergeCities
     @MovedCustomers int OUTPUT
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     SET @MovedCustomers = 0;
 
     IF @FromCityID = @ToCityID
@@ -749,8 +735,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_DeleteThreeStates
     @StateID3 int
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     BEGIN TRY
         BEGIN TRAN;
         DELETE FROM dbo.State WHERE IDState = @StateID1;
@@ -770,8 +754,6 @@ DECLARE @ID1 int, @ID2 int, @ID3 int;
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State K'); SET @ID1 = SCOPE_IDENTITY();
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State L'); SET @ID2 = SCOPE_IDENTITY();
 INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State M'); SET @ID3 = SCOPE_IDENTITY();
-
-SET XACT_ABORT ON;
 
 BEGIN TRY
     BEGIN TRAN;
@@ -1165,8 +1147,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_TransferFundsWithHistory
     @Amount decimal(12, 2)
 AS
 BEGIN
-    SET XACT_ABORT ON;
-
     IF @SourceAccountID IS NULL
        OR @DestinationAccountID IS NULL
        OR @Amount IS NULL
@@ -1309,7 +1289,7 @@ ORDER BY i.InvoiceNumber;
 <summary>Hint</summary>
 
 - (a) Each `INSERT` in the Lab 8 procedure is its own autocommit transaction (Lab 9, 1.5).
-- (b) Use the complete pattern from Lab 9, Section 3: `SET XACT_ABORT ON`, `TRY/CATCH`, one transaction, `ROLLBACK` and `THROW;` in `CATCH`.
+- (b) Use the pattern from Lab 9, Section 3: `TRY/CATCH`, one transaction, `ROLLBACK` and `THROW;` in `CATCH`.
 - (d) Lab 9, Section 7 is about what `ROLLBACK` does not undo.
 
 </details>
@@ -1332,8 +1312,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_InvoiceInsertFromXml
     @Invoice xml
 AS
 BEGIN
-    SET XACT_ABORT ON; -- NEW
-
     BEGIN TRY
         BEGIN TRAN; -- NEW: header and items together
 

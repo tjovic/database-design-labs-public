@@ -38,7 +38,7 @@ In your second window, just switch to the database: `USE AdventureWorksENG;`.
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.State
 SET Name = N'ExerciseConc Base [DIRTY]'
@@ -71,7 +71,7 @@ WHERE Name LIKE N'ExerciseConc Base%';
 **Session A** (finish the transaction):
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 Re-running Session B's `SELECT` now returns `ExerciseConc Base` — the `[DIRTY]` value Session B saw a moment ago has never existed in the committed database and never will. That is the dirty read: Session B read a value with no corresponding committed state.
@@ -93,7 +93,7 @@ Repeat Exercise 1's shape, but this time Session B is at the SQL Server default,
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.State
 SET Name = N'ExerciseConc Base [DIRTY]'
@@ -124,7 +124,7 @@ WHERE Name LIKE N'ExerciseConc Base%';
 **Session A:**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 The instant Session A finishes, Session B's `SELECT` returns — with the true value, `ExerciseConc Base`. No lie this time, but Session B paid for it by waiting.
@@ -140,7 +140,7 @@ The instant Session A finishes, Session B's `SELECT` returns — with the true v
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT IDState, Name
 FROM dbo.State
@@ -175,7 +175,7 @@ FROM dbo.State
 WHERE Name LIKE N'ExerciseConc Base%';
 -- Now shows 'ExerciseConc Base [CHANGED]' — a different answer, same query, same transaction.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 That is the non-repeatable read. Reset for the next exercise:
@@ -197,7 +197,7 @@ Repeat Exercise 3, but promote Session A to `REPEATABLE READ` first.
 ```sql
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT IDState, Name
 FROM dbo.State
@@ -232,7 +232,7 @@ FROM dbo.State
 WHERE Name LIKE N'ExerciseConc Base%';
 -- Same value both times.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 The moment Session A commits, Session B's `UPDATE` unblocks and completes. Reset both the data and the isolation level:
@@ -257,7 +257,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 ```sql
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT IDState, Name
 FROM dbo.State
@@ -290,7 +290,7 @@ FROM dbo.State
 WHERE Name LIKE N'ExerciseConc Range%';
 -- 3 rows now — ExerciseConc Range C is a phantom.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Clean up the phantom row:
@@ -312,7 +312,7 @@ Repeat Exercise 5, but promote Session A to `SERIALIZABLE` first.
 ```sql
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT IDState, Name
 FROM dbo.State
@@ -345,7 +345,7 @@ FROM dbo.State
 WHERE Name LIKE N'ExerciseConc Range%';
 -- Still 2 rows.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Session B's `INSERT` unblocks and completes. Clean up and reset the isolation level:
@@ -395,7 +395,7 @@ The problem is in what the report *reads*, so the fix belongs to the reading ses
 -- Problem
 
 -- Session A (the colleague)
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.Product
 SET PriceWithoutVAT = 0.01
@@ -411,13 +411,13 @@ WHERE IDProduct = 707;
 -- 0.01: a price that was never committed
 
 -- Session A
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 -- The price is 34.99 again.
 
 -- Fix
 
 -- Session A
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.Product
 SET PriceWithoutVAT = 0.01
@@ -432,7 +432,7 @@ WHERE IDProduct = 707;
 -- Waits: Session A holds an exclusive lock on the row.
 
 -- Session A
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 -- Session B now returns 34.99, the committed price.
 ```
 
@@ -484,7 +484,7 @@ VALUES (N'ExerciseConc', N'Customer', N'before@example.com');
 -- Session A (the job)
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT Email
 FROM dbo.Customer
@@ -503,14 +503,14 @@ FROM dbo.Customer
 WHERE FirstName = N'ExerciseConc';
 -- after@example.com: the second read disagrees with the first
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 -- Fix
 
 -- Session A
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT Email
 FROM dbo.Customer
@@ -529,7 +529,7 @@ FROM dbo.Customer
 WHERE FirstName = N'ExerciseConc';
 -- Still after@example.com: both reads agree.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 -- Session B's UPDATE completes now.
 
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -582,7 +582,7 @@ The other session inserts a new subcategory into category `4` between the two re
 -- Session A (the report)
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT COUNT(*) AS Subcategories
 FROM dbo.Subcategory
@@ -600,7 +600,7 @@ FROM dbo.Subcategory
 WHERE CategoryID = 4;
 -- 13 rows: the new subcategory is a phantom
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 -- Session B
 DELETE FROM dbo.Subcategory
@@ -611,7 +611,7 @@ WHERE Name = N'ExerciseConc Subcategory';
 -- Session A
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT COUNT(*) AS Subcategories
 FROM dbo.Subcategory
@@ -629,7 +629,7 @@ FROM dbo.Subcategory
 WHERE CategoryID = 4;
 -- Still 12 rows: the count and the list agree.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 -- Session B's INSERT completes now.
 
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -711,7 +711,7 @@ Session A runs `SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; BEGIN TRAN; SELECT
 2. Blocks — every range of the table is locked, so no new row can be inserted.
 3. Blocks — the `UPDATE` needs an exclusive lock on the `Central Osijek` row, and Session A holds a shared lock on it, because its scan read that row too.
 
-Finish by rolling back Session A: `ROLLBACK TRANSACTION;`.
+Finish by rolling back Session A: `ROLLBACK TRAN;`.
 
 </details>
 
@@ -746,7 +746,7 @@ Session B runs a transfer of 50.00 from account 2 to account 1, as in Lab 9, but
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -759,7 +759,7 @@ WHERE AccountID = 1;
 ```sql
 SET LOCK_TIMEOUT 3000;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 50.00
@@ -801,7 +801,7 @@ WHERE AccountID = 1;
 3. `COMMIT` would save only half of the transfer: 50.00 would disappear. The transfer must be undone as a whole:
 
    ```sql
-   ROLLBACK TRANSACTION;
+   ROLLBACK TRAN;
 
    SET LOCK_TIMEOUT -1;
    ```
@@ -811,7 +811,7 @@ WHERE AccountID = 1;
 Finish Session A as well:
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 </details>

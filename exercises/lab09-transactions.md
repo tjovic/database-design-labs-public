@@ -36,7 +36,7 @@ SELECT COUNT(*) AS BeforeAnything
 FROM dbo.Customer
 WHERE LastName = N'ExerciseTxDemo';
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Mia', N'ExerciseTxDemo');
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Noah', N'ExerciseTxDemo');
@@ -46,19 +46,19 @@ SELECT COUNT(*) AS InsideTransaction
 FROM dbo.Customer
 WHERE LastName = N'ExerciseTxDemo';
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT COUNT(*) AS AfterRollback
 FROM dbo.Customer
 WHERE LastName = N'ExerciseTxDemo';
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Mia', N'ExerciseTxDemo');
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Noah', N'ExerciseTxDemo');
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Olivia', N'ExerciseTxDemo');
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT COUNT(*) AS AfterCommit
 FROM dbo.Customer
@@ -80,16 +80,16 @@ This is a staged exercise: run each part in order against `dbo.Customer`, taggin
 
 **(a) Rollback to a savepoint, then commit.** Insert `Keep1`, create a savepoint, insert `Cancel1`, roll back to the savepoint, then commit. Which row remains?
 
-**(b) A full rollback instead.** Insert `Keep2`, create a savepoint, insert `Cancel2`, then issue a full `ROLLBACK TRANSACTION` (no savepoint name). How many rows remain, and why does this differ from (a)?
+**(b) A full rollback instead.** Insert `Keep2`, create a savepoint, insert `Cancel2`, then issue a full `ROLLBACK TRAN` (no savepoint name). How many rows remain, and why does this differ from (a)?
 
 **(c) An unused savepoint.** Insert `Keep3`, create a savepoint, insert `Keep4`, then commit **without** rolling back to the savepoint at all. How many rows remain?
 
-**(d) [ADVANCED] Two savepoints, then a cascade.** Insert `Keep5`, create savepoint `SP1`, insert `Cancel5a`, create savepoint `SP2`, insert `Cancel5b`. Roll back to `SP1`, then issue a full `ROLLBACK TRANSACTION`. At each stage, check the row count and `@@TRANCOUNT`. What happens if you try to roll back to `SP2` *after* already rolling back to `SP1`?
+**(d) [ADVANCED] Two savepoints, then a cascade.** Insert `Keep5`, create savepoint `SP1`, insert `Cancel5a`, create savepoint `SP2`, insert `Cancel5b`. Roll back to `SP1`, then issue a full `ROLLBACK TRAN`. At each stage, check the row count and `@@TRANCOUNT`. What happens if you try to roll back to `SP2` *after* already rolling back to `SP1`?
 
 <details>
 <summary>Hint</summary>
 
-- `SAVE TRANSACTION <name>` and `ROLLBACK TRANSACTION <name>` do not change `@@TRANCOUNT`. A full `ROLLBACK TRANSACTION` (no name) always resets it to `0`.
+- `SAVE TRAN <name>` and `ROLLBACK TRAN <name>` do not change `@@TRANCOUNT`. A full `ROLLBACK TRAN` (no name) always resets it to `0`.
 - A savepoint only protects earlier work from a **partial** rollback. It does not protect that work from a **full** rollback — see (b).
 - Rolling back to an earlier savepoint discards any savepoint defined after it — see (d).
 
@@ -101,14 +101,14 @@ This is a staged exercise: run each part in order against `dbo.Customer`, taggin
 **(a)**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Keep1', N'ExerciseTxSavepoint');
-SAVE TRANSACTION AfterFirstBatch;
+SAVE TRAN AfterFirstBatch;
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Cancel1', N'ExerciseTxSavepoint');
 
-ROLLBACK TRANSACTION AfterFirstBatch;
-COMMIT TRANSACTION;
+ROLLBACK TRAN AfterFirstBatch;
+COMMIT TRAN;
 
 SELECT FirstName
 FROM dbo.Customer
@@ -122,13 +122,13 @@ DELETE FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint';
 **(b)**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Keep2', N'ExerciseTxSavepoint');
-SAVE TRANSACTION AfterFirstBatch;
+SAVE TRAN AfterFirstBatch;
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Cancel2', N'ExerciseTxSavepoint');
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT COUNT(*) AS AfterFullRollback
 FROM dbo.Customer
@@ -141,13 +141,13 @@ DELETE FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint';
 **(c)**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Keep3', N'ExerciseTxSavepoint');
-SAVE TRANSACTION Marker;
+SAVE TRAN Marker;
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Keep4', N'ExerciseTxSavepoint');
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT COUNT(*) AS AfterUnusedSavepointCommit
 FROM dbo.Customer
@@ -160,25 +160,25 @@ DELETE FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint';
 **(d)**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Keep5', N'ExerciseTxSavepoint');
-SAVE TRANSACTION SP1;
+SAVE TRAN SP1;
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Cancel5a', N'ExerciseTxSavepoint');
-SAVE TRANSACTION SP2;
+SAVE TRAN SP2;
 INSERT INTO dbo.Customer (FirstName, LastName) VALUES (N'Cancel5b', N'ExerciseTxSavepoint');
 
 SELECT COUNT(*) AS BeforeAnyRollback
 FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint'; -- 3
 
-ROLLBACK TRANSACTION SP1;
+ROLLBACK TRAN SP1;
 
 SELECT COUNT(*) AS AfterSavepointRollback
 FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint'; -- 1 ('Keep5' only)
 
 SELECT @@TRANCOUNT AS StillOpen; -- 1
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT COUNT(*) AS AfterFinalFullRollback
 FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint'; -- 0
@@ -188,7 +188,7 @@ SELECT @@TRANCOUNT AS FinalCount; -- 0
 DELETE FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint';
 ```
 
-After `ROLLBACK TRANSACTION SP1`, the savepoint `SP2` no longer exists — running `ROLLBACK TRANSACTION SP2` at that point fails with an error, because it was defined after the point already rolled back to.
+After `ROLLBACK TRAN SP1`, the savepoint `SP2` no longer exists — running `ROLLBACK TRAN SP2` at that point fails with an error, because it was defined after the point already rolled back to.
 
 </details>
 
@@ -236,15 +236,15 @@ INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State C'); SET @ID3 = SCOPE_ID
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
     EXEC dbo.usp_DeleteState @StateID = @ID1;
     EXEC dbo.usp_DeleteState @StateID = @ID2;
     EXEC dbo.usp_DeleteState @StateID = @ID3;
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
     THROW;
 END CATCH;
 
@@ -261,15 +261,15 @@ INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State E'); SET @ID2 = SCOPE_ID
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
     EXEC dbo.usp_DeleteState @StateID = @ID1;
     EXEC dbo.usp_DeleteState @StateID = @ID2;
     EXEC dbo.usp_DeleteState @StateID = 1; -- Croatia: referenced by City, delete fails
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
     THROW; -- the FK error is expected; THROW ends this batch
 END CATCH;
 GO
@@ -363,17 +363,17 @@ VALUES
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     EXEC dbo.usp_DeleteStateWithCities @IDState = @StateA;
     EXEC dbo.usp_DeleteStateWithCities @IDState = @StateB;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
     PRINT 'Success';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     PRINT 'Failure: ' + ERROR_MESSAGE();
 END CATCH;
@@ -388,17 +388,17 @@ INSERT INTO dbo.City (Name, StateID) VALUES (N'ExerciseTx City C', @StateC);
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     EXEC dbo.usp_DeleteStateWithCities @IDState = @StateC;
     EXEC dbo.usp_DeleteStateWithCities @IDState = 1;   -- Croatia: its customers have invoices
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
     PRINT 'Success';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     PRINT 'Failure: ' + ERROR_MESSAGE();
 END CATCH;
@@ -430,7 +430,7 @@ Write a procedure `dbo.usp_DeleteThreeStates` that takes three parameters (`@Sta
 <details>
 <summary>Hint</summary>
 
-- This is the same pattern as Lab 9's `usp_TransferFunds` (`SET XACT_ABORT ON`, `BEGIN TRY / BEGIN TRANSACTION ... COMMIT`, `CATCH` with `ROLLBACK` and `THROW;`), just with three `DELETE` statements instead of two `UPDATE` statements.
+- This is the same pattern as Lab 9's `usp_TransferFunds` (`SET XACT_ABORT ON`, `BEGIN TRY / BEGIN TRAN ... COMMIT`, `CATCH` with `ROLLBACK` and `THROW;`), just with three `DELETE` statements instead of two `UPDATE` statements.
 
 </details>
 
@@ -447,15 +447,15 @@ BEGIN
     SET XACT_ABORT ON;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
         DELETE FROM dbo.State WHERE IDState = @StateID1;
         DELETE FROM dbo.State WHERE IDState = @StateID2;
         DELETE FROM dbo.State WHERE IDState = @StateID3;
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
         THROW;
     END CATCH;
 END;
@@ -526,7 +526,7 @@ BEGIN
     SET XACT_ABORT ON;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
 
         UPDATE dbo.CreditCard
         SET ExpirationYear = ExpirationYear + 1
@@ -535,11 +535,11 @@ BEGIN
         IF @@ROWCOUNT <> 1
             THROW 50001, 'Credit card does not exist.', 1;
 
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
 
         THROW;
     END CATCH;
@@ -638,7 +638,7 @@ BEGIN
         THROW 50002, 'Target city does not exist.', 1;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
 
         UPDATE dbo.Customer
         SET CityID = @ToCityID
@@ -652,11 +652,11 @@ BEGIN
         IF @@ROWCOUNT <> 1
             THROW 50003, 'City to merge does not exist.', 1;
 
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
 
         SET @MovedCustomers = 0;
         THROW;
@@ -734,7 +734,7 @@ Using `dbo.usp_DeleteThreeStates` from Exercise 5, wrap a call to it in an **out
 
 1. Recreate `dbo.usp_DeleteThreeStates` from Exercise 5; the solution of Exercise 5 drops it at the end.
 2. Insert three new, unreferenced states.
-3. Start an outer transaction, call `dbo.usp_DeleteThreeStates` with all three IDs, then issue a full `ROLLBACK TRANSACTION` in the caller — not because of an error, just because the caller decided to cancel.
+3. Start an outer transaction, call `dbo.usp_DeleteThreeStates` with all three IDs, then issue a full `ROLLBACK TRAN` in the caller — not because of an error, just because the caller decided to cancel.
 4. Check `@@TRANCOUNT` right after the procedure call returns, and check the row count after the outer rollback.
 
 Predict the outcome before running it: does the procedure's own `COMMIT` protect the deletions from the caller's rollback?
@@ -752,15 +752,15 @@ BEGIN
     SET XACT_ABORT ON;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
         DELETE FROM dbo.State WHERE IDState = @StateID1;
         DELETE FROM dbo.State WHERE IDState = @StateID2;
         DELETE FROM dbo.State WHERE IDState = @StateID3;
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
         THROW;
     END CATCH;
 END;
@@ -774,17 +774,17 @@ INSERT INTO dbo.State (Name) VALUES (N'ExerciseTx State M'); SET @ID3 = SCOPE_ID
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     EXEC dbo.usp_DeleteThreeStates @StateID1 = @ID1, @StateID2 = @ID2, @StateID3 = @ID3;
 
     SELECT @@TRANCOUNT AS AfterProcedureReturns; -- 1: the procedure's COMMIT only reduced 2 -> 1
 
-    ROLLBACK TRANSACTION; -- the caller cancels on purpose
+    ROLLBACK TRAN; -- the caller cancels on purpose
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
     THROW;
 END CATCH;
 
@@ -798,7 +798,7 @@ DROP PROCEDURE dbo.usp_DeleteThreeStates;
 DELETE FROM dbo.State WHERE Name LIKE N'ExerciseTx%';
 ```
 
-The procedure returned without an error and ran `COMMIT TRANSACTION`, but that commit only brought `@@TRANCOUNT` from `2` down to `1` — the caller's outer transaction was still open. The caller's own `ROLLBACK TRANSACTION` then undid all three deletes anyway. No individual `COMMIT` is final until the outermost one runs.
+The procedure returned without an error and ran `COMMIT TRAN`, but that commit only brought `@@TRANCOUNT` from `2` down to `1` — the caller's outer transaction was still open. The caller's own `ROLLBACK TRAN` then undid all three deletes anyway. No individual `COMMIT` is final until the outermost one runs.
 
 </details>
 
@@ -831,7 +831,7 @@ Predict the final balances before running the code.
 <details>
 <summary>Hint</summary>
 
-- Run the two `UPDATE` statements between `BEGIN TRANSACTION` and `ROLLBACK TRANSACTION`, then repeat them with `COMMIT TRANSACTION`. Query the balances inside and after each transaction.
+- Run the two `UPDATE` statements between `BEGIN TRAN` and `ROLLBACK TRAN`, then repeat them with `COMMIT TRAN`. Query the balances inside and after each transaction.
 
 </details>
 
@@ -847,7 +847,7 @@ UPDATE dbo.BankAccount
 SET Balance = 500.00
 WHERE AccountID = 2;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 150.00
@@ -861,13 +861,13 @@ SELECT AccountID, Balance
 FROM dbo.BankAccount
 ORDER BY AccountID;
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
 ORDER BY AccountID;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 150.00
@@ -877,7 +877,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 150.00
 WHERE AccountID = 2;
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
@@ -907,7 +907,7 @@ Using `dbo.Note` from [Section 7.1 of Lab 9](../labs/lab09-transactions.md#71-id
 <details>
 <summary>Hint</summary>
 
-- `SAVE TRANSACTION <name>` records a point inside the transaction; `ROLLBACK TRANSACTION <name>` undoes only the work after it. The transaction stays open until `COMMIT`.
+- `SAVE TRAN <name>` records a point inside the transaction; `ROLLBACK TRAN <name>` undoes only the work after it. The transaction stays open until `COMMIT`.
 
 </details>
 
@@ -915,21 +915,21 @@ Using `dbo.Note` from [Section 7.1 of Lab 9](../labs/lab09-transactions.md#71-id
 <summary>Solution</summary>
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Note (NoteText)
 VALUES (N'Exercise 10: keep this note');
 
-SAVE TRANSACTION KeepFirstNote;
+SAVE TRAN KeepFirstNote;
 
 INSERT INTO dbo.Note (NoteText)
 VALUES (N'Exercise 10: cancel this note');
 
-ROLLBACK TRANSACTION KeepFirstNote;
+ROLLBACK TRAN KeepFirstNote;
 
 SELECT @@TRANCOUNT AS BeforeCommit; -- 1
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT NoteID, NoteText
 FROM dbo.Note
@@ -969,17 +969,17 @@ Predict the result before running the code: does creating a savepoint that is ne
 <summary>Solution</summary>
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Note (NoteText)
 VALUES (N'Exercise 11: first note');
 
-SAVE TRANSACTION FirstNoteDone;
+SAVE TRAN FirstNoteDone;
 
 INSERT INTO dbo.Note (NoteText)
 VALUES (N'Exercise 11: second note');
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT NoteID, NoteText
 FROM dbo.Note
@@ -989,7 +989,7 @@ ORDER BY NoteID;
 SELECT @@TRANCOUNT AS AfterCommit; -- 0
 ```
 
-Both notes are stored. A savepoint that is never used in a `ROLLBACK TRANSACTION <savepoint>` has no effect at all — `SAVE TRANSACTION` only records a possible point to return to; it does not change what `COMMIT` confirms.
+Both notes are stored. A savepoint that is never used in a `ROLLBACK TRAN <savepoint>` has no effect at all — `SAVE TRAN` only records a possible point to return to; it does not change what `COMMIT` confirms.
 
 </details>
 
@@ -1179,7 +1179,7 @@ BEGIN
         THROW 50012, 'Source and destination accounts must be different.', 1;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
 
         UPDATE dbo.BankAccount
         SET Balance = Balance - @Amount
@@ -1202,11 +1202,11 @@ BEGIN
         VALUES
             (@SourceAccountID, @DestinationAccountID, @Amount);
 
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
 
         THROW;
     END CATCH;
@@ -1335,7 +1335,7 @@ BEGIN
     SET XACT_ABORT ON; -- NEW
 
     BEGIN TRY
-        BEGIN TRANSACTION; -- NEW: header and items together
+        BEGIN TRAN; -- NEW: header and items together
 
         DECLARE @NewInvoiceID int;
 
@@ -1376,11 +1376,11 @@ BEGIN
             FROM @Invoice.nodes('/Invoice/Lines/Line') AS tbl(col)
         ) AS lines;
 
-        COMMIT TRANSACTION; -- NEW
+        COMMIT TRAN; -- NEW
     END TRY
     BEGIN CATCH -- NEW
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
 
         THROW;
     END CATCH;

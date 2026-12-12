@@ -165,7 +165,7 @@ Locks are taken on rows, so two sessions conflict only when they need the same r
 **Session A** — change account 1 and keep the transaction open:
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -205,7 +205,7 @@ The table at this moment:
 **Session A:**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 The instant Session A finishes, Session B's `SELECT` returns both rows, with account 1 at `1000.00`.
@@ -223,7 +223,7 @@ Repeat the second part of 1.4 with a limit.
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -251,7 +251,7 @@ Only the `SELECT` failed; Session B can continue and try again later. Finish Ses
 **Session A:**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 **Session B:**
@@ -302,7 +302,7 @@ Two bank tellers look at the same account. One is depositing a cheque that has n
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -328,7 +328,7 @@ Session B returns immediately with `1300.00` — a balance Session A never confi
 **Session A** (the cheque bounces):
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 Now re-run Session B's `SELECT`. It returns `1000.00` — the `1300.00` Session B saw a moment ago has never existed in the committed database and never will.
@@ -349,7 +349,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -371,7 +371,7 @@ This query **hangs**. Do not cancel it — it is waiting for an **S** lock on th
 **Session A:**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 The instant Session A finishes, Session B's `SELECT` returns — with the true value, `1000.00`.
@@ -431,7 +431,7 @@ sequenceDiagram
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
@@ -457,7 +457,7 @@ FROM dbo.BankAccount
 WHERE AccountID = 1;
 -- 1200.00 — a different answer from the same query, same transaction.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 > [!IMPORTANT]
@@ -476,7 +476,7 @@ UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 ```sql
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
@@ -502,7 +502,7 @@ FROM dbo.BankAccount
 WHERE AccountID = 1;
 -- Still 1000.00 — the same answer both times.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 The moment Session A commits, Session B's `UPDATE` unblocks and completes.
@@ -575,7 +575,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 ```sql
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT BranchID, BranchName
 FROM dbo.Branch
@@ -600,7 +600,7 @@ FROM dbo.Branch
 WHERE BranchName LIKE N'West%';
 -- 3 rows now — West Pula is a phantom.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Clean up the phantom row:
@@ -616,7 +616,7 @@ DELETE FROM dbo.Branch WHERE BranchName = N'West Pula';
 ```sql
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT BranchID, BranchName
 FROM dbo.Branch
@@ -644,7 +644,7 @@ FROM dbo.Branch
 WHERE BranchName LIKE N'West%';
 -- Still 2 rows.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Session B's `INSERT` unblocks and completes.
@@ -823,7 +823,7 @@ Two transfers run at the same time: Session A moves 100.00 from account 1 to acc
 **Session A** (first step of its transfer):
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 100.00
@@ -834,7 +834,7 @@ WHERE AccountID = 1;
 **Session B** (first step of its transfer):
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 50.00
@@ -897,7 +897,7 @@ The **other** window's blocked statement then completes immediately — the vict
 Finish the surviving session:
 
 ```sql
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 The session that received `Msg 1205` has already been rolled back automatically; its `@@TRANCOUNT` is `0` and nothing needs undoing there. Only the surviving transfer was committed.
@@ -920,7 +920,7 @@ Repeat 7.1 with that rule.
 **Session A** (unchanged):
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 100.00
@@ -930,7 +930,7 @@ WHERE AccountID = 1;
 **Session B** (now account 1 first):
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 50.00
@@ -946,7 +946,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Account 2 is free, so Session A finishes. Its commit releases account 1, and Session B's waiting `UPDATE` completes.
@@ -958,7 +958,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance - 50.00
 WHERE AccountID = 2;
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Both transfers succeed: account 1 is at `950.00`, account 2 at `550.00`. Session B waited for a moment, but a wait in one direction can never close a cycle.
@@ -1210,7 +1210,7 @@ Repeat Section 2.2 now that `READ_COMMITTED_SNAPSHOT` is on.
 **Session A:**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance + 300.00
@@ -1232,7 +1232,7 @@ This time Session B does **not** block. It returns immediately with `1000.00` �
 **Session A:**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 > [!IMPORTANT]
@@ -1264,7 +1264,7 @@ Now repeat the demo from Section 3.1.
 ```sql
 SET TRANSACTION ISOLATION LEVEL SNAPSHOT; -- NEW
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
@@ -1290,7 +1290,7 @@ FROM dbo.BankAccount
 WHERE AccountID = 1;
 -- Still 1000.00 — the version from when the transaction started.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 ```

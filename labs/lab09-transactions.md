@@ -16,7 +16,7 @@ Consider a bank transfer: subtract money from one account, add it to another. Ke
 After completing this lab, you should be able to:
 
 - explain why several related SQL statements may need one transaction, distinguish autocommit from explicit transactions, and name the four ACID properties;
-- use `BEGIN TRANSACTION`, `COMMIT TRANSACTION`, and `ROLLBACK TRANSACTION`, and inspect uncommitted changes;
+- use `BEGIN TRAN`, `COMMIT TRAN`, and `ROLLBACK TRAN`, and inspect uncommitted changes;
 - combine transactions with `TRY/CATCH`, `THROW`, and `SET XACT_ABORT ON`;
 - use `@@ROWCOUNT` to detect an operation that did not affect the expected row;
 - implement and verify a transaction inside a stored procedure;
@@ -143,7 +143,7 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-Now transfer `600.00` from Account B to Account A — but Account B has only `500.00`. This transfer makes the deposit to the destination first and the withdrawal from the source second. Predict the final balances and the total before you run the block:
+Now transfer `600.00` from Account B to Account A — but Account B has only `500.00`. In a real program, either statement can fail, and the order of the two statements depends on the code. Here the deposit comes first and the withdrawal second, so that we can see what happens to a statement that has already succeeded when the next one fails. Predict the final balances and the total before you run the block:
 
 ```sql
 -- Deposit to Account A.
@@ -186,12 +186,12 @@ The bank has just created `600.00` out of nothing. The deposit succeeded and was
 
 What went wrong in 1.3 has a name. A reliable transaction makes four promises, known by the acronym **ACID**:
 
-| Property | Promise | In our example | Where in this lab |
-|---|---|---|---|
-| **Atomicity** | All changes are kept together or undone together | The withdrawal and the deposit form one operation | Sections 2, 3, and 5 |
-| **Consistency** | A transaction takes the database from one valid state to another | Balances stay non-negative; a transfer preserves the total | Section 4 |
-| **Isolation** | Concurrent transactions do not interfere with each other | Two simultaneous transfers from the same account | Lab 10 |
-| **Durability** | Once committed, changes survive a crash or restart | A confirmed transfer does not disappear | Part D (Section 10) |
+| Property | Promise | In our example | Who ensures it | Where in this lab |
+|---|---|---|---|---|
+| **Atomicity** | All changes are kept together or undone together | The withdrawal and the deposit form one operation | SQL Server, once **you** group the statements into a transaction | Sections 2, 3, and 5 |
+| **Consistency** | A transaction takes the database from one valid state to another | Balances stay non-negative; a transfer preserves the total | **You**: constraints and correct business logic | Section 4 |
+| **Isolation** | Concurrent transactions do not interfere with each other | Two transfers read the same balance of `500.00`, and both withdraw `400.00` | SQL Server, at the isolation level **you** choose | Lab 10 |
+| **Durability** | Once committed, changes survive a crash or restart | A confirmed transfer does not disappear | SQL Server, through the transaction log | Part D (Section 10) |
 
 Block 1.3 broke **atomicity**: half of the transfer stayed. That broke **consistency** as well: the total changed from `1500.00` to `2100.00`.
 
@@ -211,7 +211,7 @@ flowchart TD
     A2 --> A3["A = 1600, B = 500<br/>total 2100"]
 
     ET["Explicit transaction:<br/>one boundary"] ~~~ E1
-    E1["BEGIN TRANSACTION"] --> E2["UPDATE A: +600<br/>not committed yet"]
+    E1["BEGIN TRAN"] --> E2["UPDATE A: +600<br/>not committed yet"]
     E2 --> E3["UPDATE B: -600<br/>fails"]
     E3 --> E4["ROLLBACK: A = 1000, B = 500<br/>total 1500"]
 
@@ -240,12 +240,14 @@ Section 2 shows how to group the two statements of the transfer into one explici
 
 1. Why did Account A remain changed after the error?
 2. Why might a single procedure call still need an explicit transaction?
+3. In 1.3, what would happen if the withdrawal came **first** and the deposit second?
 
 <details>
 <summary>Show answers</summary>
 
 1. Its deposit was a separate, successful autocommit transaction.
 2. A procedure can execute several statements. Calling it once does not automatically group them into one transaction.
+3. The withdrawal would fail, but the script would continue: the deposit is a separate autocommit transaction, so it would still run and be committed. The result would be the same, `1600.00` and `500.00`. With autocommit, the order of the statements does not help.
 
 </details>
 
@@ -255,24 +257,24 @@ Section 2 shows how to group the two statements of the transfer into one explici
 
 ## 2.1 The three commands
 
-| Command | Purpose |
-|---|---|
-| `BEGIN TRANSACTION` | Start an explicit transaction |
-| `COMMIT TRANSACTION` | Confirm the transaction's changes |
-| `ROLLBACK TRANSACTION` | Undo the transaction's changes |
+| Command | Full form | Purpose |
+|---|---|---|
+| `BEGIN TRAN` | `BEGIN TRANSACTION` | Start an explicit transaction |
+| `COMMIT TRAN` | `COMMIT TRANSACTION` | Confirm the transaction's changes |
+| `ROLLBACK TRAN` | `ROLLBACK TRANSACTION` | Undo the transaction's changes |
 
 > [!TIP]
-> `TRAN` is a shorter spelling of `TRANSACTION`: `BEGIN TRAN`, `COMMIT TRAN`, and `ROLLBACK TRAN` work the same way.
+> `TRAN` is short for `TRANSACTION`, and both spellings work the same way. This lab, like most SQL Server code, uses the short form.
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 -- Related database changes go here.
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
-Alternatively, end the transaction with `ROLLBACK TRANSACTION` to discard the changes.
+Alternatively, end the transaction with `ROLLBACK TRAN` to discard the changes.
 
 ## 2.2 Confirm a transfer
 
@@ -291,7 +293,7 @@ WHERE AccountID = 2;
 Predict the two balances after `COMMIT` before you run this. Then run the transfer:
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 200.00
@@ -301,7 +303,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 200.00
 WHERE AccountID = 2;
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 
 SELECT AccountID, AccountName, Balance
 FROM dbo.BankAccount
@@ -315,7 +317,7 @@ Expected balances are `800.00` and `700.00`.
 The previous committed balances are now our starting point. Predict both balances *after* the `ROLLBACK` before you run this.
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 100.00
@@ -330,7 +332,7 @@ SELECT AccountID, Balance AS BalanceBeforeRollback
 FROM dbo.BankAccount
 ORDER BY AccountID;
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT AccountID, Balance AS BalanceAfterRollback
 FROM dbo.BankAccount
@@ -355,7 +357,7 @@ These two constructs have different purposes:
 | Construct | Meaning |
 |---|---|
 | `BEGIN ... END` | Group T-SQL statements into a code block |
-| `BEGIN TRANSACTION ... COMMIT` | Group database changes into a transaction |
+| `BEGIN TRAN ... COMMIT` | Group database changes into a transaction |
 
 A procedure's `BEGIN ... END` body does not create a transaction.
 
@@ -393,7 +395,7 @@ Then run the `600.00` transfer from 1.3 again. The two `UPDATE`s are the same as
 
 ```sql
 BEGIN TRY
-    BEGIN TRANSACTION; -- NEW: start one transaction for both statements
+    BEGIN TRAN; -- NEW: start one transaction for both statements
 
     UPDATE dbo.BankAccount
     SET Balance = Balance + 600.00
@@ -403,11 +405,11 @@ BEGIN TRY
     SET Balance = Balance - 600.00
     WHERE AccountID = 2;
 
-    COMMIT TRANSACTION; -- NEW: confirm both changes
+    COMMIT TRAN; -- NEW: confirm both changes
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0          -- NEW: is a transaction still open?
-        ROLLBACK TRANSACTION;   -- NEW: undo both changes
+        ROLLBACK TRAN;          -- NEW: undo both changes
 END CATCH;
 ```
 
@@ -435,7 +437,7 @@ The balances are still `1000.00` and `500.00`, so no reset is needed. Run the tr
 
 ```sql
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance + 600.00
@@ -445,11 +447,11 @@ BEGIN TRY
     SET Balance = Balance - 600.00
     WHERE AccountID = 2;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW; -- NEW: pass the error on to the caller
 END CATCH;
@@ -467,22 +469,22 @@ The balances are again `1000.00` and `500.00`. The error you see is reported **a
 
 | Statement | Responsible for |
 |---|---|
-| `ROLLBACK TRANSACTION` | the **data**: undoes all changes of the transaction |
+| `ROLLBACK TRAN` | the **data**: undoes all changes of the transaction |
 | `THROW;` | the **caller**: reports that the operation failed, and why |
 
 The order matters: first `ROLLBACK`, then `THROW`. Together they give the basic pattern:
 
 ```sql
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     -- Execute all statements belonging to the operation.
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -490,10 +492,10 @@ END CATCH;
 
 ```mermaid
 flowchart TD
-    START["BEGIN TRANSACTION"] --> WORK["Run all statements of the operation"]
-    WORK -->|"all succeed"| COMMIT["COMMIT TRANSACTION"]
+    START["BEGIN TRAN"] --> WORK["Run all statements of the operation"]
+    WORK -->|"all succeed"| COMMIT["COMMIT TRAN"]
     WORK -->|"any error"| CATCH["CATCH block"]
-    CATCH --> RB["ROLLBACK TRANSACTION"]
+    CATCH --> RB["ROLLBACK TRAN"]
     RB --> THROW["THROW;<br/>pass the original error to the caller"]
 
     classDef committed fill:#d4edda,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
@@ -517,7 +519,7 @@ Run this block and, during the 20-second wait, click **Cancel Executing Query** 
 
 ```sql
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance - 200.00
@@ -529,11 +531,11 @@ BEGIN TRY
     SET Balance = Balance + 200.00
     WHERE AccountID = 2;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -548,7 +550,7 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 The result is `1`: the withdrawal is still in an **open transaction** that nobody will finish. Locks it holds can block other sessions (Lab 10). Close it by hand:
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 **The fix is one session setting: `SET XACT_ABORT ON`.** By default, `XACT_ABORT` is `OFF`. When it is `ON`, an error or a cancel aborts the whole transaction:
@@ -562,7 +564,7 @@ Run the same block again, now with `SET XACT_ABORT ON` at the start, and cancel 
 SET XACT_ABORT ON; -- NEW: roll back the transaction if the batch is aborted
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance - 200.00
@@ -574,11 +576,11 @@ BEGIN TRY
     SET Balance = Balance + 200.00
     WHERE AccountID = 2;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -648,7 +650,7 @@ Transfer `200.00` from Account A to account `999`, which does not exist. The blo
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance - 200.00
@@ -658,11 +660,11 @@ BEGIN TRY
     SET Balance = Balance + 200.00
     WHERE AccountID = 999;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -719,7 +721,7 @@ Run the same transfer again. The block is the same as in 4.1, except for two new
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance - 200.00
@@ -735,11 +737,11 @@ BEGIN TRY
     IF @@ROWCOUNT <> 1 -- NEW: zero rows means the destination does not exist
         THROW 50014, 'Destination account does not exist.', 1;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -878,7 +880,7 @@ BEGIN
         THROW 50012, 'Source and destination accounts must be different.', 1;
 
     BEGIN TRY
-        BEGIN TRANSACTION;
+        BEGIN TRAN;
 
         UPDATE dbo.BankAccount
         SET Balance = Balance - @Amount
@@ -896,11 +898,11 @@ BEGIN
         IF @@ROWCOUNT <> 1
             THROW 50014, 'Destination account does not exist.', 1;
 
-        COMMIT TRANSACTION;
+        COMMIT TRAN;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
-            ROLLBACK TRANSACTION;
+            ROLLBACK TRAN;
 
         THROW;
     END CATCH;
@@ -913,9 +915,9 @@ flowchart TD
     P{"Parameters valid?"} -->|"no"| E1["THROW 50010–50012<br/>(no transaction started)"]
     P -->|"yes"| B
     subgraph TRAN["Transaction"]
-        B["BEGIN TRANSACTION"] --> D{"Withdraw from source:<br/>1 row changed?"}
+        B["BEGIN TRAN"] --> D{"Withdraw from source:<br/>1 row changed?"}
         D -->|"yes"| C{"Deposit to destination:<br/>1 row changed?"}
-        C -->|"yes"| CM["COMMIT TRANSACTION"]
+        C -->|"yes"| CM["COMMIT TRAN"]
         D -->|"no: THROW 50013"| X["CATCH:<br/>ROLLBACK, then THROW;"]
         C -->|"no: THROW 50014"| X
     end
@@ -1048,12 +1050,12 @@ A **savepoint** is a named marker inside an open transaction. The examples in th
 
 ```mermaid
 flowchart LR
-    subgraph FULL["Full ROLLBACK TRANSACTION: undoes everything"]
+    subgraph FULL["Full ROLLBACK TRAN: undoes everything"]
         direction LR
         B["BEGIN<br/>TRANSACTION"] --> T1["Transfer 1<br/>100.00"]
         T1 --> S1(["SAVE<br/>AfterFirstTransfer"])
         S1 --> PART
-        subgraph PART["ROLLBACK TRANSACTION AfterFirstTransfer: undoes only this part"]
+        subgraph PART["ROLLBACK TRAN AfterFirstTransfer: undoes only this part"]
             direction LR
             T2["Transfer 2<br/>50.00"] --> S2(["SAVE<br/>AfterSecondTransfer"])
             S2 --> T3["Transfer 3<br/>25.00"]
@@ -1077,12 +1079,12 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-Based on 2.2 and 2.3, predict what `ROLLBACK TRANSACTION AfterFirstTransfer` will leave behind. Then run the steps below one after another, in the same window. The transaction stays open between the steps.
+Based on 2.2 and 2.3, predict what `ROLLBACK TRAN AfterFirstTransfer` will leave behind. Then run the steps below one after another, in the same window. The transaction stays open between the steps.
 
 **Step 1 – Start the transaction, make the first transfer, and mark a savepoint.**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 -- First transfer: keep this one.
 UPDATE dbo.BankAccount
@@ -1093,7 +1095,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
-SAVE TRANSACTION AfterFirstTransfer; -- NEW: a point to return to
+SAVE TRAN AfterFirstTransfer; -- NEW: a point to return to
 ```
 
 Check the balances:
@@ -1152,7 +1154,7 @@ Both transfers are visible inside the transaction.
 **Step 3 – Roll back to the savepoint.**
 
 ```sql
-ROLLBACK TRANSACTION AfterFirstTransfer; -- NEW: undo only back to the savepoint
+ROLLBACK TRAN AfterFirstTransfer; -- NEW: undo only back to the savepoint
 ```
 
 Check the balances:
@@ -1183,7 +1185,7 @@ The second transfer is gone, the first one is still there — and the transactio
 **Step 4 – Commit.**
 
 ```sql
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Check the open transactions:
@@ -1213,9 +1215,9 @@ The committed balances contain the first transfer only.
 
 ## 6.2 What a savepoint does not do
 
-`SAVE TRANSACTION` does not commit earlier work or start an independent transaction.
+`SAVE TRAN` does not commit earlier work or start an independent transaction.
 
-After `ROLLBACK TRANSACTION AfterFirstTransfer`, the transaction is still open. We must still finish it with `COMMIT` or a full `ROLLBACK`.
+After `ROLLBACK TRAN AfterFirstTransfer`, the transaction is still open. We must still finish it with `COMMIT` or a full `ROLLBACK`.
 
 If we replaced the final `COMMIT` with a full `ROLLBACK`, both transfers would be undone; 6.3 shows this.
 
@@ -1243,7 +1245,7 @@ Steps 1 and 2 are the same as in 6.1; only Step 3 is different.
 **Step 1 – Start the transaction, make the first transfer, and mark a savepoint.**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 -- First transfer.
 UPDATE dbo.BankAccount
@@ -1254,7 +1256,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
-SAVE TRANSACTION AfterFirstTransfer;
+SAVE TRAN AfterFirstTransfer;
 ```
 
 Check the balances:
@@ -1299,7 +1301,7 @@ ORDER BY AccountID;
 **Step 3 – Roll back the whole transaction.** This time, use no savepoint name:
 
 ```sql
-ROLLBACK TRANSACTION; -- NEW: full rollback, no savepoint name
+ROLLBACK TRAN; -- NEW: full rollback, no savepoint name
 ```
 
 Check the balances:
@@ -1327,7 +1329,7 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 Both transfers are gone, and the transaction is over.
 
-Compare this with 6.1: there, `ROLLBACK TRANSACTION AfterFirstTransfer` undid only the second transfer, and the subsequent `COMMIT` kept the first one. Here, `ROLLBACK TRANSACTION` with no savepoint name is a **full** rollback: it undoes everything in the transaction, including the work recorded before the savepoint existed.
+Compare this with 6.1: there, `ROLLBACK TRAN AfterFirstTransfer` undid only the second transfer, and the subsequent `COMMIT` kept the first one. Here, `ROLLBACK TRAN` with no savepoint name is a **full** rollback: it undoes everything in the transaction, including the work recorded before the savepoint existed.
 
 A savepoint marks a point for a partial rollback. It does not create a boundary that a full rollback must respect. The number of savepoints inside a transaction has no effect on what a full `ROLLBACK` undoes.
 
@@ -1354,7 +1356,7 @@ The demo starts like 6.1, adds a third transfer with a second savepoint, rolls b
 ```sql
 SET XACT_ABORT ON;
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 -- First transfer.
 UPDATE dbo.BankAccount
@@ -1365,7 +1367,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
-SAVE TRANSACTION AfterFirstTransfer;
+SAVE TRAN AfterFirstTransfer;
 ```
 
 Check the balances:
@@ -1393,7 +1395,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 50.00
 WHERE AccountID = 2;
 
-SAVE TRANSACTION AfterSecondTransfer; -- NEW: a second savepoint
+SAVE TRAN AfterSecondTransfer; -- NEW: a second savepoint
 ```
 
 Check the balances:
@@ -1438,7 +1440,7 @@ ORDER BY AccountID;
 **Step 4 – Roll back to the first savepoint.**
 
 ```sql
-ROLLBACK TRANSACTION AfterFirstTransfer;
+ROLLBACK TRAN AfterFirstTransfer;
 ```
 
 Check the balances:
@@ -1470,7 +1472,7 @@ The second and third transfers are gone; the transaction is still open.
 
 ```sql
 -- AfterSecondTransfer was defined after AfterFirstTransfer.
-ROLLBACK TRANSACTION AfterSecondTransfer;
+ROLLBACK TRAN AfterSecondTransfer;
 ```
 
 The statement fails:
@@ -1508,9 +1510,9 @@ Even the first transfer is gone: the error ended the transaction with a full rol
 
 **Check your understanding**
 
-1. After `ROLLBACK TRANSACTION AfterFirstTransfer` in 6.1, what is `@@TRANCOUNT`, and what must you still do?
-2. A transaction contains a savepoint, and you run `ROLLBACK TRANSACTION` without a name. What is left of the work done before the savepoint?
-3. Why did `ROLLBACK TRANSACTION AfterSecondTransfer` fail in 6.4?
+1. After `ROLLBACK TRAN AfterFirstTransfer` in 6.1, what is `@@TRANCOUNT`, and what must you still do?
+2. A transaction contains a savepoint, and you run `ROLLBACK TRAN` without a name. What is left of the work done before the savepoint?
+3. Why did `ROLLBACK TRAN AfterSecondTransfer` fail in 6.4?
 4. At the end of 6.4, even the first transfer was gone. Why?
 
 <details>
@@ -1564,7 +1566,7 @@ ORDER BY NoteID;
 **Step 3 – Insert a note inside a transaction.**
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 INSERT INTO dbo.Note (NoteText)
 VALUES (N'This note will be rolled back');
@@ -1586,7 +1588,7 @@ ORDER BY NoteID;
 **Step 4 – Roll back.**
 
 ```sql
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 ```
 
 Check the notes:
@@ -1646,29 +1648,29 @@ This is one reason to keep a transaction focused on database work: do not send a
 
 | Statement | Effect on `@@TRANCOUNT` |
 |---|---|
-| `BEGIN TRANSACTION` | Adds `1` |
-| `COMMIT TRANSACTION` | Subtracts `1` |
-| Full `ROLLBACK TRANSACTION` | Resets it to `0` |
-| `SAVE TRANSACTION SavepointName` | No change |
-| `ROLLBACK TRANSACTION SavepointName` | No change |
+| `BEGIN TRAN` | Adds `1` |
+| `COMMIT TRAN` | Subtracts `1` |
+| Full `ROLLBACK TRAN` | Resets it to `0` |
+| `SAVE TRAN SavepointName` | No change |
+| `ROLLBACK TRAN SavepointName` | No change |
 
 ```sql
 SELECT @@TRANCOUNT AS BeforeBegin;       -- 0
 
-BEGIN TRANSACTION;
+BEGIN TRAN;
 SELECT @@TRANCOUNT AS AfterFirstBegin;   -- 1
 
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
     SELECT @@TRANCOUNT AS AfterSecondBegin; -- 2
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
     SELECT @@TRANCOUNT AS AfterInnerCommit; -- 1
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 SELECT @@TRANCOUNT AS AfterOuterCommit;  -- 0
 ```
 
-The savepoint rows were already visible in [6.1](#61-create-a-savepoint): `@@TRANCOUNT` stayed `1` after `SAVE TRANSACTION` and after `ROLLBACK TRANSACTION AfterFirstTransfer`, and dropped to `0` only at `COMMIT`.
+The savepoint rows were already visible in [6.1](#61-create-a-savepoint): `@@TRANCOUNT` stayed `1` after `SAVE TRAN` and after `ROLLBACK TRAN AfterFirstTransfer`, and dropped to `0` only at `COMMIT`.
 
 ## 8.2 An inner COMMIT does not independently commit
 
@@ -1689,9 +1691,9 @@ WHERE AccountID = 2;
 Run this complete example:
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     UPDATE dbo.BankAccount
     SET Balance = Balance - 100.00
@@ -1701,11 +1703,11 @@ BEGIN TRANSACTION;
     SET Balance = Balance + 100.00
     WHERE AccountID = 2;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 
     SELECT @@TRANCOUNT AS AfterInnerCommit; -- 1
 
-ROLLBACK TRANSACTION;
+ROLLBACK TRAN;
 
 SELECT AccountID, Balance
 FROM dbo.BankAccount
@@ -1721,11 +1723,11 @@ The inner `COMMIT` reduced the counter from `2` to `1`. The changes were still p
 ## 8.3 Full rollback is different
 
 ```sql
-BEGIN TRANSACTION;
-    BEGIN TRANSACTION;
+BEGIN TRAN;
+    BEGIN TRAN;
         SELECT @@TRANCOUNT AS BeforeRollback; -- 2
 
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
 SELECT @@TRANCOUNT AS AfterRollback; -- 0
 ```
@@ -1733,8 +1735,8 @@ SELECT @@TRANCOUNT AS AfterRollback; -- 0
 A full rollback ends the entire transaction, regardless of nesting depth. There is no remaining outer transaction to commit.
 
 > [!IMPORTANT]
-> **There is only one transaction.** `@@TRANCOUNT` counts how many times `BEGIN TRANSACTION` was called:
-> - an inner `BEGIN TRANSACTION` only raises the counter;
+> **There is only one transaction.** `@@TRANCOUNT` counts how many times `BEGIN TRAN` was called:
+> - an inner `BEGIN TRAN` only raises the counter;
 > - an inner `COMMIT` only lowers it — nothing is confirmed, and the locks stay;
 > - only the `COMMIT` that brings the counter to `0` confirms the transaction;
 > - a full `ROLLBACK` undoes everything and sets the counter to `0` at any depth.
@@ -1818,7 +1820,7 @@ The caller groups two calls:
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     EXEC dbo.usp_ChangeBalance
         @AccountID = 1, @Change = -100.00;
@@ -1826,11 +1828,11 @@ BEGIN TRY
     EXEC dbo.usp_ChangeBalance
         @AccountID = 2, @Change = 100.00;
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -1848,7 +1850,7 @@ The helper participates in the caller's transaction without starting its own. Th
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION;
+    BEGIN TRAN;
 
     EXEC dbo.usp_ChangeBalance
         @AccountID = 1, @Change = -100.00;
@@ -1856,11 +1858,11 @@ BEGIN TRY
     EXEC dbo.usp_ChangeBalance
         @AccountID = 999, @Change = 100.00; -- NEW: account does not exist
 
-    COMMIT TRANSACTION;
+    COMMIT TRAN;
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0
-        ROLLBACK TRANSACTION;
+        ROLLBACK TRAN;
 
     THROW;
 END CATCH;
@@ -1897,7 +1899,7 @@ WHERE AccountID = 2;
 Then run this complete block:
 
 ```sql
-BEGIN TRANSACTION; -- count: 0 -> 1
+BEGIN TRAN; -- count: 0 -> 1
 
 EXEC dbo.usp_TransferFunds
     @SourceAccountID = 1,
@@ -1912,7 +1914,7 @@ SELECT AccountID, Balance AS InsideOuterTransaction
 FROM dbo.BankAccount
 ORDER BY AccountID;
 
-ROLLBACK TRANSACTION; -- count: 1 -> 0
+ROLLBACK TRAN; -- count: 1 -> 0
 
 SELECT AccountID, Balance AS AfterOuterRollback
 FROM dbo.BankAccount
@@ -1927,9 +1929,9 @@ The procedure returned successfully, but its inner `COMMIT` did not independentl
 sequenceDiagram
     participant C as Caller
     participant P as usp_TransferFunds
-    Note over C: BEGIN TRANSACTION<br>@@TRANCOUNT 0 → 1
+    Note over C: BEGIN TRAN<br>@@TRANCOUNT 0 → 1
     C->>P: EXEC
-    Note over P: BEGIN TRANSACTION<br>@@TRANCOUNT 1 → 2
+    Note over P: BEGIN TRAN<br>@@TRANCOUNT 1 → 2
     Note over P: withdrawal and deposit
     Note over P: COMMIT<br>@@TRANCOUNT 2 → 1<br>nothing is confirmed yet
     P-->>C: returns successfully
@@ -1952,7 +1954,7 @@ The balances are still `1000.00` and `500.00` after 9.3, so no reset is needed.
 SET XACT_ABORT ON;
 
 BEGIN TRY
-    BEGIN TRANSACTION; -- count: 0 -> 1
+    BEGIN TRAN; -- count: 0 -> 1
 
     -- Earlier work belonging to the caller.
     UPDATE dbo.BankAccount
@@ -1966,11 +1968,11 @@ BEGIN TRY
         @DestinationAccountID = 999,
         @Amount = 100.00;
 
-    COMMIT TRANSACTION; -- never reached
+    COMMIT TRAN; -- never reached
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0          -- count is already 0,
-        ROLLBACK TRANSACTION;   -- so this is skipped
+        ROLLBACK TRAN;          -- so this is skipped
 
     THROW;                      -- passes on error 50014
 END CATCH;
@@ -1991,10 +1993,10 @@ sequenceDiagram
     participant C as Caller
     participant P as usp_TransferFunds
     participant A as Account 1
-    Note over C: BEGIN TRANSACTION<br>@@TRANCOUNT 0 → 1
+    Note over C: BEGIN TRAN<br>@@TRANCOUNT 0 → 1
     C->>A: UPDATE name (the caller's own work)
     C->>P: EXEC (destination 999)
-    Note over P: BEGIN TRANSACTION<br>@@TRANCOUNT 1 → 2
+    Note over P: BEGIN TRAN<br>@@TRANCOUNT 1 → 2
     P->>A: UPDATE balance − 100.00
     Note over P: destination not found<br>THROW 50014
     rect rgb(248, 215, 218)
@@ -2007,11 +2009,11 @@ sequenceDiagram
 
 Step by step:
 
-1. **Inside the procedure**, `THROW 50014` sends execution to the procedure's `CATCH`. There, `@@TRANCOUNT` is `2`, and `ROLLBACK TRANSACTION` sets it to `0`. A full rollback undoes everything since the **first** `BEGIN TRANSACTION` — the caller's — so the rename is undone together with the withdrawal.
+1. **Inside the procedure**, `THROW 50014` sends execution to the procedure's `CATCH`. There, `@@TRANCOUNT` is `2`, and `ROLLBACK TRAN` sets it to `0`. A full rollback undoes everything since the **first** `BEGIN TRAN` — the caller's — so the rename is undone together with the withdrawal.
 2. The procedure passes error `50014` on with `THROW;`.
 3. **In the caller**, `CATCH` finds `@@TRANCOUNT` already at `0`. The `IF @@TRANCOUNT > 0` check skips the `ROLLBACK`, and `THROW;` passes error `50014` on.
 
-Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Without it, the caller's `ROLLBACK` would fail with error 3903 (*"The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION"*). With `SET XACT_ABORT ON`, that error ends the batch before `THROW` runs, so the caller would see only error 3903 and never learn the real reason, error `50014`.
+Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Without it, the caller's `ROLLBACK` would fail with error 3903 (*"The ROLLBACK TRAN request has no corresponding BEGIN TRAN"*). With `SET XACT_ABORT ON`, that error ends the batch before `THROW` runs, so the caller would see only error 3903 and never learn the real reason, error `50014`.
 
 **A procedure's full `ROLLBACK` is not limited to the statements inside that procedure. It ends the entire current transaction.** For this lab's transfer procedure, a failure means the complete enclosing operation fails. A caller must not continue toward a commit after that failure.
 
@@ -2105,7 +2107,7 @@ A database has at least one data file and one log file. Common extensions are `.
 What does SQL Server actually write into the log? Take the familiar transfer of `200.00` from account A to account B:
 
 ```sql
-BEGIN TRANSACTION;
+BEGIN TRAN;
 
 UPDATE dbo.BankAccount
 SET Balance = Balance - 200.00
@@ -2115,7 +2117,7 @@ UPDATE dbo.BankAccount
 SET Balance = Balance + 200.00
 WHERE AccountID = 2;
 
-COMMIT TRANSACTION;
+COMMIT TRAN;
 ```
 
 Each statement adds a record to the log, in the order the statements run. Call this transaction T1. In simplified form, its log looks like this:
@@ -2380,7 +2382,7 @@ The transaction log does not replace backups. A log stored on a failed device ca
 | Mistake | Why it matters | Better approach |
 |---|---|---|
 | Assuming one procedure call is one transaction | Its statements can commit separately | Define an explicit transaction where needed |
-| Using `BEGIN/END` as if it were a transaction | It only groups code | Use `BEGIN TRANSACTION` |
+| Using `BEGIN/END` as if it were a transaction | It only groups code | Use `BEGIN TRAN` |
 | Assuming every SQL error rolls back everything | Some errors affect only a statement | Use a clear transaction and error-handling pattern |
 | Treating zero affected rows as automatic failure | SQL Server may report successful execution | Check `@@ROWCOUNT` and raise an error when required |
 | Reading `@@ROWCOUNT` after unrelated statements | Its value may have changed | Check it immediately after the relevant operation |
@@ -2407,7 +2409,7 @@ These questions connect the sections of the lab.
 <details>
 <summary>Show answers</summary>
 
-1. `BEGIN TRANSACTION`/`COMMIT` set the boundary; `ROLLBACK` in `CATCH` protects the data; `THROW` informs the caller; `@@ROWCOUNT` with `THROW` and your own number turns a business failure into an error; `SET XACT_ABORT ON` covers a cancel or timeout that never reaches `CATCH`.
+1. `BEGIN TRAN`/`COMMIT` set the boundary; `ROLLBACK` in `CATCH` protects the data; `THROW` informs the caller; `@@ROWCOUNT` with `THROW` and your own number turns a business failure into an error; `SET XACT_ABORT ON` covers a cancel or timeout that never reaches `CATCH`.
 2. Without a transaction, the deposit stays after the withdrawal fails (1.3). Without `@@ROWCOUNT`, a transfer to a missing account commits (4.1). Without `XACT_ABORT`, a cancelled query leaves the transaction open (3.3).
 3. Its `COMMIT` confirms nothing, so the caller's rollback undoes the transfer (9.3). Its `ROLLBACK` undoes the caller's own earlier work (9.4).
 4. A full `ROLLBACK` sets the count to `0` and ends the transaction. A rollback to a savepoint does not change the count, and the transaction stays open. An inner `COMMIT` lowers the count by `1` and ends nothing.

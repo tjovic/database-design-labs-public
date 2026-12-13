@@ -290,7 +290,9 @@ SET Balance = 500.00
 WHERE AccountID = 2;
 ```
 
-Predict the two balances after `COMMIT` before you run this. Then run the transfer:
+Predict the two balances after `COMMIT` before you run the steps. Run them one after another, in the same window.
+
+**Step 1 – Start the transaction and make both changes.**
 
 ```sql
 BEGIN TRAN;
@@ -302,15 +304,48 @@ WHERE AccountID = 1;
 UPDATE dbo.BankAccount
 SET Balance = Balance + 200.00
 WHERE AccountID = 2;
+```
 
+The transaction is now open. Check it:
+
+```sql
+SELECT @@TRANCOUNT AS OpenTransactionCount;
+```
+
+| OpenTransactionCount |
+|---:|
+| 1 |
+
+`@@TRANCOUNT` returns the number of open transactions in the current session. `BEGIN TRAN` raised it from `0` to `1`. The two changes are made, but not yet confirmed.
+
+**Step 2 – Confirm the transaction.**
+
+```sql
 COMMIT TRAN;
+```
 
+Check the open transactions:
+
+```sql
+SELECT @@TRANCOUNT AS OpenTransactionCount;
+```
+
+| OpenTransactionCount |
+|---:|
+| 0 |
+
+`COMMIT` confirmed the changes and closed the transaction. Check the balances:
+
+```sql
 SELECT AccountID, AccountName, Balance
 FROM dbo.BankAccount
 ORDER BY AccountID;
 ```
 
-Expected balances are `800.00` and `700.00`.
+| AccountID | AccountName | Balance |
+|---|---|---:|
+| 1 | Account A | 800.00 |
+| 2 | Account B | 700.00 |
 
 ## 2.3 Undo a transfer
 
@@ -421,7 +456,7 @@ FROM dbo.BankAccount
 ORDER BY AccountID;
 ```
 
-`@@TRANCOUNT` returns the number of open transactions in the current session; `0` means none (Section 8 looks at it in detail). In the examples of this section the count in `CATCH` is always `1`. The check matters when something has already ended the transaction before `CATCH` runs — you will see such a case in 9.4. A `ROLLBACK` without an open transaction would raise a second error and hide the original one.
+As you saw in 2.2, `@@TRANCOUNT` returns the number of open transactions in the current session; `0` means none (Section 8 looks at it in detail). In the examples of this section the count in `CATCH` is always `1`. The check matters when something has already ended the transaction before `CATCH` runs — you will see such a case in 9.4. A `ROLLBACK` without an open transaction would raise a second error and hide the original one.
 
 The balances are `1000.00` and `500.00`. The deposit to Account A succeeded at first, but the handler rolled it back when the withdrawal failed. No money was created: the **data** is correct.
 

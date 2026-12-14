@@ -2137,24 +2137,7 @@ The answer is the **transaction log**.
 
 SQL Server keeps both data pages and log records in memory, and writes them to separate files. Follow one change:
 
-```mermaid
-flowchart TB
-    U["UPDATE changes a page in memory<br/>and describes the change in a log record"]
-    subgraph RAM["RAM - contents can be lost in a crash"]
-        LB["Log buffer: log records"]
-        BP["Buffer pool: data pages"]
-    end
-    subgraph DISK["Durable storage"]
-        LF["Log file (.ldf)"]
-        DF["Data files (.mdf, .ndf)"]
-    end
-    U --> LB
-    U --> BP
-    LB -->|"① FIRST: flush log records"| LF
-    BP -->|"② LATER: write the modified page"| DF
-    classDef first fill:#d4edda,stroke:#2e7d32,color:#000
-    class LB,LF first
-```
+![An UPDATE changes a page in the buffer pool and writes a log record to the log buffer, both in memory. First, the log records are flushed to the log file; later, the modified page is written to the data file.](../images/lab09/log-first-data-later.svg)
 
 The numbers show the order: the log records reach durable storage **first**; the modified data page may follow **later**. Section 10.3 states the exact rule.
 

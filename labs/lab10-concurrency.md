@@ -4,28 +4,28 @@
 
 Lab 9 treated every transaction as if it were the only one running. In the real world, many sessions read and write the same database at the same time. What happens when two of them touch the same row within a few milliseconds of each other?
 
-Consider two airline sellers booking seats on the same flight at the same moment. Each one reads the number of free seats, subtracts the seats the customer wants, and writes the result back:
+Consider two withdrawals from the same account at the same moment: a customer takes `200.00` from an ATM while a card payment of `300.00` is processed. Each one reads the balance, subtracts its amount, and writes the result back:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant S1 as Seller 1
-    participant F as Flight OU 660
-    participant S2 as Seller 2
-    Note over F: free seats = 20
-    F-->>S1: reads 20
-    F-->>S2: reads 20
-    S1->>F: books 3, writes 20 - 3
-    Note over F: free seats = 17
+    participant W1 as Withdrawal 1 (ATM)
+    participant R as Account 1
+    participant W2 as Withdrawal 2 (card)
+    Note over R: balance = 1000.00
+    R-->>W1: reads 1000.00
+    R-->>W2: reads 1000.00
+    W1->>R: withdraws 200.00, writes 1000.00 − 200.00
+    Note over R: balance = 800.00
     rect rgb(248, 215, 218)
-    S2->>F: books 1, writes 20 - 1
-    Note over S1,S2: free seats = 19 — Seller 1's booking is lost
+    W2->>R: withdraws 300.00, writes 1000.00 − 300.00
+    Note over W1,W2: balance = 700.00 — Withdrawal 1 is lost
     end
 ```
 
-Four seats were sold, but the flight still shows 19 free seats. Both sellers did their job correctly, and both changes were saved — yet the first booking has disappeared, overwritten by the second seller, who was still working with the old value 20. This is a **lost update**. (The flight is only an illustration; the demos in this lab use bank accounts.)
+`500.00` was withdrawn, but the balance shows `700.00`. Both withdrawals did their job correctly, and both changes were saved — yet the first withdrawal has disappeared, overwritten by the second one, which was still working with the old balance `1000.00`. This is a **lost update**.
 
-A lost update is one way two sessions can interfere with each other. In this lab you will reproduce three more — the ones the isolation levels are defined by — fix each one with a stronger isolation level, and then look under the hood at how SQL Server enforces that with locks. At the end, we return to the two sellers.
+A lost update is one way two sessions can interfere with each other. In this lab you will reproduce three more — the ones the isolation levels are defined by — fix each one with a stronger isolation level, and then look under the hood at how SQL Server enforces that with locks. At the end, we return to the two withdrawals and reproduce the lost update ourselves.
 
 > [!IMPORTANT]
 > **Core idea:** An isolation level is a deliberate trade-off between correctness and concurrency. Stronger isolation prevents more surprises but makes sessions wait for each other longer. There is no setting that is simply "best" — only the right one for a given workload.
@@ -1024,91 +1024,245 @@ UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 | Treating a deadlock as a bug | Error 1205 means SQL Server broke the cycle on purpose | Access rows in the same order; retry the transaction that was rolled back | 7 |
 | Reading a value, then writing a new value calculated in the application | A lost update | Let one `UPDATE` do the calculation | 8.2 |
 
-## 8.2 Back to the two sellers
+## 8.2 Back to the two withdrawals
 
-Back to the opening question. Two sellers book seats on the same flight. Each one reads the free seats, calculates the new value in the application, and writes it back — two separate statements:
+Back to the opening question. Two withdrawals from account 1 run at the same time: Session A withdraws `200.00`, Session B withdraws `300.00`. The balance starts at `1000.00`, so the correct result is `500.00`.
+
+### Step 1 – Read, calculate, write: the lost update
+
+Each withdrawal works the way many applications do: read the balance, calculate the new value in the application, write it back. Both sessions use the default `READ COMMITTED`.
+
+**Session A** (reads the balance):
 
 ```sql
--- Seller 1 books 3 seats (Seller 2 does the same with 1 seat)
-SELECT FreeSeats FROM dbo.Flight WHERE FlightNo = 'OU 660';     -- 20
--- the application calculates 20 - 3 = 17
-UPDATE dbo.Flight SET FreeSeats = 17 WHERE FlightNo = 'OU 660';
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+
+SELECT Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+-- 1000.00
 ```
 
-(`dbo.Flight` is only an illustration; it is not part of this lab's database.)
+**Session B** (reads the balance):
 
-What do the tools from this lab do with that pattern?
+```sql
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-- **`READ COMMITTED`** — each seller's **S** lock is released right after the `SELECT`, so both read `20` and both `UPDATE`s go through. The booking is lost, exactly as in the opening.
-- **`REPEATABLE READ`** — both sellers keep their **S** lock on the row. To write, each one needs an **X** lock and waits for the other's **S** lock — a deadlock, as in Section 7, but on a single row. SQL Server rolls one seller back with error 1205, and that seller must book again. Nothing is lost silently, but one booking fails.
-- **One statement** — let the database do the calculation:
+SELECT Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+-- 1000.00
+```
 
-   ```sql
-   UPDATE dbo.Flight
-   SET FreeSeats = FreeSeats - 3   -- read and write in one step
-   WHERE FlightNo = 'OU 660';
-   ```
+**Session A** (the application calculated 1000.00 − 200.00):
 
-   There is no separate `SELECT`, so nobody works with an old value. The `UPDATE` takes an **X** lock before it reads the row; the second seller's `UPDATE` waits for that lock, then subtracts its 1 from the committed `17`. Both bookings count — with no deadlock, at the default `READ COMMITTED`.
+```sql
+UPDATE dbo.BankAccount
+SET Balance = 800.00
+WHERE AccountID = 1;
+```
 
-The last two cases side by side (the first one is the diagram at the start of the lab):
+**Session B** (the application calculated 1000.00 − 300.00):
+
+```sql
+UPDATE dbo.BankAccount
+SET Balance = 700.00
+WHERE AccountID = 1;
+```
+
+Check the balance in either session:
+
+```sql
+SELECT AccountID, Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+```
+
+| AccountID | Balance |
+|---:|---:|
+| 1 | 700.00 |
+
+The withdrawal of Session A is lost, exactly as in the opening. Nothing blocked and nothing failed: under `READ COMMITTED`, each **S** lock was released right after its `SELECT`, so both sessions read `1000.00`.
+
+Reset the balance:
+
+```sql
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+```
+
+### Step 2 – A stronger isolation level: a deadlock
+
+Does `REPEATABLE READ` help? It keeps the **S** lock until the end of the transaction (6.1), so the two reads must be inside a transaction.
+
+**Session A**:
+
+```sql
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;  -- NEW
+BEGIN TRAN;
+
+SELECT Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+-- 1000.00, the S lock is kept
+```
+
+**Session B**:
+
+```sql
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;  -- NEW
+BEGIN TRAN;
+
+SELECT Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+-- 1000.00, the S lock is kept
+```
+
+Two **S** locks on the same row are compatible (1.3), so both reads succeed.
+
+**Session A**:
+
+```sql
+UPDATE dbo.BankAccount
+SET Balance = 800.00
+WHERE AccountID = 1;
+-- Blocks: needs an X lock, but Session B holds an S lock.
+```
+
+**Session B**:
+
+```sql
+UPDATE dbo.BankAccount
+SET Balance = 700.00
+WHERE AccountID = 1;
+-- Needs an X lock, but Session A holds an S lock.
+```
+
+Each session waits for the other's **S** lock: a deadlock, as in Section 7, but on a single row. Within a few seconds, one window shows `Msg 1205`, and the other session's `UPDATE` completes. Finish the surviving session:
+
+```sql
+COMMIT TRAN;
+```
+
+The balance is now `800.00` or `700.00`, depending on which session survived. Nothing was lost silently: the victim's withdrawal was rolled back, and the application must run it again. When it does, it reads the new balance.
+
+Reset the balance and the isolation level, in **both** sessions:
+
+```sql
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;  -- one session is enough
+
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+```
+
+### Step 3 – One statement: both withdrawals count
+
+Let the database do the calculation, in the same statement that writes the value. Session A keeps its transaction open, so that we can see Session B wait.
+
+**Session A**:
+
+```sql
+BEGIN TRAN;
+
+UPDATE dbo.BankAccount
+SET Balance = Balance - 200.00   -- NEW: read and write in one step
+WHERE AccountID = 1;
+```
+
+**Session B**:
+
+```sql
+UPDATE dbo.BankAccount
+SET Balance = Balance - 300.00
+WHERE AccountID = 1;
+-- Blocks: waits for Session A's X lock.
+```
+
+**Session A**:
+
+```sql
+COMMIT TRAN;
+```
+
+Session B's `UPDATE` now completes. Check the balance:
+
+```sql
+SELECT AccountID, Balance
+FROM dbo.BankAccount
+WHERE AccountID = 1;
+```
+
+| AccountID | Balance |
+|---:|---:|
+| 1 | 500.00 |
+
+Both withdrawals count. There is no separate `SELECT`, so nobody works with an old value. The `UPDATE` takes an **X** lock before it reads the row, so Session B waits and then subtracts its `300.00` from the committed `800.00` — with no deadlock, at the default `READ COMMITTED`.
+
+This is why every transfer in Lab 9 was written as `SET Balance = Balance - …`.
+
+Steps 2 and 3 side by side (Step 1 is the diagram at the start of the lab):
 
 ```mermaid
 sequenceDiagram
-    participant S1 as Seller 1
-    participant F as Flight OU 660
-    participant S2 as Seller 2
+    participant A as Session A (−200.00)
+    participant R as Account 1
+    participant B as Session B (−300.00)
     rect rgb(248, 215, 218)
-    Note over S1,S2: REPEATABLE READ
-    S1->>F: SELECT — S lock kept
-    F-->>S1: 20
-    S2->>F: SELECT — S lock kept
-    F-->>S2: 20
-    S1->>F: UPDATE to 17 — needs X lock
-    activate S1
-    Note left of S1: ⏳ waits for Seller 2's S lock
-    S2->>F: UPDATE to 19 — needs X lock
-    Note over S1,S2: deadlock — Seller 2 is rolled back (error 1205)
-    F-->>S1: UPDATE completes — free seats = 17
-    deactivate S1
+    Note over A,B: Step 2 – REPEATABLE READ
+    A->>R: SELECT — S lock kept
+    R-->>A: 1000.00
+    B->>R: SELECT — S lock kept
+    R-->>B: 1000.00
+    A->>R: UPDATE to 800.00 — needs X lock
+    activate A
+    Note left of A: ⏳ waits for Session B's S lock
+    B->>R: UPDATE to 700.00 — needs X lock
+    Note over A,B: deadlock — e.g. Session B is rolled back (Msg 1205)
+    R-->>A: UPDATE completes — balance = 800.00
+    deactivate A
     end
     rect rgb(212, 237, 218)
-    Note over S1,S2: One statement
-    S1->>F: UPDATE FreeSeats = FreeSeats - 3 — X lock
-    S2->>F: UPDATE FreeSeats = FreeSeats - 1 — needs X lock
-    activate S2
-    Note right of S2: ⏳ waiting
-    S1->>F: COMMIT
-    F-->>S2: subtracts from 17 — free seats = 16
-    deactivate S2
+    Note over A,B: Step 3 – One statement
+    A->>R: UPDATE Balance = Balance − 200.00 — X lock
+    B->>R: UPDATE Balance = Balance − 300.00 — needs X lock
+    activate B
+    Note right of B: ⏳ waiting
+    A->>R: COMMIT
+    R-->>B: subtracts from 800.00 — balance = 500.00
+    deactivate B
     end
 ```
 
 The isolation level is not the only tool: how a statement is written decides which locks it takes and how long it holds them.
 
+Reset the balance:
+
+```sql
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+```
+
 ## 8.3 Final questions
 
 1. Name the three concurrency problems in order of which isolation level first prevents each.
 2. What table explains every blocking moment demonstrated in Part A, and what decides how long the blocking lasts?
-3. In Section 7, the deadlock needed two rows. Why could the two sellers under `REPEATABLE READ` in Section 8.2 deadlock on a single row?
-4. The one-statement `UPDATE` in Section 8.2 prevents the lost update, but a seller can still sell 3 seats when only 2 are left. Change the statement so that it books only when enough seats are free. How does the application know whether the booking succeeded?
+3. In Section 7, the deadlock needed two rows. Why could the two withdrawals under `REPEATABLE READ` in Section 8.2 deadlock on a single row?
+4. The one-statement `UPDATE` in Section 8.2 prevents the lost update, but it would also withdraw `300.00` from an account that holds only `200.00` — only the `CHECK` constraint stops it, with a technical error. Change the statement so that it withdraws only when the balance is high enough. How does the application know whether the withdrawal succeeded?
 
 <details>
 <summary>Show answers</summary>
 
 1. Dirty read (`READ COMMITTED`), non-repeatable read (`REPEATABLE READ`), phantom (`SERIALIZABLE`).
 2. The shared/exclusive lock compatibility table (Section 1.3). How long a lock lives (Section 6.1): **X** locks until the transaction ends, **S** locks depending on the isolation level.
-3. Both sellers held an **S** lock on the same row until the end of the transaction (Section 6.1). Each then needed an **X** lock, which is incompatible with the other's **S** lock (Section 1.3). Each waited for the other — the same cycle as in Section 7, on one row.
+3. Both sessions held an **S** lock on the same row until the end of the transaction (Section 6.1). Each then needed an **X** lock, which is incompatible with the other's **S** lock (Section 1.3). Each waited for the other — the same cycle as in Section 7, on one row.
 4. Put the check in the same statement:
 
    ```sql
-   UPDATE dbo.Flight
-   SET FreeSeats = FreeSeats - 3
-   WHERE FlightNo = 'OU 660'
-     AND FreeSeats >= 3;
+   UPDATE dbo.BankAccount
+   SET Balance = Balance - 300.00
+   WHERE AccountID = 1
+     AND Balance >= 300.00;
    ```
 
-   If `@@ROWCOUNT` is `0`, there were not enough seats and nothing changed. The check and the booking happen in one step under the same **X** lock, so no other seller can take the last seats in between.
+   If `@@ROWCOUNT` is `0`, the balance was too low and nothing changed. The check and the withdrawal happen in one step under the same **X** lock, so no other session can withdraw the money in between. This is the pattern from [Lab 9, Section 4.3](lab09-transactions.md#43-detect-insufficient-funds-in-the-update).
 
 </details>
 

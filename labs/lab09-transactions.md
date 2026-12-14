@@ -318,6 +318,9 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 `@@TRANCOUNT` returns the number of open transactions in the current session. `BEGIN TRAN` raised it from `0` to `1`. The two changes are made, but not yet confirmed.
 
+> [!NOTE]
+> **`@` or `@@`?** A name with one `@` (`@Amount`) is a variable you declare and set yourself. A name with two `@@` (`@@TRANCOUNT`, `@@ROWCOUNT`) is a **system function**: SQL Server sets its value, and you can only read it. Older documentation calls these "global variables", but the value is not global. Each session has its own `@@TRANCOUNT`, so you only see your own open transactions.
+
 **Step 2 – Confirm the transaction.**
 
 ```sql

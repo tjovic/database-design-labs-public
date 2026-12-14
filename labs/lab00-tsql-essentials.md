@@ -1489,7 +1489,9 @@ This tells us that the `UPDATE` statement affected 5 rows.
 
 ### `@@ROWCOUNT`
 
-SQL Server also makes the number of rows affected by the previous statement available through the system variable `@@ROWCOUNT`.
+SQL Server also makes the number of rows affected by the previous statement available through `@@ROWCOUNT`.
+
+Names that start with `@@` are **system functions**: SQL Server sets their value, and you can only read it. A name with a single `@` is a variable you declare yourself. The value belongs to your session.
 
 For example:
 

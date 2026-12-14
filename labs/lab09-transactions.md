@@ -1198,16 +1198,16 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 The second transfer is gone, the first one is still there — and the transaction is **still open**. A rollback to a savepoint does not end the transaction.
 
-On a timeline, the savepoint is a point in time. The rollback undoes everything after it and keeps everything before it:
+On a timeline, the savepoint is a point in time. `ROLLBACK TRAN AfterFirstTransfer` goes back to that point: everything after it is undone, everything before it is kept.
 
 ```text
-time ──────────────────────────────────────────────────────────────►
-  BEGIN TRAN      Transfer 1      SAVE TRAN       Transfer 2
-                  A −100.00       AfterFirst-     A −50.00
-                  B +100.00       Transfer        B +50.00
-  ├───────────────────────────────────┼─────────────────────────┤
-                  kept                │ undone by ROLLBACK TRAN
-                                      │ AfterFirstTransfer
+time ───────────────────────────────────────────────────────────────────────────►
+  BEGIN TRAN      Transfer 1      SAVE TRAN       Transfer 2      ROLLBACK TRAN
+                  A −100.00       AfterFirst-     A −50.00        AfterFirst-
+                  B +100.00       Transfer        B +50.00        Transfer
+  ├───────────────────────────────────┼───────────────────────────────┤
+                                      ◄───────────────────────────────┘
+                  kept                  undone
 ```
 
 **Step 4 – Commit.**
@@ -1510,14 +1510,16 @@ Msg 6401: Cannot roll back AfterSecondTransfer. No transaction or savepoint of t
 Rolling back to `AfterFirstTransfer` in Step 4 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
 
 ```text
-time ──────────────────────────────────────────────────────────────────────────────────►
-  BEGIN TRAN    Transfer 1    SAVE TRAN     Transfer 2    SAVE TRAN     Transfer 3
-                A −100.00     AfterFirst-   A −50.00      AfterSecond-  A −25.00
-                B +100.00     Transfer      B +50.00      Transfer      B +25.00
-  ├───────────────────────────────┼─────────────────────────────────────────────────┤
-                kept              │ undone by ROLLBACK TRAN AfterFirstTransfer,
-                                  │ including the savepoint AfterSecondTransfer
+time ─────────────────────────────────────────────────────────────────────────────────────────►
+  BEGIN TRAN   Transfer 1   SAVE TRAN    Transfer 2   SAVE TRAN    Transfer 3   ROLLBACK TRAN
+               A −100.00    AfterFirst-  A −50.00     AfterSecond- A −25.00     AfterFirst-
+               B +100.00    Transfer     B +50.00     Transfer     B +25.00     Transfer
+  ├─────────────────────────────┼───────────────────────────────────────────────────┤
+                                ◄───────────────────────────────────────────────────┘
+               kept               undone
 ```
+
+The savepoint `AfterSecondTransfer` lies in the undone part, so it is removed as well.
 
 The error affects only this statement. Check the open transactions:
 

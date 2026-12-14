@@ -1079,24 +1079,7 @@ Parts A and B cover what you need to write a correct transaction. Part C looks a
 
 A full `ROLLBACK` undoes the complete transaction. Sometimes we want to undo only the work done after a particular point.
 
-A **savepoint** is a named marker inside an open transaction. The examples in this section build up to the following picture:
-
-```mermaid
-flowchart LR
-    subgraph FULL["Full ROLLBACK TRAN: undoes everything"]
-        direction LR
-        B["BEGIN<br/>TRANSACTION"] --> T1["Transfer 1<br/>100.00"]
-        T1 --> S1(["SAVE<br/>AfterFirstTransfer"])
-        S1 --> PART
-        subgraph PART["ROLLBACK TRAN AfterFirstTransfer: undoes only this part"]
-            direction LR
-            T2["Transfer 2<br/>50.00"] --> S2(["SAVE<br/>AfterSecondTransfer"])
-            S2 --> T3["Transfer 3<br/>25.00"]
-        end
-    end
-```
-
-Rolling back to `AfterFirstTransfer` also discards the later savepoint `AfterSecondTransfer` (6.4). A full rollback ignores savepoints (6.3).
+A **savepoint** is a named marker inside an open transaction. Later, we can roll back to that marker: everything done after it is undone, and everything done before it is kept.
 
 ## 6.1 Create a savepoint
 
@@ -1214,6 +1197,18 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 | 1 |
 
 The second transfer is gone, the first one is still there — and the transaction is **still open**. A rollback to a savepoint does not end the transaction.
+
+On a timeline, the savepoint is a point in time. The rollback undoes everything after it and keeps everything before it:
+
+```text
+time ──────────────────────────────────────────────────────────────►
+  BEGIN TRAN      Transfer 1      SAVE TRAN       Transfer 2
+                  A −100.00       AfterFirst-     A −50.00
+                  B +100.00       Transfer        B +50.00
+  ├───────────────────────────────────┼─────────────────────────┤
+                  kept                │ undone by ROLLBACK TRAN
+                                      │ AfterFirstTransfer
+```
 
 **Step 4 – Commit.**
 
@@ -1513,6 +1508,16 @@ Msg 6401: Cannot roll back AfterSecondTransfer. No transaction or savepoint of t
 ```
 
 Rolling back to `AfterFirstTransfer` in Step 4 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
+
+```text
+time ──────────────────────────────────────────────────────────────────────────────────►
+  BEGIN TRAN    Transfer 1    SAVE TRAN     Transfer 2    SAVE TRAN     Transfer 3
+                A −100.00     AfterFirst-   A −50.00      AfterSecond-  A −25.00
+                B +100.00     Transfer      B +50.00      Transfer      B +25.00
+  ├───────────────────────────────┼─────────────────────────────────────────────────┤
+                kept              │ undone by ROLLBACK TRAN AfterFirstTransfer,
+                                  │ including the savepoint AfterSecondTransfer
+```
 
 The error affects only this statement. Check the open transactions:
 

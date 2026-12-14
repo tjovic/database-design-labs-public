@@ -2121,7 +2121,7 @@ Parts A–C showed how to write transactions. Part D explains how SQL Server kee
 # Section 10 – How SQL Server Keeps A and D: the Transaction Log
 
 > [!NOTE]
-> **Theory section.** Nothing here changes how you write a transaction. The only code to run is the optional look into the real log at the end of 10.2. Sections 10.1–10.5 are the core ideas; 10.6–10.9 are optional depth.
+> **Theory section.** Nothing here changes how you write a transaction. The only code to run is in two optional parts: the real log at the end of 10.2 and a dirty page at the end of 10.3. Sections 10.1–10.5 are the core ideas; 10.6–10.9 are optional depth.
 
 Sections 1–9 relied on two of the ACID promises from 1.4: **atomicity** (`ROLLBACK` undoes everything) and **durability** (`COMMIT` is permanent). This section explains how SQL Server keeps them, even if the server stops unexpectedly.
 
@@ -2282,6 +2282,88 @@ Data file                        page A may be written         COMMIT OK to clie
 > **COMMIT does not have to write every changed data page immediately.** The durable log provides the information needed to recover the confirmed operation.
 >
 > Conversely, finding a change in a data file does not prove that its transaction committed.
+
+### Optional: see a dirty page after COMMIT
+
+The view `sys.dm_os_buffer_descriptors` lists the pages in the buffer pool. Its column `is_modified` is `1` for a **dirty page**: changed in memory, not yet written to its data file.
+
+**Step 1 – Start with a clean page.** `CHECKPOINT` writes the dirty pages of the current database to its data file (10.7):
+
+```sql
+CHECKPOINT;
+
+SELECT bd.page_id, bd.is_modified
+FROM sys.dm_os_buffer_descriptors AS bd
+JOIN sys.allocation_units AS au
+    ON au.allocation_unit_id = bd.allocation_unit_id
+JOIN sys.partitions AS p
+    ON p.hobt_id = au.container_id
+WHERE bd.database_id = DB_ID()
+  AND p.object_id = OBJECT_ID(N'dbo.BankAccount')
+  AND bd.page_type = 'DATA_PAGE';
+```
+
+| page_id | is_modified |
+|---:|---:|
+| 248 | 0 |
+
+The page number on your server may differ. `0` means the page in memory and the page in the data file are the same.
+
+**Step 2 – Commit a transfer and check the page immediately.**
+
+```sql
+BEGIN TRAN;
+
+UPDATE dbo.BankAccount
+SET Balance = Balance - 200.00
+WHERE AccountID = 1;
+
+UPDATE dbo.BankAccount
+SET Balance = Balance + 200.00
+WHERE AccountID = 2;
+
+COMMIT TRAN;
+
+SELECT bd.page_id, bd.is_modified
+FROM sys.dm_os_buffer_descriptors AS bd
+JOIN sys.allocation_units AS au
+    ON au.allocation_unit_id = bd.allocation_unit_id
+JOIN sys.partitions AS p
+    ON p.hobt_id = au.container_id
+WHERE bd.database_id = DB_ID()
+  AND p.object_id = OBJECT_ID(N'dbo.BankAccount')
+  AND bd.page_type = 'DATA_PAGE';
+```
+
+| page_id | is_modified |
+|---:|---:|
+| 248 | **1** |
+
+The transaction is committed, but the page with the new balances is still only in memory. 10.2 showed that the commit record is already in the log. SQL Server confirmed the commit because of the log, not because of the data file: this is rule 2 above.
+
+SQL Server also writes dirty pages in the background, about once a minute by default. If you see `0` here, run Step 2 again and check immediately.
+
+**Step 3 – Write the page.**
+
+```sql
+CHECKPOINT;
+
+SELECT bd.page_id, bd.is_modified
+FROM sys.dm_os_buffer_descriptors AS bd
+JOIN sys.allocation_units AS au
+    ON au.allocation_unit_id = bd.allocation_unit_id
+JOIN sys.partitions AS p
+    ON p.hobt_id = au.container_id
+WHERE bd.database_id = DB_ID()
+  AND p.object_id = OBJECT_ID(N'dbo.BankAccount')
+  AND bd.page_type = 'DATA_PAGE';
+```
+
+| page_id | is_modified |
+|---:|---:|
+| 248 | 0 |
+
+The page is now in the data file as well. Rule 1 (WAL) works inside SQL Server and cannot be seen with a query: whenever a dirty page is written, its log records are already durable.
 
 ## 10.4 ROLLBACK and UNDO: restore the previous values
 

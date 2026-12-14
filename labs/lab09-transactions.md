@@ -2121,7 +2121,7 @@ Parts A–C showed how to write transactions. Part D explains how SQL Server kee
 # Section 10 – How SQL Server Keeps A and D: the Transaction Log
 
 > [!NOTE]
-> **Theory section – nothing new to run.** Nothing here changes how you write a transaction. Sections 10.1–10.5 are the core ideas; 10.6–10.9 are optional depth.
+> **Theory section.** Nothing here changes how you write a transaction. The only code to run is the optional look into the real log at the end of 10.2. Sections 10.1–10.5 are the core ideas; 10.6–10.9 are optional depth.
 
 Sections 1–9 relied on two of the ACID promises from 1.4: **atomicity** (`ROLLBACK` undoes everything) and **durability** (`COMMIT` is permanent). This section explains how SQL Server keeps them, even if the server stops unexpectedly.
 
@@ -2191,6 +2191,67 @@ The key point: every change record stores **both** values. Each value serves one
 Sections 10.4 and 10.5 follow each direction in turn.
 
 The transaction log is not an audit trail: it does not record who performed a business action or why.
+
+### Optional: look at the real log
+
+The picture above is simplified, but the real log is close to it. SQL Server can show its log records with the function `sys.fn_dblog`. It is undocumented and meant for diagnostics. It only reads the log, so it is safe here, but it is not a tool for everyday production work.
+
+Reset the balances:
+
+```sql
+UPDATE dbo.BankAccount
+SET Balance = 1000.00
+WHERE AccountID = 1;
+
+UPDATE dbo.BankAccount
+SET Balance = 500.00
+WHERE AccountID = 2;
+```
+
+Run the transfer. This time the transaction has a name, `Transfer200`, so we can find its records in the log:
+
+```sql
+BEGIN TRAN Transfer200;  -- NEW: a named transaction
+
+UPDATE dbo.BankAccount
+SET Balance = Balance - 200.00
+WHERE AccountID = 1;
+
+UPDATE dbo.BankAccount
+SET Balance = Balance + 200.00
+WHERE AccountID = 2;
+
+COMMIT TRAN;
+```
+
+Read the log records of that transaction:
+
+```sql
+SELECT [Current LSN], Operation, AllocUnitName,
+       [RowLog Contents 0] AS OldBytes,
+       [RowLog Contents 1] AS NewBytes
+FROM sys.fn_dblog(NULL, NULL)
+WHERE [Transaction ID] IN
+      (SELECT [Transaction ID]
+       FROM sys.fn_dblog(NULL, NULL)
+       WHERE [Transaction Name] = 'Transfer200');
+```
+
+Example result (your LSN values will differ):
+
+| Current LSN | Operation | AllocUnitName | OldBytes | NewBytes |
+|---|---|---|---|---|
+| 0000002C:00000220:0001 | LOP_BEGIN_XACT | NULL | NULL | NULL |
+| 0000002C:00000220:0002 | LOP_MODIFY_ROW | dbo.BankAccount.PK_BankAccount | 0xA086 | 0x8038 |
+| 0000002C:00000220:0003 | LOP_MODIFY_ROW | dbo.BankAccount.PK_BankAccount | 0x50C300 | 0x701101 |
+| 0000002C:00000220:0004 | LOP_COMMIT_XACT | NULL | NULL | NULL |
+
+- The four records match the timeline: **Begin**, **Change A**, **Change B**, **Commit**.
+- `Current LSN` is the **Log Sequence Number**, the position of a record in the log. It only grows.
+- Each `LOP_MODIFY_ROW` record stores the **old** bytes (for UNDO) and the **new** bytes (for REDO).
+- The bytes are the real values. A `decimal(12, 2)` is stored as a whole number of hundredths, with the lowest byte first: `0x50C300` is `00C350` = 50000 = `500.00`, and `0x701101` is `011170` = 70000 = `700.00`. For account A, only the two bytes that changed are logged: `A086` becomes `8038` (`1000.00` → `800.00`).
+
+If you run the transfer more than once, the query shows every transaction named `Transfer200` that is still in the log.
 
 ## 10.3 Write-ahead logging: which information must be written first?
 

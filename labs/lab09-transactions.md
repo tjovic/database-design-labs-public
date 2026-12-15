@@ -2521,27 +2521,9 @@ If the disk with the log file fails, the log is lost too. That is why the log an
 
 ---
 
-# Section 11 – Common Mistakes and Final Review
+# Section 11 – Final Review
 
-## 11.1 Common mistakes
-
-| Mistake | Why it matters | Better approach |
-|---|---|---|
-| Assuming one procedure call is one transaction | Its statements can commit separately | Define an explicit transaction where needed |
-| Using `BEGIN/END` as if it were a transaction | It only groups code | Use `BEGIN TRAN` |
-| Assuming every SQL error rolls back everything | Some errors affect only a statement | Use a clear transaction and error-handling pattern |
-| Treating zero affected rows as automatic failure | SQL Server may report successful execution | Check `@@ROWCOUNT` and raise an error when required |
-| Reading `@@ROWCOUNT` after unrelated statements | Its value may have changed | Check it immediately after the relevant operation |
-| Catching an error and only printing a message | The caller may believe the operation succeeded | Roll back as required and propagate the error |
-| Forgetting to finish a transaction | It keeps its locks and blocks other sessions | Make every path end with `COMMIT` or a full `ROLLBACK` |
-| Checking first and changing later (`IF EXISTS`, then `UPDATE`) | Another session can change the data in between | Put the condition into the `UPDATE` and check `@@ROWCOUNT` |
-| Leaving out `SET XACT_ABORT ON` | A cancelled query or timeout skips `CATCH` and leaves the transaction open | Start transactional code with `SET XACT_ABORT ON` |
-| Expecting an inner `COMMIT` to be independent | An outer rollback can undo its changes | Understand the shared transaction boundary |
-| Rolling back inside a procedure that runs in the caller's transaction | The full rollback also undoes the caller's work | Choose one owner for each operation (9.5) |
-| Expecting savepoint rollback to close the transaction | The transaction stays open | Finish it explicitly |
-| Expecting identity values to be gap-free | Allocations are not undone with the inserted rows | Treat IDs as identifiers |
-
-## 11.2 Final questions
+## 11.1 Final questions
 
 These questions connect the sections of the lab.
 
@@ -2569,14 +2551,16 @@ These questions connect the sections of the lab.
 # Key takeaways
 
 - **A business operation can require several SQL statements.** Use a transaction when those changes must be kept or undone together — that is atomicity, the A in ACID.
-- **`COMMIT` confirms; `ROLLBACK` undoes.** A savepoint allows partial rollback without closing the transaction.
+- **`BEGIN/END` is not a transaction.** It only groups code; only `BEGIN TRAN` starts a transaction.
+- **`COMMIT` confirms; `ROLLBACK` undoes.** A savepoint allows partial rollback, but the transaction stays open until you finish it.
 - **ROLLBACK protects the data, THROW informs the caller.** A `CATCH` block that only rolls back hides the failure; it must also pass the error on.
-- **`SET XACT_ABORT ON` covers what `CATCH` cannot.** A cancelled query or timeout never reaches `CATCH`; with `XACT_ABORT ON`, SQL Server rolls the transaction back itself.
-- **Zero affected rows is not an error.** Check `@@ROWCOUNT` and raise an error yourself when a business rule is broken.
+- **`SET XACT_ABORT ON` covers what `CATCH` cannot (3.3).** A cancelled query or timeout never reaches `CATCH`; with `XACT_ABORT ON`, SQL Server rolls the transaction back itself.
+- **Zero affected rows is not an error.** Check `@@ROWCOUNT` immediately after the statement, before another statement changes it, and raise an error yourself when a business rule is broken.
 - **Check the condition where the change happens.** A condition inside the `UPDATE` leaves no gap for another session; a separate `IF EXISTS` check does.
 - **Nested transactions share the final outcome.** An inner commit is not independent, and a full rollback can undo the caller's work.
 - **One owner per operation.** Either the procedure or its caller starts, commits, and rolls back the transaction — never both.
 - **Keep transactions short.** An open transaction holds its locks and blocks other sessions (Lab 10). Never leave one open while waiting for a user or a slow external call.
+- **`ROLLBACK` does not undo everything.** Identity values used by rolled-back inserts are not returned, so IDs can have gaps (Section 7).
 - **The transaction log supports recovery.** Committing a transaction is different from immediately writing every modified data page.
 
 Back to the opening question: a transfer that subtracts from one account and adds to another must never keep only one half. The core tools in this lab — explicit transactions, `TRY/CATCH` with `THROW`, `@@ROWCOUNT`, and a clear transaction boundary — let us implement and verify that requirement. Part D explains how SQL Server preserves committed work after a crash.

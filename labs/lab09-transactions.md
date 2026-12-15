@@ -2249,9 +2249,33 @@ Example result (your LSN values will differ):
 - The four records match the timeline: **Begin**, **Change A**, **Change B**, **Commit**.
 - `Current LSN` is the **Log Sequence Number**, the position of a record in the log. It only grows.
 - Each `LOP_MODIFY_ROW` record stores the **old** bytes (for UNDO) and the **new** bytes (for REDO).
-- The bytes are the real values. A `decimal(12, 2)` is stored as a whole number of hundredths, with the lowest byte first: `0x50C300` is `00C350` = 50000 = `500.00`, and `0x701101` is `011170` = 70000 = `700.00`. For account A, only the two bytes that changed are logged: `A086` becomes `8038` (`1000.00` → `800.00`).
 
 If you run the transfer more than once, the query shows every transaction named `Transfer200` that is still in the log.
+
+**For the curious: reading the bytes.** The bytes are the real balances, written in **hexadecimal**: the prefix `0x` marks a binary value, and every two characters are one byte. Three steps turn them into a balance:
+
+1. **Reverse the bytes.** SQL Server stores a number with its lowest byte first.
+2. **Convert the hexadecimal number to decimal.**
+3. **Divide by 100.** A `decimal(12, 2)` is stored as a whole number of hundredths.
+
+For account 2:
+
+| Step | Old value | New value |
+|---|---|---|
+| Bytes in the log | `0x50C300` | `0x701101` |
+| Bytes in reverse order | `00 C3 50` | `01 11 70` |
+| As one hexadecimal number | `0x00C350` | `0x011170` |
+| In decimal | 50000 | 70000 |
+| ÷ 100 | **500.00** | **700.00** |
+
+SQL Server can do step 2 for you:
+
+```sql
+SELECT CONVERT(int, 0x00C350) AS OldValue,  -- 50000
+       CONVERT(int, 0x011170) AS NewValue;  -- 70000
+```
+
+For account 1, only the two bytes that changed are logged: `A086` becomes `8038`. The third byte, `01`, is the same in both values. The full numbers are `0x0186A0` = 100000 (`1000.00`) and `0x013880` = 80000 (`800.00`).
 
 ## 10.3 Write-ahead logging: which information must be written first?
 

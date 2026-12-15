@@ -927,23 +927,7 @@ END;
 GO
 ```
 
-```mermaid
-flowchart LR
-    P{"Parameters valid?"} -->|"no"| E1["THROW 50010–50012<br/>(no transaction started)"]
-    P -->|"yes"| B
-    subgraph TRAN["Transaction"]
-        B["BEGIN TRAN"] --> D{"Withdraw from source:<br/>1 row changed?"}
-        D -->|"yes"| C{"Deposit to destination:<br/>1 row changed?"}
-        C -->|"yes"| CM["COMMIT TRAN"]
-        D -->|"no: THROW 50013"| X["CATCH:<br/>ROLLBACK, then THROW;"]
-        C -->|"no: THROW 50014"| X
-    end
-
-    classDef committed fill:#d4edda,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
-    classDef failed fill:#f8d7da,stroke:#c62828,stroke-width:2px,color:#b71c1c
-    class CM committed
-    class X failed
-```
+![usp_TransferFunds: invalid parameters throw 50010–50012 before any transaction starts. Inside the transaction, the withdrawal and the deposit must each change one row before COMMIT; zero rows throws 50013 or 50014, and CATCH rolls back and passes the error to the caller.](../images/lab09/transfer-procedure-flow.svg)
 
 The parameter checks in `usp_TransferFunds` need no database data, so they run before the transaction starts. Inside the transaction, every failure (including any SQL error, such as a constraint violation) leads to the same place: a full rollback and an error for the caller.
 

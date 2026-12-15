@@ -2426,7 +2426,7 @@ A transaction can begin before a checkpoint and still be active afterward. Relev
 
 A checkpoint is not a backup, and it does not mean that all transactions have completed.
 
-## 10.8 Recovery exercise: which outcomes must survive?
+## 10.8 Recovery example: what happens to each transaction?
 
 The following diagram shows five transactions, a checkpoint, and a later crash. Each bar starts when the transaction begins. Labels marked `COMMIT` indicate successful fully durable completion; labels marked `ACTIVE at crash` identify incomplete transactions. Read the labels rather than relying on colors, which depend on the GitHub theme.
 
@@ -2448,22 +2448,17 @@ gantt
 
 The clock times are illustrative. T3 and T5 end at the crash boundary because execution stops, not because they commit.
 
-**Questions**
+Before reading on, decide for each transaction: keep its changes, or undo them?
 
-1. Which transactions have committed before the crash?
-2. Which transactions were incomplete and must have their effects undone?
-3. Do we know from this timeline exactly which data pages require REDO?
-4. Does the checkpoint commit T3?
+**Step 1 – Which transactions committed?** T1, T2 and T4 committed before the crash. Their changes must survive (**Durability**). T3 and T5 were still active, so their changes must disappear (**Atomicity**).
 
-<details>
-<summary>Show answers</summary>
+**Step 2 – What did the checkpoint write?** At 09:03, the checkpoint wrote every dirty page to the data file (10.7). That includes all changes of T1, and the changes T2 and T3 had made so far. T3 has not committed, yet some of its changes are already in the data file.
 
-1. T1, T2 and T4.
-2. T3 and T5.
-3. Only partly. We know **where** REDO starts — at the checkpoint — and **whose** changes may need it: T2 and T4. We do not know exactly which pages, because SQL Server can also write dirty pages between checkpoints.
-4. No. A checkpoint writes pages; it does not commit anyone. T3 is still incomplete when the crash occurs.
+**Step 3 – REDO: what may be missing?** Changes that T2 and T4 made after the checkpoint may exist only in the log. Recovery therefore redoes from the checkpoint onward. We cannot tell exactly which pages are missing, because SQL Server can also write dirty pages between checkpoints.
 
-What happens to each transaction, using the two facts from 10.7:
+**Step 4 – UNDO: what must disappear?** T3 and T5 never committed. Whatever of theirs reached the data file must be undone. For T3, something certainly did: the checkpoint wrote it. The checkpoint did not commit T3; it only wrote its pages.
+
+In summary:
 
 | | State at the crash | What the data file contains | Recovery |
 |---|---|---|---|
@@ -2475,9 +2470,7 @@ What happens to each transaction, using the two facts from 10.7:
 
 T3 shows why recovery needs UNDO at all: the checkpoint wrote changes that were never confirmed.
 
-</details>
-
-This exercise asks for the required **outcome**. The real recovery algorithm (analysis, redo, undo) has more steps and is outside this lab.
+This example shows the required **outcome**. The real recovery algorithm (analysis, redo, undo) has more steps and is outside this lab.
 
 ## 10.9 A system crash is different from losing the storage
 

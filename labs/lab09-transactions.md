@@ -403,7 +403,7 @@ Part B moves the transaction into code that chooses the outcome itself: it rolls
 
 Manual `COMMIT` and `ROLLBACK` are useful while learning. An application needs code that chooses the correct outcome when an operation fails.
 
-[Lab 0 – T-SQL Essentials, Section 10](lab00-tsql-essentials.md#section-10--basic-error-handling-with-trycatch) introduced the basic `TRY/CATCH` block. Catching an error, however, does not undo the statements that have already succeeded: `CATCH` only decides what happens next. Here we combine `TRY/CATCH` with a transaction, so that `CATCH` can undo the whole operation.
+You already know `TRY/CATCH`: [Lab 0, Section 10](lab00-tsql-essentials.md#section-10--basic-error-handling-with-trycatch) introduced it, and [Lab 7, Section 5.2](lab07-crud-operations.md#52-handling-the-error-with-trycatch) used it in a procedure to report an error with a return code. Catching an error, however, does not undo the statements that have already succeeded: `CATCH` only decides what happens next. Here we combine `TRY/CATCH` with a transaction, so that `CATCH` can undo the whole operation.
 
 ## 3.1 TRY/CATCH with ROLLBACK
 
@@ -416,7 +416,7 @@ UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
-Then run the `600.00` transfer from 1.3 again. The two `UPDATE`s are the same as in 1.3, now inside the `TRY/CATCH` block from Lab 0. What is new is the transaction around the `UPDATE`s (Section 2) and the rollback in `CATCH`:
+Then run the `600.00` transfer from 1.3 again. The two `UPDATE`s are the same as in 1.3, now inside the familiar `TRY/CATCH` block. What is new is the transaction around the `UPDATE`s (Section 2) and the rollback in `CATCH`:
 
 ```sql
 BEGIN TRY
@@ -1294,6 +1294,8 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 | 0 |
 
 Both transfers are gone, and the transaction is over.
+
+![BEGIN TRAN, Transfer 1, SAVE TRAN AfterFirstTransfer, Transfer 2, then ROLLBACK TRAN without a savepoint name. The full rollback undoes both transfers, including the work before the savepoint, and ends the transaction.](../images/lab09/savepoint-full-rollback.svg)
 
 Compare this with 6.1: there, `ROLLBACK TRAN AfterFirstTransfer` undid only the second transfer, and the subsequent `COMMIT` kept the first one. Here, `ROLLBACK TRAN` with no savepoint name is a **full** rollback: it undoes everything in the transaction, including the work recorded before the savepoint existed.
 

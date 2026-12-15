@@ -2179,13 +2179,13 @@ Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │  T1 Commit   │
      │              │ new  800.00  │ new  700.00  │              │
      └──────────────┴──────────────┴──────────────┴──────────────┘
 
-REDO ────────────────────────────────────────────────────────────►  new values, left to right
-UNDO ◄────────────────────────────────────────────────────────────  old values, right to left
+REDO                       ├──────────────►   new values: A, then B
+UNDO        ◄─────────────────────────────┤   old values: B, then A, stop at Begin
 ```
 
 The key point: every change record stores **both** values. Each value serves one direction of recovery:
 
-- **Old value → UNDO.** To roll T1 back, SQL Server reads its records from right to left and puts back the old values: B to `500.00`, then A to `1000.00`.
+- **Old value → UNDO.** To roll T1 back, SQL Server reads its records from right to left and puts back the old values: B to `500.00`, then A to `1000.00`. It stops at `T1 Begin`, the start of the transaction.
 - **New value → REDO.** If T1 committed but its changed pages never reached the data file before a crash, SQL Server reads the records from left to right and applies the new values again: A to `800.00`, B to `700.00`.
 
 Sections 10.4 and 10.5 follow each direction in turn.

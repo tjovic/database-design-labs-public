@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">ROLLBACK: UNDO with the old values</title>
+  <desc id="svgDesc">T1 has Begin, Change A and Change B, but no Commit. ROLLBACK reads the records from right to left: first B is set back to 500.00, then A back to 1000.00, and it stops at Begin.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="330" fill="#ffffff"/>
+  <path d="M60 34 H1060" stroke="#94a3b8" stroke-width="2" marker-end="url(#arS)"/>
+  <text class="f axis" x="60" y="24">time</text>
+  <rect x="60" y="60" width="230" height="120" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="80" cy="80" r="13" fill="#a78bfa"/><text class="f n" x="80" y="85" text-anchor="middle" fill="#ffffff">1</text>
+  <text class="f t" x="175.0" y="127.0" text-anchor="middle" fill="#5b21b6">T1 Begin</text>
+  <rect x="310" y="60" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="330" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="330" y="85" text-anchor="middle" fill="#ffffff">2</text>
+  <text class="f t" x="425.0" y="108" text-anchor="middle" fill="#4c1d95">T1 Change A</text>
+  <text class="f v" x="425.0" y="140" text-anchor="middle" fill="#9f1239">old 1000.00</text>
+  <text class="f v" x="425.0" y="164" text-anchor="middle" fill="#166534">new 800.00</text>
+  <rect x="560" y="60" width="230" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="580" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="580" y="85" text-anchor="middle" fill="#ffffff">3</text>
+  <text class="f t" x="675.0" y="108" text-anchor="middle" fill="#4c1d95">T1 Change B</text>
+  <text class="f v" x="675.0" y="140" text-anchor="middle" fill="#9f1239">old 500.00</text>
+  <text class="f v" x="675.0" y="164" text-anchor="middle" fill="#166534">new 700.00</text>
+  <rect x="810" y="60" width="230" height="120" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6" filter="url(#shadow)"/>
+  <text class="f t" x="925.0" y="126.0" text-anchor="middle" fill="#64748b" >no COMMIT</text>
+  <path d="M425.0 236 V188" stroke="#c62828" stroke-width="3" marker-end="url(#arR)"/>
+  <text class="f s" x="425.0" y="258" text-anchor="middle" fill="#c62828" >2nd: A = 1000.00</text>
+  <path d="M675.0 236 V188" stroke="#c62828" stroke-width="3" marker-end="url(#arR)"/>
+  <text class="f s" x="675.0" y="258" text-anchor="middle" fill="#c62828" >1st: B = 500.00</text>
+  <text class="f s" x="30" y="306" text-anchor="start" fill="#c62828" >UNDO</text>
+  <path d="M675.0 300 H175.0" stroke="#c62828" stroke-width="3.5" fill="none" marker-end="url(#arR)"/>
+  <text class="f s" x="697.0" y="306" text-anchor="start" fill="#c62828">old values: B, then A, stop at Begin</text>
+  <circle cx="675.0" cy="300" r="5" fill="#c62828"/>
+</svg>

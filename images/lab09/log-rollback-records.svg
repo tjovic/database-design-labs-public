@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">A rollback writes new log records</title>
+  <desc id="svgDesc">T1 is rolled back after T2 commits. SQL Server writes new records: T1 Undo B, T1 Undo A, and T1 Rollback. Nothing is erased; the log only grows.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="320" fill="#ffffff"/>
+  <text class="f t" x="30" y="86" text-anchor="start" fill="#7c3aed" >T1</text>
+  <path d="M158.88888888888889 80 H1021.1111111111111" stroke="#7c3aed" stroke-width="4"/>
+  <circle cx="158.88888888888889" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="158.88888888888889" y1="89" x2="158.88888888888889" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="266.66666666666663" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="266.66666666666663" y1="89" x2="266.66666666666663" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="590.0" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="590.0" y1="89" x2="590.0" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="805.5555555555555" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="805.5555555555555" y1="89" x2="805.5555555555555" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="913.3333333333333" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="913.3333333333333" y1="89" x2="913.3333333333333" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="1021.1111111111111" cy="80" r="9" fill="#7c3aed"/>
+  <line x1="1021.1111111111111" y1="89" x2="1021.1111111111111" y2="196" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text class="f t" x="30" y="146" text-anchor="start" fill="#0d9488" >T2</text>
+  <path d="M374.44444444444446 140 H697.7777777777778" stroke="#0d9488" stroke-width="4"/>
+  <circle cx="374.44444444444446" cy="140" r="9" fill="#0d9488"/>
+  <line x1="374.44444444444446" y1="149" x2="374.44444444444446" y2="196" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="482.2222222222222" cy="140" r="9" fill="#0d9488"/>
+  <line x1="482.2222222222222" y1="149" x2="482.2222222222222" y2="196" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="697.7777777777778" cy="140" r="9" fill="#0d9488"/>
+  <line x1="697.7777777777778" y1="149" x2="697.7777777777778" y2="196" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text class="f t" x="30" y="254.0" text-anchor="start" fill="#5b21b6" >Log</text>
+  <rect x="110.0" y="200" width="97.77777777777777" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="125.0" cy="215" r="10" fill="#7c3aed"/>
+  <text class="f n" x="125.0" y="220" text-anchor="middle" fill="#ffffff" >1</text>
+  <text class="f t" x="158.88888888888889" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="158.88888888888889" y="276" text-anchor="middle" fill="#1e293b" >Begin</text>
+  <rect x="217.77777777777774" y="200" width="97.77777777777777" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="232.77777777777774" cy="215" r="10" fill="#7c3aed"/>
+  <text class="f n" x="232.77777777777774" y="220" text-anchor="middle" fill="#ffffff" >2</text>
+  <text class="f t" x="266.66666666666663" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="266.66666666666663" y="276" text-anchor="middle" fill="#1e293b" >Change A</text>
+  <rect x="325.55555555555554" y="200" width="97.77777777777777" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="340.55555555555554" cy="215" r="10" fill="#7c3aed"/>
+  <text class="f n" x="340.55555555555554" y="220" text-anchor="middle" fill="#ffffff" >3</text>
+  <text class="f t" x="374.44444444444446" y="252" text-anchor="middle" fill="#0d9488" >T2</text>
+  <text class="f v" x="374.44444444444446" y="276" text-anchor="middle" fill="#1e293b" >Begin</text>
+  <rect x="433.33333333333326" y="200" width="97.77777777777777" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="448.33333333333326" cy="215" r="10" fill="#7c3aed"/>
+  <text class="f n" x="448.33333333333326" y="220" text-anchor="middle" fill="#ffffff" >4</text>
+  <text class="f t" x="482.2222222222222" y="252" text-anchor="middle" fill="#0d9488" >T2</text>
+  <text class="f v" x="482.2222222222222" y="276" text-anchor="middle" fill="#1e293b" >Change X</text>
+  <rect x="541.1111111111111" y="200" width="97.77777777777777" height="96" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="556.1111111111111" cy="215" r="10" fill="#7c3aed"/>
+  <text class="f n" x="556.1111111111111" y="220" text-anchor="middle" fill="#ffffff" >5</text>
+  <text class="f t" x="590.0" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="590.0" y="276" text-anchor="middle" fill="#1e293b" >Change B</text>
+  <rect x="648.8888888888889" y="200" width="97.77777777777777" height="96" rx="10" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="663.8888888888889" cy="215" r="10" fill="#2e7d32"/>
+  <text class="f n" x="663.8888888888889" y="220" text-anchor="middle" fill="#ffffff" >6</text>
+  <text class="f t" x="697.7777777777778" y="252" text-anchor="middle" fill="#0d9488" >T2</text>
+  <text class="f v" x="697.7777777777778" y="276" text-anchor="middle" fill="#1e293b" >Commit</text>
+  <rect x="756.6666666666666" y="200" width="97.77777777777777" height="96" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="771.6666666666666" cy="215" r="10" fill="#e11d48"/>
+  <text class="f n" x="771.6666666666666" y="220" text-anchor="middle" fill="#ffffff" >7</text>
+  <text class="f t" x="805.5555555555555" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="805.5555555555555" y="276" text-anchor="middle" fill="#1e293b" >Undo B</text>
+  <rect x="864.4444444444443" y="200" width="97.77777777777777" height="96" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="879.4444444444443" cy="215" r="10" fill="#e11d48"/>
+  <text class="f n" x="879.4444444444443" y="220" text-anchor="middle" fill="#ffffff" >8</text>
+  <text class="f t" x="913.3333333333333" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="913.3333333333333" y="276" text-anchor="middle" fill="#1e293b" >Undo A</text>
+  <rect x="972.2222222222222" y="200" width="97.77777777777777" height="96" rx="10" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="987.2222222222222" cy="215" r="10" fill="#c62828"/>
+  <text class="f n" x="987.2222222222222" y="220" text-anchor="middle" fill="#ffffff" >9</text>
+  <text class="f t" x="1021.1111111111111" y="252" text-anchor="middle" fill="#7c3aed" >T1</text>
+  <text class="f v" x="1021.1111111111111" y="276" text-anchor="middle" fill="#1e293b" >Rollback</text>
+</svg>

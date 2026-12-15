@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">COMMIT, a crash, and REDO</title>
+  <desc id="svgDesc">T1 has Begin, Change A, Change B and Commit, then the server crashes before the changed pages are written. At restart, REDO applies the new values from left to right: first A = 800.00, then B = 700.00.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="330" fill="#ffffff"/>
+  <path d="M30 34 H1070" stroke="#94a3b8" stroke-width="2" marker-end="url(#arS)"/>
+  <text class="f axis" x="30" y="24">time</text>
+  <rect x="30" y="60" width="200" height="120" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="50" cy="80" r="13" fill="#a78bfa"/><text class="f n" x="50" y="85" text-anchor="middle" fill="#ffffff">1</text>
+  <text class="f t" x="130.0" y="127.0" text-anchor="middle" fill="#5b21b6">T1 Begin</text>
+  <rect x="250" y="60" width="200" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="270" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="270" y="85" text-anchor="middle" fill="#ffffff">2</text>
+  <text class="f t" x="350.0" y="108" text-anchor="middle" fill="#4c1d95">T1 Change A</text>
+  <text class="f v" x="350.0" y="140" text-anchor="middle" fill="#9f1239">old 1000.00</text>
+  <text class="f v" x="350.0" y="164" text-anchor="middle" fill="#166534">new 800.00</text>
+  <rect x="470" y="60" width="200" height="120" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="490" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="490" y="85" text-anchor="middle" fill="#ffffff">3</text>
+  <text class="f t" x="570.0" y="108" text-anchor="middle" fill="#4c1d95">T1 Change B</text>
+  <text class="f v" x="570.0" y="140" text-anchor="middle" fill="#9f1239">old 500.00</text>
+  <text class="f v" x="570.0" y="164" text-anchor="middle" fill="#166534">new 700.00</text>
+  <rect x="690" y="60" width="200" height="120" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="710" cy="80" r="13" fill="#2e7d32"/><text class="f n" x="710" y="85" text-anchor="middle" fill="#ffffff">4</text>
+  <text class="f t" x="790.0" y="127.0" text-anchor="middle" fill="#1b5e20">T1 Commit</text>
+  <path d="M928 64 L908 116 L926 116 L912 166 L952 104 L934 104 L948 64 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+  <text class="f t" x="976" y="104" text-anchor="start" fill="#b71c1c" >CRASH</text>
+  <text class="f v" x="976" y="130" text-anchor="start" fill="#b71c1c" >RAM lost,</text>
+  <text class="f v" x="976" y="152" text-anchor="start" fill="#b71c1c" >pages not</text>
+  <text class="f v" x="976" y="174" text-anchor="start" fill="#b71c1c" >yet written</text>
+  <path d="M350.0 186 V236" stroke="#2e7d32" stroke-width="3" marker-end="url(#arG)"/>
+  <text class="f s" x="350.0" y="258" text-anchor="middle" fill="#2e7d32" >1st: A = 800.00</text>
+  <path d="M570.0 186 V236" stroke="#2e7d32" stroke-width="3" marker-end="url(#arG)"/>
+  <text class="f s" x="570.0" y="258" text-anchor="middle" fill="#2e7d32" >2nd: B = 700.00</text>
+  <text class="f s" x="30" y="306" text-anchor="start" fill="#2e7d32" >REDO</text>
+  <path d="M350.0 300 H570.0" stroke="#2e7d32" stroke-width="3.5" fill="none" marker-end="url(#arG)"/>
+  <text class="f s" x="592.0" y="306" text-anchor="start" fill="#2e7d32">new values: A, then B</text>
+  <circle cx="350.0" cy="300" r="5" fill="#2e7d32"/>
+</svg>

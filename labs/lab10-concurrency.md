@@ -763,23 +763,7 @@ In Section 3, the same `SELECT` under `READ COMMITTED` and under `REPEATABLE REA
 
 Take one transaction that reads account 1 and then changes account 2. The bars show how long each lock is held at each isolation level:
 
-```text
-time ─────────────────────────────────────────────────────────────────────►
-                      BEGIN TRAN   SELECT        UPDATE        COMMIT
-                                   account 1     account 2
-
-READ UNCOMMITTED  S                no S lock
-                  X                              ━━━━━━━━━━━━━━┤
-
-READ COMMITTED    S                ━┤
-                  X                              ━━━━━━━━━━━━━━┤
-
-REPEATABLE READ   S                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
-                  X                              ━━━━━━━━━━━━━━┤
-
-SERIALIZABLE      S                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤  + ranges
-                  X                              ━━━━━━━━━━━━━━┤
-```
+![One transaction reads account 1 and then changes account 2. The X lock on account 2 lasts from the UPDATE to COMMIT at every level. The S lock on account 1 is not requested under READ UNCOMMITTED, is released right after the read under READ COMMITTED, and is held until COMMIT under REPEATABLE READ and SERIALIZABLE; SERIALIZABLE also locks the ranges between rows.](../images/lab10/lock-duration.svg)
 
 Read the picture from top to bottom:
 

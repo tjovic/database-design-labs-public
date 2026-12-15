@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">How long each lock lives at each isolation level</title>
+  <desc id="svgDesc">One transaction reads account 1 and then changes account 2. The X lock on account 2 lasts from the UPDATE to COMMIT at every level. The S lock on account 1 is not requested under READ UNCOMMITTED, is released right after the read under READ COMMITTED, and is held until COMMIT under REPEATABLE READ and SERIALIZABLE; SERIALIZABLE also locks the ranges between rows.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="470" fill="#ffffff"/>
+  <path d="M300 30 H1070" stroke="#94a3b8" stroke-width="2" marker-end="url(#arS)"/>
+  <text class="f axis" x="300" y="20">time</text>
+  <text class="f s" x="300" y="62" text-anchor="middle" fill="#0f172a" >BEGIN TRAN</text>
+  <line x1="300" y1="96" x2="300" y2="450" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+  <text class="f s" x="470" y="62" text-anchor="middle" fill="#0f172a" >SELECT</text>
+  <text class="f v" x="470" y="84" text-anchor="middle" fill="#475569" >account 1</text>
+  <line x1="470" y1="96" x2="470" y2="450" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+  <text class="f s" x="700" y="62" text-anchor="middle" fill="#0f172a" >UPDATE</text>
+  <text class="f v" x="700" y="84" text-anchor="middle" fill="#475569" >account 2</text>
+  <line x1="700" y1="96" x2="700" y2="450" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+  <text class="f s" x="960" y="62" text-anchor="middle" fill="#0f172a" >COMMIT</text>
+  <line x1="960" y1="96" x2="960" y2="450" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="20" y="110" width="1060" height="76" rx="12" fill="#f8fafc"/>
+  <text class="f s" x="36" y="154" text-anchor="start" fill="#0f172a" >READ UNCOMMITTED</text>
+  <text class="f n" x="250" y="138" text-anchor="middle" fill="#4338ca" >S</text>
+  <text class="f n" x="250" y="170" text-anchor="middle" fill="#1e1b4b" >X</text>
+  <text class="f v" x="478" y="138" text-anchor="start" fill="#94a3b8"  font-style="italic">no S lock</text>
+  <rect x="700" y="158" width="260" height="16" rx="8" fill="#312e81"/>
+  <rect x="20" y="194" width="1060" height="76" rx="12" fill="#ffffff"/>
+  <text class="f s" x="36" y="238" text-anchor="start" fill="#0f172a" >READ COMMITTED</text>
+  <text class="f n" x="250" y="222" text-anchor="middle" fill="#4338ca" >S</text>
+  <text class="f n" x="250" y="254" text-anchor="middle" fill="#1e1b4b" >X</text>
+  <rect x="470" y="210" width="26" height="16" rx="8" fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"/>
+  <rect x="700" y="242" width="260" height="16" rx="8" fill="#312e81"/>
+  <rect x="20" y="278" width="1060" height="76" rx="12" fill="#f8fafc"/>
+  <text class="f s" x="36" y="322" text-anchor="start" fill="#0f172a" >REPEATABLE READ</text>
+  <text class="f n" x="250" y="306" text-anchor="middle" fill="#4338ca" >S</text>
+  <text class="f n" x="250" y="338" text-anchor="middle" fill="#1e1b4b" >X</text>
+  <rect x="470" y="294" width="490" height="16" rx="8" fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"/>
+  <rect x="700" y="326" width="260" height="16" rx="8" fill="#312e81"/>
+  <rect x="20" y="362" width="1060" height="76" rx="12" fill="#ffffff"/>
+  <text class="f s" x="36" y="406" text-anchor="start" fill="#0f172a" >SERIALIZABLE</text>
+  <text class="f n" x="250" y="390" text-anchor="middle" fill="#4338ca" >S</text>
+  <text class="f n" x="250" y="422" text-anchor="middle" fill="#1e1b4b" >X</text>
+  <rect x="470" y="378" width="490" height="16" rx="8" fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.5"/>
+  <text class="f v" x="970" y="391" text-anchor="start" fill="#4338ca" >+ ranges</text>
+  <rect x="700" y="410" width="260" height="16" rx="8" fill="#312e81"/>
+</svg>

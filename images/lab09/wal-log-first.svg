@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Write-ahead logging: the log comes first</title>
+  <desc id="svgDesc">The log file receives T1 Begin, T1 Change A, T1 Change B and T1 Commit. After the log record for change A is durable, page A may be written to the data file, even before COMMIT. After the commit record is durable, SQL Server reports COMMIT OK to the client; pages A and B can be written later.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="360" fill="#ffffff"/>
+  <path d="M180 34 H1070" stroke="#94a3b8" stroke-width="2" marker-end="url(#arS)"/>
+  <text class="f axis" x="180" y="24">time</text>
+  <text class="f t" x="30" y="100" text-anchor="start" fill="#5b21b6" >Log file</text>
+  <text class="f v" x="30" y="124" text-anchor="start" fill="#5b21b6" >(.ldf)</text>
+  <rect x="180" y="60" width="205" height="90" rx="12" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="200" cy="80" r="13" fill="#a78bfa"/><text class="f n" x="200" y="85" text-anchor="middle" fill="#ffffff">1</text>
+  <text class="f t" x="282.5" y="112.0" text-anchor="middle" fill="#5b21b6">T1 Begin</text>
+  <rect x="405" y="60" width="205" height="90" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="425" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="425" y="85" text-anchor="middle" fill="#ffffff">2</text>
+  <text class="f t" x="507.5" y="112.0" text-anchor="middle" fill="#4c1d95">T1 Change A</text>
+  <rect x="630" y="60" width="205" height="90" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="650" cy="80" r="13" fill="#7c3aed"/><text class="f n" x="650" y="85" text-anchor="middle" fill="#ffffff">3</text>
+  <text class="f t" x="732.5" y="112.0" text-anchor="middle" fill="#4c1d95">T1 Change B</text>
+  <rect x="855" y="60" width="205" height="90" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <circle cx="875" cy="80" r="13" fill="#2e7d32"/><text class="f n" x="875" y="85" text-anchor="middle" fill="#ffffff">4</text>
+  <text class="f t" x="957.5" y="112.0" text-anchor="middle" fill="#1b5e20">T1 Commit</text>
+  <rect x="180" y="250" width="890" height="96" rx="14" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+  <text class="f t" x="30" y="292" text-anchor="start" fill="#312e81" >Data file</text>
+  <text class="f v" x="30" y="316" text-anchor="start" fill="#312e81" >(.mdf)</text>
+  <path d="M620.0 156 V246" stroke="#4f46e5" stroke-width="3" marker-end="url(#arI)"/>
+  <circle cx="620.0" cy="184" r="14" fill="#4f46e5"/>
+  <text class="f n" x="620.0" y="189" text-anchor="middle" fill="#ffffff" >1</text>
+  <text class="f s" x="620.0" y="288" text-anchor="middle" fill="#312e81" >page A may be written</text>
+  <text class="f v" x="620.0" y="312" text-anchor="middle" fill="#312e81" >(even before COMMIT)</text>
+  <path d="M1056 156 V246" stroke="#4f46e5" stroke-width="3" marker-end="url(#arI)"/>
+  <circle cx="1056" cy="184" r="14" fill="#4f46e5"/>
+  <text class="f n" x="1056" y="189" text-anchor="middle" fill="#ffffff" >2</text>
+  <text class="f s" x="1046" y="288" text-anchor="end" fill="#312e81" >COMMIT OK to client;</text>
+  <text class="f v" x="1046" y="312" text-anchor="end" fill="#312e81" >pages A, B later</text>
+</svg>

@@ -1151,15 +1151,7 @@ The second transfer is gone, the first one is still there — and the transactio
 
 On a timeline, the savepoint is a point in time. `ROLLBACK TRAN AfterFirstTransfer` goes back to that point: everything after it is undone, everything before it is kept.
 
-```text
-time ───────────────────────────────────────────────────────────────────────────►
-  BEGIN TRAN      Transfer 1      SAVE TRAN       Transfer 2      ROLLBACK TRAN
-                  A −100.00       AfterFirst-     A −50.00        AfterFirst-
-                  B +100.00       Transfer        B +50.00        Transfer
-  ├───────────────────────────────────┼───────────────────────────────┤
-                                      ◄───────────────────────────────┘
-                  kept                  undone
-```
+![BEGIN TRAN, Transfer 1, SAVE TRAN AfterFirstTransfer, Transfer 2, then ROLLBACK TRAN AfterFirstTransfer. The rollback goes back to the savepoint: Transfer 2 is undone, Transfer 1 is kept, and the transaction stays open.](../images/lab09/savepoint-rollback.svg)
 
 **Step 4 – Commit.**
 
@@ -1445,15 +1437,7 @@ Msg 6401: Cannot roll back AfterSecondTransfer. No transaction or savepoint of t
 
 Rolling back to `AfterFirstTransfer` in Step 4 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
 
-```text
-time ─────────────────────────────────────────────────────────────────────────────────────────►
-  BEGIN TRAN   Transfer 1   SAVE TRAN    Transfer 2   SAVE TRAN    Transfer 3   ROLLBACK TRAN
-               A −100.00    AfterFirst-  A −50.00     AfterSecond- A −25.00     AfterFirst-
-               B +100.00    Transfer     B +50.00     Transfer     B +25.00     Transfer
-  ├─────────────────────────────┼───────────────────────────────────────────────────┤
-                                ◄───────────────────────────────────────────────────┘
-               kept               undone
-```
+![Three transfers with savepoints AfterFirstTransfer and AfterSecondTransfer. ROLLBACK TRAN AfterFirstTransfer undoes everything after the first savepoint, including the savepoint AfterSecondTransfer. Transfer 1 is kept.](../images/lab09/savepoint-earlier.svg)
 
 The savepoint `AfterSecondTransfer` lies in the undone part, so it is removed as well.
 
@@ -2082,18 +2066,7 @@ COMMIT TRAN;
 
 Each statement adds a record to the log, in the order the statements run. Call this transaction T1. In simplified form, its log looks like this:
 
-```text
-time ────────────────────────────────────────────────────────────►
-            1              2              3              4
-     ┌──────────────┬──────────────┬──────────────┬──────────────┐
-Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │  T1 Commit   │
-     │              │ old 1000.00  │ old  500.00  │              │
-     │              │ new  800.00  │ new  700.00  │              │
-     └──────────────┴──────────────┴──────────────┴──────────────┘
-
-REDO                       ├──────────────►   new values: A, then B
-UNDO        ◄─────────────────────────────┤   old values: B, then A, stop at Begin
-```
+![The log of transaction T1 has four records: Begin, Change A with old value 1000.00 and new value 800.00, Change B with old value 500.00 and new value 700.00, and Commit. REDO applies the new values from left to right, A then B. UNDO restores the old values from right to left, B then A, and stops at Begin.](../images/lab09/log-one-transfer.svg)
 
 The key point: every change record stores **both** values. Each value serves one direction of recovery:
 
@@ -2193,18 +2166,7 @@ Two rules decide what must reach the log file first:
 
 On the timeline of the transfer:
 
-```text
-time ─────────────────────────────────────────────────────────────────────►
-
-                  1              2              3              4
-           ┌──────────────┬──────────────┬──────────────┬──────────────┐
-Log file   │   T1 Begin   │ T1 Change A  │ T1 Change B  │  T1 Commit   │
-(.ldf)     └──────────────┴──────────────┴──────────────┴──────────────┘
-                                        ①│                            ②│
-                                         ▼                             ▼
-Data file                        page A may be written         COMMIT OK to client;
-(.mdf)                           (even before COMMIT)          pages A, B later
-```
+![The log file receives T1 Begin, T1 Change A, T1 Change B and T1 Commit. After the log record for change A is durable, page A may be written to the data file, even before COMMIT. After the commit record is durable, SQL Server reports COMMIT OK to the client; pages A and B can be written later.](../images/lab09/wal-log-first.svg)
 
 - **①** As soon as record 2 is in the log file, the page with account A may be written, even though T1 has not committed yet. If T1 later rolls back, the old value in record 2 is there to undo it.
 - **②** As soon as record 4 is in the log file, the client gets "COMMIT OK". The changed pages can stay in memory and be written later; records 2 and 3 hold the new values needed to redo them.
@@ -2222,20 +2184,7 @@ The balances visible inside our session are now `800.00` and `700.00`. A full ro
 
 SQL Server follows the transaction's log records backward and puts back the old values:
 
-```text
-time ─────────────────────────────────────────────►
-            1              2              3
-     ┌──────────────┬──────────────┬──────────────┐
-Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │   no COMMIT
-     │              │ old 1000.00  │ old  500.00  │
-     │              │ new  800.00  │ new  700.00  │
-     └──────────────┴──────────────┴──────────────┘
-                            ▲              ▲
-                            │              │
-                      2nd: A = 1000  1st: B = 500
-
-UNDO        ◄─────────────────────────────┤   old values: B, then A, stop at Begin
-```
+![T1 has Begin, Change A and Change B, but no Commit. ROLLBACK reads the records from right to left: first B is set back to 500.00, then A back to 1000.00, and it stops at Begin.](../images/lab09/undo-rollback.svg)
 
 First the later change is undone, account B from `700.00` back to `500.00`; then the earlier one, account A from `800.00` back to `1000.00`.
 
@@ -2249,20 +2198,7 @@ Now the transfer finishes: both updates run, the commit record reaches the log f
 
 Memory is lost, but the log file survives. During recovery, SQL Server reads the committed transaction's records forward and writes the new values again:
 
-```text
-time ────────────────────────────────────────────────────────────►
-            1              2              3              4
-     ┌──────────────┬──────────────┬──────────────┬──────────────┐
-Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │  T1 Commit   │  ✗ CRASH
-     │              │ old 1000.00  │ old  500.00  │              │    RAM lost, pages
-     │              │ new  800.00  │ new  700.00  │              │    not yet written
-     └──────────────┴──────────────┴──────────────┴──────────────┘
-                            │              │
-                            ▼              ▼
-                      1st: A = 800   2nd: B = 700
-
-REDO                       ├──────────────►   new values: A, then B
-```
+![T1 has Begin, Change A, Change B and Commit, then the server crashes before the changed pages are written. At restart, REDO applies the new values from left to right: first A = 800.00, then B = 700.00.](../images/lab09/redo-after-crash.svg)
 
 First account A gets `800.00` again, then account B gets `700.00`. If a page already contains the change, SQL Server skips that record.
 
@@ -2277,16 +2213,7 @@ A database normally has many transactions. Their log records can be interleaved 
 
 For example, transaction T1 can begin first, while another transaction T2 finishes first. Each transaction has its own row at the top; all their records end up in **one** log, in the order they happen (bottom row):
 
-```text
-Log order      1          2          3          4          5          6          7
-T1             ●──────────●────────────────────────────────●─────────────────────●
-T2                                   ●──────────●─────────────────────●
-               │          │          │          │          │          │          │
-               ▼          ▼          ▼          ▼          ▼          ▼          ▼
-          ┌──────────┬──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
-Log       │ T1 Begin │ T1 Chg A │ T2 Begin │ T2 Chg X │ T1 Chg B │T2 Commit │T1 Commit │
-          └──────────┴──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
-```
+![T1 and T2 write their records into one log: T1 Begin, T1 Change A, T2 Begin, T2 Change X, T1 Change B, T2 Commit, T1 Commit. T1 begins first, but T2 commits first. Each transaction has its own chain of records.](../images/lab09/log-two-transactions.svg)
 
 T1 begins first, but T2 commits first. Every record carries its transaction's identifier, and it also remembers where the **previous record of the same transaction** is — the lines in the top rows. If T1 had to be rolled back before its commit, SQL Server would follow T1's chain backward, 5 → 2 → 1, and skip T2's records.
 
@@ -2297,16 +2224,7 @@ This explains two important points:
 
 Now suppose T1 is rolled back instead of committed. SQL Server follows T1's chain backward and undoes its changes in reverse order: first the change to B (record 5), then the change to A (record 2). Nothing is erased from the log. Each undo step is written as a **new** log record, and the rollback ends with its own record:
 
-```text
-           1            2            3            4            5            6            7            8            9
-T1         ●────────────●──────────────────────────────────────●─────────────────────────●────────────●────────────●
-T2                                   ●────────────●─────────────────────────●
-           │            │            │            │            │            │            │            │            │
-           ▼            ▼            ▼            ▼            ▼            ▼            ▼            ▼            ▼
-    ┌────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┬────────────┐
-Log │  T1 Begin  │  T1 Chg A  │  T2 Begin  │  T2 Chg X  │  T1 Chg B  │ T2 Commit  │ T1 Undo B  │ T1 Undo A  │T1 Rollback │
-    └────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┴────────────┘
-```
+![T1 is rolled back after T2 commits. SQL Server writes new records: T1 Undo B, T1 Undo A, and T1 Rollback. Nothing is erased; the log only grows.](../images/lab09/log-rollback-records.svg)
 
 The log only grows. Because the undo steps are logged too, SQL Server can complete a rollback even if the server crashes in the middle of it.
 

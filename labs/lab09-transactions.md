@@ -2435,6 +2435,7 @@ A checkpoint is not a backup, and it does not mean that all transactions have co
 The following diagram shows five transactions, a checkpoint, and a later crash. Each bar starts when the transaction begins. Labels marked `COMMIT` indicate successful fully durable completion; labels marked `ACTIVE at crash` identify incomplete transactions. Read the labels rather than relying on colors, which depend on the GitHub theme.
 
 ```mermaid
+%%{init: {'gantt': {'barHeight': 34, 'barGap': 10, 'fontSize': 18, 'sectionFontSize': 18, 'leftPadding': 120, 'topPadding': 60, 'gridLineStartPadding': 40}}}%%
 gantt
     title Five transactions, a checkpoint, and a crash
     dateFormat HH:mm

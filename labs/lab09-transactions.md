@@ -2417,7 +2417,11 @@ A checkpoint is different from a commit:
 | Confirms the transaction's changes | Does not confirm every transaction currently open |
 | Requires the necessary log records to be durable for fully durable completion | Writes recovery information and flushes dirty pages according to the checkpoint mechanism |
 
-A checkpoint writes **all** dirty pages that exist at that moment to the data files — pages changed by committed transactions **and** pages changed by transactions that are still open. Two consequences for recovery:
+A checkpoint writes **all** dirty pages that exist at that moment to the data files — pages changed by committed transactions **and** pages changed by transactions that are still open:
+
+![A checkpoint writes the dirty page of committed transaction T1 and the dirty page of uncommitted transaction T3 to the data file; a clean page is not written. The uncommitted change of T3 is now in the data file and must be undone if T3 never commits.](../images/lab09/checkpoint-writes-dirty-pages.svg)
+
+Two consequences for recovery:
 
 - Changes committed **before** the checkpoint are already in the data files, so they need no REDO.
 - The data files can contain **uncommitted** changes. If their transaction never commits, recovery must undo them.

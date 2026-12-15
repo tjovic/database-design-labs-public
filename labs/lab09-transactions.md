@@ -2417,6 +2417,11 @@ A checkpoint is different from a commit:
 | Confirms the transaction's changes | Does not confirm every transaction currently open |
 | Requires the necessary log records to be durable for fully durable completion | Writes recovery information and flushes dirty pages according to the checkpoint mechanism |
 
+A checkpoint writes **all** dirty pages that exist at that moment to the data files — pages changed by committed transactions **and** pages changed by transactions that are still open. Two consequences for recovery:
+
+- Changes committed **before** the checkpoint are already in the data files, so they need no REDO.
+- The data files can contain **uncommitted** changes. If their transaction never commits, recovery must undo them.
+
 A transaction can begin before a checkpoint and still be active afterward. Relevant information before the checkpoint may therefore still be needed for recovery.
 
 A checkpoint is not a backup, and it does not mean that all transactions have completed.
@@ -2453,17 +2458,22 @@ The clock times are illustrative. T3 and T5 end at the crash boundary because ex
 <details>
 <summary>Show answers</summary>
 
-| Transaction | State at the crash | Required outcome |
-|---|---|---|
-| T1 | Committed before the checkpoint | Preserve its confirmed effects |
-| T2 | Committed after the checkpoint | Preserve its confirmed effects; redo missing changes where needed |
-| T3 | Incomplete; started before the checkpoint | Undo its effects |
-| T4 | Committed after the checkpoint | Preserve its confirmed effects; redo missing changes where needed |
-| T5 | Incomplete; started after the checkpoint | Undo its effects |
+1. T1, T2 and T4.
+2. T3 and T5.
+3. Only partly. We know **where** REDO starts — at the checkpoint — and **whose** changes may need it: T2 and T4. We do not know exactly which pages, because SQL Server can also write dirty pages between checkpoints.
+4. No. A checkpoint writes pages; it does not commit anyone. T3 is still incomplete when the crash occurs.
 
-The timeline does **not** show the complete page and log state. We cannot identify every required REDO operation from transaction end times alone.
+What happens to each transaction, using the two facts from 10.7:
 
-The checkpoint does not commit T3. Its changes remain unconfirmed until that transaction commits, and it is still incomplete when the crash occurs.
+| | State at the crash | What the data file contains | Recovery |
+|---|---|---|---|
+| **T1** | Committed before the checkpoint | Everything: the checkpoint wrote its pages | Nothing to do |
+| **T2** | Started before, committed after the checkpoint | Changes made before the checkpoint; later ones maybe not | **REDO** for its changes after the checkpoint |
+| **T3** | Active; started before the checkpoint | Its **uncommitted** changes made before the checkpoint | **UNDO**: it never committed |
+| **T4** | Started and committed after the checkpoint | Maybe nothing; its changes may be only in the log | **REDO** |
+| **T5** | Active; started after the checkpoint | Maybe nothing, maybe a page written in the meantime | **UNDO** whatever reached the data file |
+
+T3 shows why recovery needs UNDO at all: the checkpoint wrote changes that were never confirmed.
 
 </details>
 

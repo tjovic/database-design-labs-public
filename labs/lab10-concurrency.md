@@ -755,29 +755,55 @@ Almost every real application runs on `READ COMMITTED`. Design for it by default
 
 Part A showed **what** each isolation level prevents. This part explains **how** SQL Server enforces that — by holding locks for a controlled duration — and what happens when two sessions end up waiting for each other.
 
-# Section 6 – How Long Locks Are Held
+# Section 6 – How Locks Work: How Long and How Much
 
 ## 6.1 How long each lock lives
 
-In Section 3, the same `SELECT` under `READ COMMITTED` and under `REPEATABLE READ` took the same **S** lock. The difference was only how long the lock stayed. This table is the mechanism behind every demo in Part A:
+In Section 3, the same `SELECT` under `READ COMMITTED` and under `REPEATABLE READ` took the same **S** lock. The difference was only how long the lock stayed.
 
-| Isolation level | **S** lock on a row it reads | **X** lock on a row it changes |
+Take one transaction that reads account 1 and then changes account 2. The bars show how long each lock is held at each isolation level:
+
+```text
+time ─────────────────────────────────────────────────────────────────────►
+                      BEGIN TRAN   SELECT        UPDATE        COMMIT
+                                   account 1     account 2
+
+READ UNCOMMITTED  S                no S lock
+                  X                              ━━━━━━━━━━━━━━┤
+
+READ COMMITTED    S                ━┤
+                  X                              ━━━━━━━━━━━━━━┤
+
+REPEATABLE READ   S                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤
+                  X                              ━━━━━━━━━━━━━━┤
+
+SERIALIZABLE      S                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤  + ranges
+                  X                              ━━━━━━━━━━━━━━┤
+```
+
+Read the picture from top to bottom:
+
+- The **X** bars are the same at every level: an **X** lock lives until `COMMIT` or `ROLLBACK`. That is why no level, not even `READ UNCOMMITTED`, lets two sessions change the same row at the same time.
+- The **S** bars are where the levels differ. The longer an **S** lock lives, the more problems the level prevents — and the longer writers wait.
+
+| Isolation level | **S** lock on a row it reads | Prevents |
 |---|---|---|
-| `READ UNCOMMITTED` | not requested | held until the transaction ends |
-| `READ COMMITTED` | released right after the read | held until the transaction ends |
-| `REPEATABLE READ` | held until the transaction ends | held until the transaction ends |
-| `SERIALIZABLE` | held until the transaction ends, together with locks on the ranges between rows | held until the transaction ends |
+| `READ UNCOMMITTED` | not requested | nothing |
+| `READ COMMITTED` | released right after the read | dirty reads |
+| `REPEATABLE READ` | held until the transaction ends | + non-repeatable reads |
+| `SERIALIZABLE` | held until the transaction ends, plus locks on the ranges between rows | + phantoms |
 
-Read the table column by column:
+`READ COMMITTED` releases the **S** lock right after the read, so another session can change the row before the next read (see the diagram at the end of Section 3.2).
 
-- **X** locks are the same at every level: they live until `COMMIT` or `ROLLBACK`. That is why no level, not even `READ UNCOMMITTED`, lets two sessions change the same row at the same time.
-- **S** locks are where the levels differ. The longer an **S** lock lives, the more problems the level prevents — and the longer writers wait. `READ COMMITTED` releases it right after the read, so another session can change the row before the next read (see the diagram at the end of Section 3.2).
+> [!NOTE]
+> Holding every lock until the transaction ends is known in database theory as **two-phase locking (2PL)**: a transaction first only acquires locks, then releases them all at the end. `REPEATABLE READ` and `SERIALIZABLE` follow it; `READ COMMITTED` does not, for **S** locks.
 
-Holding every lock until the transaction ends is known in database theory as **two-phase locking (2PL)**: a transaction first only acquires locks, then releases them all at the end. `REPEATABLE READ` and `SERIALIZABLE` follow it; `READ COMMITTED` does not, for **S** locks.
-
-A consequence for the transactions from Lab 9: a shorter transaction holds its **X** locks for less time, which means less time blocking other sessions. Transaction length is a concurrency decision, not just a correctness one.
+> [!TIP]
+> A shorter transaction holds its **X** locks for less time, so it blocks other sessions for less time. Keep the transactions from Lab 9 short: transaction length is a concurrency decision, not only a correctness one.
 
 ## 6.2 Lock granularity
+
+A lock can cover different amounts of data:
 
 | Granularity | Covers | Concurrency | Overhead |
 |---|---|---|---|
@@ -787,11 +813,22 @@ A consequence for the transactions from Lab 9: a shorter transaction holds its *
 
 SQL Server normally locks rows. That is why, in Section 1.4, Session A's change to account 1 did not stop Session B from reading account 2.
 
-Which rows a statement locks depends on **how SQL Server finds them**. In Section 1.4, the primary key let Session B go straight to account 2, so it never touched the locked row. A query that has to scan the table requests a lock on every row it reads: in Section 4.2, `dbo.Branch` has no index on `BranchName`, so the `SERIALIZABLE` scan locked every row and every gap between them — in effect the whole table, although with row-level locks. An index that lets SQL Server read only the rows it needs ([Lab 6](lab06-indexes.md)) therefore also means fewer locks and less blocking.
+## 6.3 An index means fewer locks
 
-If a single statement would need an impractically large number of row locks — for example, an `UPDATE` with no `WHERE` clause on a large table — SQL Server **escalates** them to one table lock. During that escalated lock, no other session can touch the table at all, even rows the original statement never cared about. SQL Server escalates once a statement holds roughly 5,000 locks on one table, or under memory pressure; the exact threshold is an internal heuristic, so do not rely on a specific number.
+Which rows a statement locks depends on **how SQL Server finds them**:
 
-## 6.3 Check your understanding
+- **With an index**, SQL Server goes straight to the rows it needs and locks only those. In Section 1.4, the primary key let Session B go straight to account 2, so it never touched the locked account 1.
+- **Without an index**, SQL Server scans the table and requests a lock on every row it reads. In Section 4.2, `dbo.Branch` has no index on `BranchName`, so the `SERIALIZABLE` scan locked every row and every gap between them — in effect the whole table.
+
+An index that lets SQL Server read only the rows it needs ([Lab 6](lab06-indexes.md)) therefore also means fewer locks and less blocking.
+
+## 6.4 Lock escalation
+
+Every lock costs memory. If a single statement would need a very large number of row locks — for example, an `UPDATE` with no `WHERE` clause on a large table — SQL Server **escalates** them to one table lock.
+
+While the table lock is held, no other session can use the table at all, even rows the original statement never needed. SQL Server escalates once a statement holds roughly 5,000 locks on one table, or under memory pressure. The exact threshold is an internal rule, so do not rely on a specific number.
+
+## 6.5 Check your understanding
 
 1. When does SQL Server release an **X** lock?
 2. In terms of locks, why can `READ COMMITTED` not prevent a non-repeatable read?
@@ -1020,7 +1057,7 @@ UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 | Forgetting that the isolation level belongs to the session | It applies to every later transaction on that connection — and to no other connection | Set it in the session that needs it; reset it when done | 1.6 |
 | Thinking `REPEATABLE READ` stops phantoms | It locks only the rows already read, so new rows can still appear | Use `SERIALIZABLE` when new matching rows must not appear | 4 |
 | Using `SERIALIZABLE` everywhere "to be safe" | More locks, more waiting, more deadlocks | Choose the lowest level that prevents the problem you actually have | 5.2 |
-| Reading without a useful index, or changing many rows in one statement | Many row locks, or a table lock; unrelated work waits | Index the columns in `WHERE`; split large changes into smaller batches | 6.2 |
+| Reading without a useful index, or changing many rows in one statement | Many row locks, or a table lock; unrelated work waits | Index the columns in `WHERE`; split large changes into smaller batches | 6.3, 6.4 |
 | Treating a deadlock as a bug | Error 1205 means SQL Server broke the cycle on purpose | Access rows in the same order; retry the transaction that was rolled back | 7 |
 | Reading a value, then writing a new value calculated in the application | A lost update | Let one `UPDATE` do the calculation | 8.2 |
 

@@ -864,6 +864,8 @@ This gives one clear rule: **the source account must exist and have enough money
 2. Why must `@@ROWCOUNT` be read immediately after the `UPDATE` it checks?
 3. What is the difference between `THROW;` and `THROW 50013, 'Source account does not exist.', 1;`?
 4. Why is `AND Balance >= @Amount` inside the `UPDATE` safer than an `IF NOT EXISTS` check before it?
+5. A transfer must never keep only one half, and the caller must always learn what went wrong. Which tools from Sections 2–4 work together for this, and what is each one responsible for?
+6. Which failure would each of these miss: `TRY/CATCH` without a transaction; a transaction without `@@ROWCOUNT` checks; `TRY/CATCH` without `SET XACT_ABORT ON`?
 
 <details>
 <summary>Show answers</summary>
@@ -872,6 +874,8 @@ This gives one clear rule: **the source account must exist and have enough money
 2. Other statements can change or reset its value.
 3. `THROW;` passes on an error that already happened. `THROW` with arguments raises a new error with your own number and message.
 4. The check and the withdrawal are one statement, so no other session can change the balance in between. The caller also gets a clear business error, `50013`, instead of a constraint error.
+5. `BEGIN TRAN`/`COMMIT` set the boundary; `ROLLBACK` in `CATCH` protects the data; `THROW` informs the caller; `@@ROWCOUNT` with `THROW` and your own number turns a business failure into an error; `SET XACT_ABORT ON` covers a cancel or timeout that never reaches `CATCH`.
+6. Without a transaction, the deposit stays after the withdrawal fails (1.3). Without `@@ROWCOUNT`, a transfer to a missing account commits (4.1). Without `XACT_ABORT`, a cancelled query leaves the transaction open (3.3).
 
 </details>
 
@@ -1825,12 +1829,16 @@ Predict the final counter for each sequence. Each sequence starts at `0`.
 | `BEGIN TRAN; BEGIN TRAN; ROLLBACK;` | ? |
 | `BEGIN TRAN; SAVE TRAN S1; ROLLBACK TRAN S1;` | ? |
 
+One more question: does `@@TRANCOUNT > 0` tell us whether a transaction can still commit?
+
 <details>
 <summary>Show answers</summary>
 
 The values are **0, 1, 0, and 1**.
 
 The second and fourth sequences leave a transaction open. If you run them, finish those transactions before continuing.
+
+No. `@@TRANCOUNT` reports how many transactions are open, not whether the open transaction can still be committed. After an error with `XACT_ABORT ON`, the count is still above `0`, but the transaction can only be rolled back.
 
 </details>
 
@@ -2504,6 +2512,7 @@ If the disk with the log file fails, the log is lost too. That is why the log an
 6. Does REDO execute the bank transfer procedure again?
 7. Does a checkpoint confirm active transactions?
 8. Why must business logic still be correct inside a transaction?
+9. A `COMMIT` returned successfully, and a second later the server lost power. Why is the transfer still there after the restart, and what does SQL Server do to restore it?
 
 <details>
 <summary>Show answers</summary>
@@ -2516,33 +2525,7 @@ If the disk with the log file fails, the log is lost too. That is why the log an
 6. No. Recovery works from log information, not by calling application procedures again.
 7. No. A checkpoint helps page flushing and recovery; it does not commit active transactions.
 8. Atomicity groups the specified changes. It cannot determine whether the operation implements the correct business rule.
-
-</details>
-
----
-
-# Section 11 – Final Review
-
-## 11.1 Final questions
-
-These questions connect the sections of the lab.
-
-1. A transfer must never keep only one half, and the caller must always learn what went wrong. Which tools from Sections 2–4 work together for this, and what is each one responsible for?
-2. Which failure from this lab would each of these miss: `TRY/CATCH` without a transaction; a transaction without `@@ROWCOUNT` checks; `TRY/CATCH` without `SET XACT_ABORT ON`?
-3. `usp_TransferFunds` works correctly when called alone. What two surprises appear when a caller wraps it in its own transaction?
-4. Compare a full `ROLLBACK`, a rollback to a savepoint, and an inner `COMMIT`: how does each change `@@TRANCOUNT`, and which one ends the transaction?
-5. Does `@@TRANCOUNT > 0` tell us whether a transaction can still commit?
-6. A `COMMIT` returned successfully, and a second later the server lost power. Why is the transfer still there after the restart, and what does SQL Server do to restore it?
-
-<details>
-<summary>Show answers</summary>
-
-1. `BEGIN TRAN`/`COMMIT` set the boundary; `ROLLBACK` in `CATCH` protects the data; `THROW` informs the caller; `@@ROWCOUNT` with `THROW` and your own number turns a business failure into an error; `SET XACT_ABORT ON` covers a cancel or timeout that never reaches `CATCH`.
-2. Without a transaction, the deposit stays after the withdrawal fails (1.3). Without `@@ROWCOUNT`, a transfer to a missing account commits (4.1). Without `XACT_ABORT`, a cancelled query leaves the transaction open (3.3).
-3. Its `COMMIT` confirms nothing, so the caller's rollback undoes the transfer (9.3). Its `ROLLBACK` undoes the caller's own earlier work (9.4).
-4. A full `ROLLBACK` sets the count to `0` and ends the transaction. A rollback to a savepoint does not change the count, and the transaction stays open. An inner `COMMIT` lowers the count by `1` and ends nothing.
-5. No. It reports how many transactions are open, not whether the open transaction can still be committed. After an error with `XACT_ABORT ON`, the count is still above `0`, but the transaction can only be rolled back.
-6. The commit record was in the log file before SQL Server reported success (10.3). At restart, SQL Server reads the log and redoes the committed changes with their new values (10.5).
+9. The commit record was in the log file before SQL Server reported success (10.3). At restart, SQL Server reads the log and redoes the committed changes with their new values (10.5).
 
 </details>
 

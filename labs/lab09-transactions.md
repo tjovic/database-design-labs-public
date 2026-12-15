@@ -2442,7 +2442,7 @@ gantt
     axisFormat %H:%M
     section Events
     Checkpoint          :milestone, cp, 09:03, 0m
-    System crash        :milestone, crash, 09:10, 0m
+    System crash        :crit, milestone, crash, 09:10, 0m
     section Transactions
     T1 - COMMIT at 09.02 :done, t1, 09:00, 2m
     T2 - COMMIT at 09.05 :done, t2, 09:01, 4m

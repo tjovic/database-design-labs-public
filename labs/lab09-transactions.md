@@ -2473,7 +2473,7 @@ In summary:
 | **T4** | Started and committed after the checkpoint | Maybe nothing; its changes may be only in the log | **REDO** |
 | **T5** | Active; started after the checkpoint | Maybe nothing, maybe a page written in the meantime | **UNDO** whatever reached the data file |
 
-T3 shows why recovery needs UNDO at all: the checkpoint wrote changes that were never confirmed.
+T3 shows why UNDO is needed after a crash too, not only for `ROLLBACK` (10.4): the checkpoint wrote changes that were never confirmed.
 
 This example shows the required **outcome**. The real recovery algorithm (analysis, redo, undo) has more steps and is outside this lab.
 
@@ -2481,13 +2481,18 @@ This example shows the required **outcome**. The real recovery algorithm (analys
 
 The examples above assume that the data and log storage remain usable after the server restarts.
 
-| Failure | What is affected? | Basic response |
+| Failure | What is affected? | Response |
 |---|---|---|
-| Operation cancelled or rolled back | One transaction's work | Undo the transaction's changes |
-| Server crash or power loss | In-memory state; files remain available | Recover using the surviving data files and log |
-| Loss or corruption of required storage | Data and/or log files | Appropriate backups, log backups, or another recovery strategy are needed |
+| Transaction rolled back | One transaction's work | UNDO from the log (10.4) |
+| Server crash or power loss | Everything in memory; the files survive | REDO and UNDO from the log at restart (10.5, 10.8) |
+| Disk lost or files corrupted | The data files, the log file, or both | Restore the last backup, then apply the log backups taken since then |
 
-The transaction log does not replace backups. A log stored on a failed device cannot be assumed to remain available for recovery.
+Backup and restore belong to SQL Server administration and are outside this lab.
+
+If the disk with the log file fails, the log is lost too. That is why the log and data files (see [Lab 5](lab05-physical-storage.md)) are often kept on separate disks, and why the log does not replace backups.
+
+> [!IMPORTANT]
+> The log protects you from a crash. A backup protects you from losing the disk.
 
 ## 10.10 Check your understanding
 

@@ -2327,7 +2327,7 @@ Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │   no COMMIT
                             │              │
                       2nd: A = 1000  1st: B = 500
 
-UNDO ◄─────────────────────────────────────────────  old values, right to left
+UNDO        ◄─────────────────────────────┤   old values: B, then A, stop at Begin
 ```
 
 First the later change is undone, account B from `700.00` back to `500.00`; then the earlier one, account A from `800.00` back to `1000.00`.
@@ -2354,7 +2354,7 @@ Log  │   T1 Begin   │ T1 Change A  │ T1 Change B  │  T1 Commit   │  �
                             ▼              ▼
                       1st: A = 800   2nd: B = 700
 
-REDO ────────────────────────────────────────────────────────────►  new values, left to right
+REDO                       ├──────────────►   new values: A, then B
 ```
 
 First account A gets `800.00` again, then account B gets `700.00`. If a page already contains the change, SQL Server skips that record.

@@ -181,12 +181,14 @@ The bank has just created `600.00` out of nothing. The deposit succeeded and was
 
 What went wrong in 1.3 has a name. A reliable transaction makes four promises, known by the acronym **ACID**:
 
-| Property | Promise | In our example | Who ensures it | Where in this lab |
-|---|---|---|---|---|
-| **Atomicity** | All changes are kept together or undone together | The withdrawal and the deposit form one operation | SQL Server, once **you** group the statements into a transaction | Sections 2, 3, and 5 |
-| **Consistency** | A transaction takes the database from one valid state to another | Balances stay non-negative; a transfer preserves the total | **You**: constraints and correct business logic | Section 4 |
-| **Isolation** | Concurrent transactions do not interfere with each other | Two transfers read the same balance of `500.00`, and both withdraw `400.00` | SQL Server, at the isolation level **you** choose | Lab 10 |
-| **Durability** | Once committed, changes survive a crash or restart | A confirmed transfer does not disappear | SQL Server, through the transaction log | Part D (Section 10) |
+![ACID on a transfer. Atomicity: the withdrawal from A and the deposit to B are kept or undone together. Consistency: the total of 1500 stays the same. Isolation: two withdrawals running at the same time do not mix. Durability: a committed transfer survives a crash because it is in the log.](../images/lab09/acid-transfer.svg)
+
+| Property | Who ensures it | Where in this lab |
+|---|---|---|
+| **Atomicity** | SQL Server, once **you** group the statements into a transaction | Sections 2–5 |
+| **Consistency** | **You**: constraints and correct business logic | Section 4 |
+| **Isolation** | SQL Server, at the isolation level **you** choose | Lab 10 |
+| **Durability** | SQL Server, through the transaction log | Section 10 |
 
 Block 1.3 broke **atomicity**: half of the transfer stayed. That broke **consistency** as well: the total changed from `1500.00` to `2100.00`.
 

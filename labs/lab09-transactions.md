@@ -951,7 +951,7 @@ GO
 ```
 
 ```mermaid
-flowchart TD
+flowchart LR
     P{"Parameters valid?"} -->|"no"| E1["THROW 50010–50012<br/>(no transaction started)"]
     P -->|"yes"| B
     subgraph TRAN["Transaction"]

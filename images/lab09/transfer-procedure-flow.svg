@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">How usp_TransferFunds handles success and failure</title>
+  <desc id="svgDesc">If the parameters are not valid, the procedure throws error 50010 to 50012 before any transaction starts. Otherwise it begins a transaction, withdraws from the source and deposits to the destination. If both change one row, it commits. If either changes zero rows, it throws 50013 or 50014, and CATCH rolls back and throws the error to the caller.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <style>
+      .font { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .node { font-size: 19px; font-weight: 700; }
+      .sub { font-size: 16px; }
+      .node2 { font-size: 17px; font-weight: 700; }
+      .edge { font-size: 16px; font-weight: 600; }
+      .group { font-size: 17px; font-weight: 700; letter-spacing: 1.5px; }
+    </style>
+  </defs>
+  <rect width="1100" height="400" fill="#ffffff"/>
+  <rect x="262" y="24" width="818" height="356" rx="22" fill="#f8f9ff" stroke="#c7d2fe" stroke-width="2"/>
+  <text class="font group" x="286" y="58" fill="#3730a3">TRANSACTION</text>
+  <rect x="24" y="84" width="206" height="84" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font node" x="127.0" y="121.0" text-anchor="middle" fill="#0f172a">Parameters</text>
+  <text class="font node" x="127.0" y="145.0" text-anchor="middle" fill="#0f172a">valid?</text>
+  <rect x="24" y="286" width="206" height="84" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font node2" x="127.0" y="323.0" text-anchor="middle" fill="#9a3412">THROW 50010–50012</text>
+  <text class="font sub" x="127.0" y="347.0" text-anchor="middle" fill="#9a3412">no transaction started</text>
+  <rect x="284" y="84" width="132" height="84" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font node" x="350.0" y="121.0" text-anchor="middle" fill="#0f172a">BEGIN</text>
+  <text class="font node" x="350.0" y="145.0" text-anchor="middle" fill="#0f172a">TRAN</text>
+  <rect x="446" y="84" width="206" height="84" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font node" x="549.0" y="121.0" text-anchor="middle" fill="#0f172a">Withdraw</text>
+  <text class="font sub" x="549.0" y="145.0" text-anchor="middle" fill="#0f172a">from source</text>
+  <rect x="682" y="84" width="206" height="84" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="font node" x="785.0" y="121.0" text-anchor="middle" fill="#0f172a">Deposit</text>
+  <text class="font sub" x="785.0" y="145.0" text-anchor="middle" fill="#0f172a">to destination</text>
+  <rect x="918" y="84" width="140" height="84" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font node" x="988.0" y="121.0" text-anchor="middle" fill="#1b5e20">COMMIT</text>
+  <text class="font node" x="988.0" y="145.0" text-anchor="middle" fill="#1b5e20">TRAN</text>
+  <rect x="446" y="286" width="442" height="84" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font node" x="667.0" y="323.0" text-anchor="middle" fill="#b71c1c">CATCH: ROLLBACK, then THROW;</text>
+  <text class="font sub" x="667.0" y="347.0" text-anchor="middle" fill="#b71c1c">the caller gets the error</text>
+  <path d="M230 126 H276" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <text class="font edge" x="253" y="116" text-anchor="middle" fill="#475569">yes</text>
+  <path d="M127 168 V278" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <text class="font edge" x="140" y="228" text-anchor="start" fill="#475569">no</text>
+  <path d="M416 126 H438" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <path d="M652 126 H674" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <text class="font edge" x="663" y="76" text-anchor="middle" fill="#475569">1 row</text>
+  <path d="M888 126 H910" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <text class="font edge" x="899" y="76" text-anchor="middle" fill="#475569">1 row</text>
+  <path d="M549 168 V278" stroke="#c62828" stroke-width="2.5" fill="none" marker-end="url(#arR)"/>
+  <text class="font edge" x="561" y="228" text-anchor="start" fill="#c62828">0 rows: THROW 50013</text>
+  <path d="M785 168 V278" stroke="#c62828" stroke-width="2.5" fill="none" marker-end="url(#arR)"/>
+  <text class="font edge" x="797" y="228" text-anchor="start" fill="#c62828">0 rows: THROW 50014</text>
+</svg>

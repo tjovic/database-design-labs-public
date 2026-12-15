@@ -2446,9 +2446,9 @@ gantt
     section Transactions
     T1 - COMMIT at 09.02 :done, t1, 09:00, 2m
     T2 - COMMIT at 09.05 :done, t2, 09:01, 4m
-    T3 - ACTIVE at crash :active, t3, 09:02, 8m
+    T3 - ACTIVE at crash :crit, t3, 09:02, 8m
     T4 - COMMIT at 09.08 :done, t4, 09:04, 4m
-    T5 - ACTIVE at crash :active, t5, 09:06, 4m
+    T5 - ACTIVE at crash :crit, t5, 09:06, 4m
 ```
 
 The clock times are illustrative. T3 and T5 end at the crash boundary because execution stops, not because they commit.

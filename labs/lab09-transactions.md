@@ -134,13 +134,8 @@ Both statements succeeded, so the transfer is complete and the total is unchange
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Now transfer `600.00` from Account B to Account A — but Account B has only `500.00`. In a real program, either statement can fail, and the order of the two statements depends on the code. Here the deposit comes first and the withdrawal second, so that we can see what happens to a statement that has already succeeded when the next one fails. Predict the final balances and the total before you run the block:
@@ -281,13 +276,8 @@ Alternatively, end the transaction with `ROLLBACK TRAN` to discard the changes.
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Predict the two balances after `COMMIT` before you run the steps. Run them one after another, in the same window.
@@ -420,13 +410,8 @@ Put the operation inside a transaction, and roll the transaction back if any sta
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Then run the `600.00` transfer from 1.3 again. The two `UPDATE`s are the same as in 1.3, now inside the `TRY/CATCH` block from Lab 0. What is new is the transaction around the `UPDATE`s (Section 2) and the rollback in `CATCH`:
@@ -677,13 +662,8 @@ Section 3 handled operations that fail with an **error**. This section is about 
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Transfer `200.00` from Account A to account `999`, which does not exist. The block uses the pattern from 3.2. Predict the result before you run it:
@@ -746,13 +726,8 @@ One trap: the statement **before** `THROW` must end with a semicolon.
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Run the same transfer again. The block is the same as in 4.1, except for two new checks, one after each `UPDATE`; the verification `SELECT` is again a separate block:
@@ -972,19 +947,7 @@ The parameter checks in `usp_TransferFunds` need no database data, so they run b
 
 ## 5.3 Test a successful transfer
 
-Reset the balances:
-
-```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
-```
-
-Then call the procedure:
+The balances are still `1000.00` and `500.00`, so no reset is needed. Call the procedure:
 
 ```sql
 EXEC dbo.usp_TransferFunds
@@ -1093,13 +1056,8 @@ A **savepoint** is a named marker inside an open transaction. Later, we can roll
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Based on 2.2 and 2.3, predict what `ROLLBACK TRAN AfterFirstTransfer` will leave behind. Then run the steps below one after another, in the same window. The transaction stays open between the steps.
@@ -1266,13 +1224,8 @@ A savepoint only protects work from a **partial** rollback. It does not protect 
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Steps 1 and 2 are the same as in 6.1; only Step 3 is different.
@@ -1372,17 +1325,7 @@ A savepoint marks a point for a partial rollback. It does not create a boundary 
 
 A transaction can contain several savepoints. Rolling back to an earlier one also discards any savepoint defined after it.
 
-Reset the balances:
-
-```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
-```
+The balances are still `1000.00` and `500.00`, so no reset is needed.
 
 The demo starts like 6.1, adds a third transfer with a second savepoint, rolls back to the **first** savepoint, tries to roll back to the second one, and finally finishes the transaction. Run the steps one after another, in the same window.
 
@@ -1751,17 +1694,7 @@ The savepoint rows were already visible in [6.1](#61-create-a-savepoint): `@@TRA
 
 SQL Server does not provide independently committable nested transactions.
 
-Reset the balances:
-
-```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
-```
+The balances are still `1000.00` and `500.00`, so no reset is needed.
 
 Run this complete example:
 
@@ -1881,17 +1814,7 @@ END;
 GO
 ```
 
-Reset the balances:
-
-```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
-```
+The balances are still `1000.00` and `500.00`, so no reset is needed.
 
 The caller groups two calls:
 
@@ -1962,13 +1885,8 @@ What happens when the caller starts a transaction and then calls `usp_TransferFu
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Then run this complete block:
@@ -2207,13 +2125,8 @@ The picture above is simplified, but the real log is close to it. SQL Server can
 Reset the balances:
 
 ```sql
-UPDATE dbo.BankAccount
-SET Balance = 1000.00
-WHERE AccountID = 1;
-
-UPDATE dbo.BankAccount
-SET Balance = 500.00
-WHERE AccountID = 2;
+UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
+UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
 Run the transfer. This time the transaction has a name, `Transfer200`, so we can find its records in the log:

@@ -976,8 +976,7 @@ WHERE ProductNumber IN (N'EX-TRG-F-001', N'EX-TRG-F-002');
 SELECT *
 FROM dbo.ProductTriggerAudit
 WHERE Operation = N'UPDATE'
-  AND ProductNumber IN (N'EX-TRG-F-001', N'EX-TRG-F-002')
-ORDER BY AuditID;
+  AND ProductNumber IN (N'EX-TRG-F-001', N'EX-TRG-F-002');
 GO
 ```
 

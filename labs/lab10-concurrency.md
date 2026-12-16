@@ -265,11 +265,47 @@ SET LOCK_TIMEOUT -1;     -- the default: wait without a limit
 
 ## 1.6 Setting the isolation level
 
+Locks are the first of the two tools from 1.1. The second is the **isolation level**. It decides how strictly a session is protected from the three problems in 1.2, and, as 1.3 said, how long the session keeps its **S** locks.
+
+SQL Server has four standard isolation levels, from the least to the most strict:
+
+| Isolation level | What a reading session gets | In this lab |
+|---|---|---|
+| **`READ UNCOMMITTED`** | Whatever is in the row right now, even changes nobody has committed | 2.1 |
+| **`READ COMMITTED`** (default) | Only committed data — but the data can change between two reads | 2.2, 3.1 |
+| **`REPEATABLE READ`** | Rows it has read cannot change until its transaction ends — but new rows can appear | 3.2, 4.1 |
+| **`SERIALIZABLE`** | Also no new rows can appear in the ranges it has read | 4.2 |
+
+Sections 2–4 use them in this order: each section shows one problem at one level, then fixes it with the next, stricter level.
+
+You choose the level with one statement:
+
 ```sql
-SET TRANSACTION ISOLATION LEVEL <level>;
+SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 ```
 
-The four levels are `READ UNCOMMITTED`, `READ COMMITTED` (the default), `REPEATABLE READ`, and `SERIALIZABLE`.
+To see which level your session is using, ask SQL Server about your own session (`@@SPID` is its ID):
+
+```sql
+SELECT CASE transaction_isolation_level
+           WHEN 1 THEN 'READ UNCOMMITTED'
+           WHEN 2 THEN 'READ COMMITTED'
+           WHEN 3 THEN 'REPEATABLE READ'
+           WHEN 4 THEN 'SERIALIZABLE'
+       END AS IsolationLevel
+FROM sys.dm_exec_sessions
+WHERE session_id = @@SPID;
+```
+
+| IsolationLevel |
+|---|
+| REPEATABLE READ |
+
+Set it back to the default before continuing:
+
+```sql
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+```
 
 The setting applies to the **session**, not to a single statement — like `LOCK_TIMEOUT` in 1.5 and `@@TRANCOUNT` in Lab 9, the isolation level is per-connection state. It stays in effect for every transaction on that connection until you change it again or the connection closes. That is why the demos below reset it to `READ COMMITTED` whenever a demo has changed it.
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="450" viewBox="0 0 1100 450" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">How @@TRANCOUNT changes</title>
+  <desc id="svgDesc">Left: BEGIN TRAN raises the count from 0 to 1, a second BEGIN TRAN to 2, the inner COMMIT lowers it to 1 and confirms nothing, and only the outer COMMIT brings it to 0 and confirms the transaction. Right: BEGIN TRAN to 1, BEGIN TRAN to 2, then a full ROLLBACK sets the count straight to 0 and undoes everything.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="450" fill="#ffffff"/>
+  <rect x="30" y="20" width="500" height="410" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="280.0" y="52" text-anchor="middle" fill="#0f172a">Nested COMMIT</text>
+  <line x1="80" y1="300" x2="510" y2="300" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="64" y="306" text-anchor="middle" fill="#64748b">0</text>
+  <line x1="80" y1="220" x2="510" y2="220" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="64" y="226" text-anchor="middle" fill="#64748b">1</text>
+  <line x1="80" y1="140" x2="510" y2="140" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="64" y="146" text-anchor="middle" fill="#64748b">2</text>
+  <text class="f n" x="64" y="104" text-anchor="middle" fill="#64748b">count</text>
+  <circle cx="181.11111111111111" cy="220" r="8" fill="#4f46e5"/>
+  <text class="f n" x="181.11111111111111" y="352" text-anchor="middle" fill="#4f46e5">BEGIN</text>
+  <circle cx="272.22222222222223" cy="140" r="8" fill="#4f46e5"/>
+  <text class="f n" x="272.22222222222223" y="352" text-anchor="middle" fill="#4f46e5">BEGIN</text>
+  <circle cx="363.33333333333337" cy="220" r="8" fill="#94a3b8"/>
+  <text class="f n" x="363.33333333333337" y="352" text-anchor="middle" fill="#94a3b8">COMMIT</text>
+  <circle cx="454.44444444444446" cy="300" r="8" fill="#2e7d32"/>
+  <text class="f n" x="454.44444444444446" y="352" text-anchor="middle" fill="#2e7d32">COMMIT</text>
+  <text class="f v" x="60" y="388" text-anchor="start" fill="#64748b">inner COMMIT: 2 → 1, confirms nothing</text>
+  <text class="f v" x="60" y="412" text-anchor="start" fill="#2e7d32">outer COMMIT: 1 → 0, confirms the transaction</text>
+  <path d="M90 300 L181.11111111111111 300 L181.11111111111111 220 L272.22222222222223 220 L272.22222222222223 140 L363.33333333333337 140 L363.33333333333337 220 L454.44444444444446 220 L454.44444444444446 300 L500.0 300" fill="none" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+  <rect x="570" y="20" width="500" height="410" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="820.0" y="52" text-anchor="middle" fill="#0f172a">Full ROLLBACK</text>
+  <line x1="620" y1="300" x2="1050" y2="300" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="604" y="306" text-anchor="middle" fill="#64748b">0</text>
+  <line x1="620" y1="220" x2="1050" y2="220" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="604" y="226" text-anchor="middle" fill="#64748b">1</text>
+  <line x1="620" y1="140" x2="1050" y2="140" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f s" x="604" y="146" text-anchor="middle" fill="#64748b">2</text>
+  <text class="f n" x="604" y="104" text-anchor="middle" fill="#64748b">count</text>
+  <circle cx="747.1428571428571" cy="220" r="8" fill="#4f46e5"/>
+  <text class="f n" x="747.1428571428571" y="352" text-anchor="middle" fill="#4f46e5">BEGIN</text>
+  <circle cx="864.2857142857142" cy="140" r="8" fill="#4f46e5"/>
+  <text class="f n" x="864.2857142857142" y="352" text-anchor="middle" fill="#4f46e5">BEGIN</text>
+  <circle cx="981.4285714285713" cy="300" r="8" fill="#c62828"/>
+  <text class="f n" x="981.4285714285713" y="352" text-anchor="middle" fill="#c62828">ROLLBACK</text>
+  <text class="f v" x="600" y="388" text-anchor="start" fill="#c62828">ROLLBACK: 2 → 0 at once, undoes everything</text>
+  <path d="M630 300 L747.1428571428571 300 L747.1428571428571 220 L864.2857142857142 220 L864.2857142857142 140 L981.4285714285713 140 L981.4285714285713 300 L1040.0 300" fill="none" stroke="#312e81" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>

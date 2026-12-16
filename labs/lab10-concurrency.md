@@ -1249,38 +1249,9 @@ Both withdrawals count. There is no separate `SELECT`, so nobody works with an o
 
 This is why every transfer in Lab 9 was written as `SET Balance = Balance - …`.
 
-Steps 2 and 3 side by side (Step 1 is the diagram at the start of the lab):
+The three steps side by side:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A (−200.00)
-    participant R as Account 1
-    participant B as Session B (−300.00)
-    rect rgb(248, 215, 218)
-    Note over A,B: Step 2 – REPEATABLE READ
-    A->>R: SELECT — S lock kept
-    R-->>A: 1000.00
-    B->>R: SELECT — S lock kept
-    R-->>B: 1000.00
-    A->>R: UPDATE to 800.00 — needs X lock
-    activate A
-    Note left of A: ⏳ waits for Session B's S lock
-    B->>R: UPDATE to 700.00 — needs X lock
-    Note over A,B: deadlock — e.g. Session B is rolled back (Msg 1205)
-    R-->>A: UPDATE completes — balance = 800.00
-    deactivate A
-    end
-    rect rgb(212, 237, 218)
-    Note over A,B: Step 3 – One statement
-    A->>R: UPDATE Balance = Balance − 200.00 — X lock
-    B->>R: UPDATE Balance = Balance − 300.00 — needs X lock
-    activate B
-    Note right of B: ⏳ waiting
-    A->>R: COMMIT
-    R-->>B: subtracts from 800.00 — balance = 500.00
-    deactivate B
-    end
-```
+![Step 1, read, calculate, write: both sessions read 1000.00, Session A writes 800.00, Session B waits for Session A, then writes 700.00; the balance is 700.00 and Session A’s withdrawal is lost. Step 2, REPEATABLE READ: both sessions read and keep their S locks, both updates wait for each other, SQL Server ends one with a deadlock error; the balance is 800.00 or 700.00 and one withdrawal must be retried. Step 3, one statement: Session A subtracts 200.00, Session B waits, Session A commits, Session B subtracts 300.00 from 800.00; the balance is 500.00 and both withdrawals count.](../images/lab10/two-withdrawals-three-ways.svg)
 
 The isolation level is not the only tool: how a statement is written decides which locks it takes and how long it holds them.
 

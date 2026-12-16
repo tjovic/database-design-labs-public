@@ -1067,12 +1067,13 @@ Back to the opening question. Two withdrawals from account 1 run at the same tim
 
 ### Step 1 – Read, calculate, write: the lost update
 
-Each withdrawal works the way many applications do: read the balance, calculate the new value in the application, write it back. Both sessions use the default `READ COMMITTED`.
+Each withdrawal works the way many applications do: read the balance, calculate the new value in the application, write it back. Each one runs in its own transaction, under the default `READ COMMITTED`.
 
 **Session A** (reads the balance):
 
 ```sql
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+BEGIN TRAN;
 
 SELECT Balance
 FROM dbo.BankAccount
@@ -1084,6 +1085,7 @@ WHERE AccountID = 1;
 
 ```sql
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+BEGIN TRAN;
 
 SELECT Balance
 FROM dbo.BankAccount
@@ -1105,6 +1107,19 @@ WHERE AccountID = 1;
 UPDATE dbo.BankAccount
 SET Balance = 700.00
 WHERE AccountID = 1;
+-- Blocks: waits for Session A's X lock.
+```
+
+**Session A:**
+
+```sql
+COMMIT TRAN;
+```
+
+Session B's `UPDATE` now completes. **Session B:**
+
+```sql
+COMMIT TRAN;
 ```
 
 Check the balance in either session:
@@ -1119,7 +1134,7 @@ WHERE AccountID = 1;
 |---:|---:|
 | 1 | 700.00 |
 
-The withdrawal of Session A is lost, exactly as in the opening. Nothing blocked and nothing failed: under `READ COMMITTED`, each **S** lock was released right after its `SELECT`, so both sessions read `1000.00`.
+The withdrawal of Session A is lost, exactly as in the opening — even though both withdrawals ran in transactions. Under `READ COMMITTED`, each **S** lock was released right after its `SELECT`, so both sessions read `1000.00`. The **X** lock made Session B wait, but only for the write: once Session A committed, Session B wrote its `700.00`, calculated from the old balance. A transaction keeps its own changes together; it does not stop another session from working with an old value.
 
 Reset the balance:
 
@@ -1129,7 +1144,7 @@ UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 
 ### Step 2 – A stronger isolation level: a deadlock
 
-Does `REPEATABLE READ` help? It keeps the **S** lock until the end of the transaction (6.1), so the two reads must be inside a transaction.
+Does `REPEATABLE READ` help? It keeps the **S** lock until the end of the transaction (6.1), so each session keeps its **S** lock on the row it has read.
 
 **Session A**:
 

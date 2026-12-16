@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">The basic transaction pattern</title>
+  <desc id="svgDesc">BEGIN TRAN, then run all statements of the operation. If all succeed, COMMIT TRAN. If any statement fails, the CATCH block runs ROLLBACK TRAN and then THROW, which passes the original error to the caller.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="330" fill="#ffffff"/>
+  <rect x="30" y="130" width="170" height="70" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="115.0" y="172.0" text-anchor="middle" fill="#0f172a">BEGIN TRAN</text>
+  <rect x="250" y="120" width="240" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="370.0" y="160.0" text-anchor="middle" fill="#0f172a">Run all statements</text>
+  <text class="f v" x="370.0" y="184.0" text-anchor="middle" fill="#0f172a">of the operation</text>
+  <rect x="600" y="30" width="200" height="70" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="700.0" y="72.0" text-anchor="middle" fill="#1b5e20">COMMIT TRAN</text>
+  <rect x="560" y="230" width="180" height="70" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="650.0" y="272.0" text-anchor="middle" fill="#0f172a">CATCH block</text>
+  <rect x="780" y="230" width="150" height="70" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="855.0" y="260.0" text-anchor="middle" fill="#b71c1c">ROLLBACK</text>
+  <text class="f t" x="855.0" y="284.0" text-anchor="middle" fill="#b71c1c">TRAN</text>
+  <rect x="960" y="215" width="120" height="100" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="1020.0" y="248.0" text-anchor="middle" fill="#0f172a">THROW;</text>
+  <text class="f v" x="1020.0" y="272.0" text-anchor="middle" fill="#0f172a">original</text>
+  <text class="f v" x="1020.0" y="296.0" text-anchor="middle" fill="#0f172a">error</text>
+  <path d="M204 165 L244 165" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <path d="M490 140 L594 72" stroke="#2e7d32" stroke-width="2.5" fill="none" marker-end="url(#arG)"/>
+  <text class="f s" x="530" y="90" text-anchor="end" fill="#2e7d32">all succeed</text>
+  <path d="M490 190 L554 258" stroke="#c62828" stroke-width="2.5" fill="none" marker-end="url(#arR)"/>
+  <text class="f s" x="535" y="250" text-anchor="end" fill="#c62828">any error</text>
+  <path d="M744 265 L774 265" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <path d="M934 265 L954 265" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <text class="f v" x="1020" y="200" text-anchor="middle" fill="#475569">to the caller</text>
+</svg>

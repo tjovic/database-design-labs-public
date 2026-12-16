@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Autocommit versus one explicit transaction</title>
+  <desc id="svgDesc">Autocommit: UPDATE A +600 is committed on its own, UPDATE B -600 fails and is undone, and the final state is A = 1600, B = 500, total 2100, which is wrong. Explicit transaction: BEGIN TRAN, UPDATE A +600 not committed yet, UPDATE B -600 fails, ROLLBACK, and the final state is A = 1000, B = 500, total 1500, which is correct.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="420" fill="#ffffff"/>
+  <rect x="20" y="20" width="1060" height="172" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="44" y="54" text-anchor="start" fill="#0f172a">Autocommit</text>
+  <text class="f v" x="164.0" y="54" text-anchor="start" fill="#475569">— one transaction per statement</text>
+  <rect x="40.0" y="76" width="313.3333333333333" height="100" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="196.66666666666666" y="121.0" text-anchor="middle" fill="#1b5e20">UPDATE A: +600</text>
+  <text class="f v" x="196.66666666666666" y="145.0" text-anchor="middle" fill="#1b5e20">committed</text>
+  <path d="M357.3333333333333 126 L387.3333333333333 126" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <rect x="393.3333333333333" y="76" width="313.3333333333333" height="100" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="550.0" y="121.0" text-anchor="middle" fill="#b71c1c">UPDATE B: −600</text>
+  <text class="f v" x="550.0" y="145.0" text-anchor="middle" fill="#b71c1c">fails, undone</text>
+  <path d="M710.6666666666666 126 L740.6666666666666 126" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <rect x="746.6666666666666" y="76" width="313.3333333333333" height="100" rx="12" fill="#ffffff" stroke="#c62828" stroke-width="4" filter="url(#shadow)"/>
+  <text class="f t" x="903.3333333333333" y="121.0" text-anchor="middle" fill="#b71c1c">A = 1600, B = 500</text>
+  <text class="f v" x="903.3333333333333" y="145.0" text-anchor="middle" fill="#b71c1c">total 2100</text>
+  <rect x="20" y="205" width="1060" height="172" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="44" y="239" text-anchor="start" fill="#0f172a">Explicit transaction</text>
+  <text class="f v" x="270.0" y="239" text-anchor="start" fill="#475569">— one boundary</text>
+  <rect x="40.0" y="261" width="225.0" height="100" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="152.5" y="318.0" text-anchor="middle" fill="#0f172a">BEGIN TRAN</text>
+  <path d="M269.0 311 L299.0 311" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <rect x="305.0" y="261" width="225.0" height="100" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="417.5" y="306.0" text-anchor="middle" fill="#92400e">UPDATE A: +600</text>
+  <text class="f v" x="417.5" y="330.0" text-anchor="middle" fill="#92400e">not committed yet</text>
+  <path d="M534.0 311 L564.0 311" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <rect x="570.0" y="261" width="225.0" height="100" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="682.5" y="306.0" text-anchor="middle" fill="#b71c1c">UPDATE B: −600</text>
+  <text class="f v" x="682.5" y="330.0" text-anchor="middle" fill="#b71c1c">fails</text>
+  <path d="M799.0 311 L829.0 311" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arS)"/>
+  <rect x="835.0" y="261" width="225.0" height="100" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="4" filter="url(#shadow)"/>
+  <text class="f t" x="947.5" y="294.0" text-anchor="middle" fill="#1b5e20">ROLLBACK</text>
+  <text class="f v" x="947.5" y="318.0" text-anchor="middle" fill="#1b5e20">A = 1000, B = 500</text>
+  <text class="f v" x="947.5" y="342.0" text-anchor="middle" fill="#1b5e20">total 1500</text>
+  <text class="f v" x="550" y="408" text-anchor="middle" fill="#64748b">green = committed · red = failed · thick border = final state</text>
+</svg>

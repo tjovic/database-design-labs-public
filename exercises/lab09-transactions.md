@@ -112,8 +112,7 @@ COMMIT TRAN;
 
 SELECT FirstName
 FROM dbo.Customer
-WHERE LastName = N'ExerciseTxSavepoint'
-ORDER BY FirstName;
+WHERE LastName = N'ExerciseTxSavepoint';
 -- Only 'Keep1' remains.
 
 DELETE FROM dbo.Customer WHERE LastName = N'ExerciseTxSavepoint';
@@ -840,14 +839,12 @@ SET Balance = Balance + 150.00
 WHERE AccountID = 2;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 ROLLBACK TRAN;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 BEGIN TRAN;
 
@@ -862,8 +859,7 @@ WHERE AccountID = 2;
 COMMIT TRAN;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 SELECT @@TRANCOUNT AS OpenTransactionCount;
 ```
@@ -915,8 +911,7 @@ COMMIT TRAN;
 
 SELECT NoteID, NoteText
 FROM dbo.Note
-WHERE NoteText LIKE N'Exercise 10:%'
-ORDER BY NoteID;
+WHERE NoteText LIKE N'Exercise 10:%';
 
 SELECT @@TRANCOUNT AS AfterCommit; -- 0
 ```
@@ -965,8 +960,7 @@ COMMIT TRAN;
 
 SELECT NoteID, NoteText
 FROM dbo.Note
-WHERE NoteText LIKE N'Exercise 11:%'
-ORDER BY NoteID;
+WHERE NoteText LIKE N'Exercise 11:%';
 
 SELECT @@TRANCOUNT AS AfterCommit; -- 0
 ```
@@ -1018,8 +1012,7 @@ EXEC dbo.usp_TransferFunds
     @Amount = 250.00;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Expected balances: `750.00` and `750.00`.
@@ -1035,8 +1028,7 @@ EXEC dbo.usp_TransferFunds
 GO
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 GO
 
 -- Insufficient funds: expected error 50013.
@@ -1047,8 +1039,7 @@ EXEC dbo.usp_TransferFunds
 GO
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 GO
 
 -- Invalid amount: expected error 50011.
@@ -1059,8 +1050,7 @@ EXEC dbo.usp_TransferFunds
 GO
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 GO
 
 -- Same account: expected error 50012.
@@ -1071,8 +1061,7 @@ EXEC dbo.usp_TransferFunds
 GO
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 GO
 ```
 
@@ -1211,12 +1200,10 @@ EXEC dbo.usp_TransferFundsWithHistory
     @Amount = 100.00;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 SELECT TransferID, SourceAccountID, DestinationAccountID, Amount, CreatedAt
-FROM dbo.TransferHistory
-ORDER BY TransferID;
+FROM dbo.TransferHistory;
 ```
 
 Balances become `900.00` and `600.00`, and the history has a new row for the `100.00` transfer.
@@ -1234,12 +1221,10 @@ Error `50014` is expected. Check the balances and the history:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 SELECT TransferID, SourceAccountID, DestinationAccountID, Amount, CreatedAt
-FROM dbo.TransferHistory
-ORDER BY TransferID;
+FROM dbo.TransferHistory;
 ```
 
 Balances remain `900.00` and `600.00`, and the history has no new row: the history insert was never reached, and the withdrawal was rolled back.

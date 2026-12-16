@@ -1206,23 +1206,7 @@ Locking makes readers and writers wait for each other. **Multi-Version Concurren
 
 SQL Server's `READ_COMMITTED_SNAPSHOT` works at the level of a **statement**: each `SELECT` sees the rows as they were committed when that statement started.
 
-```mermaid
-sequenceDiagram
-    participant A as Session A (deposit)
-    participant R as Account 1
-    participant B as Session B (teller)
-    A->>R: UPDATE +300.00 (X lock, not committed)
-    Note over R: new: 1300.00, not committed<br>old: 1000.00, kept
-    rect rgb(212, 237, 218)
-    B->>R: SELECT
-    R-->>B: 1000.00 — last committed version, no waiting
-    end
-    A->>R: COMMIT
-    rect rgb(212, 237, 218)
-    B->>R: SELECT again (a new statement)
-    R-->>B: 1300.00 — now committed
-    end
-```
+![Session A adds 300.00 without committing; the new version 1300.00 is not committed and the old version 1000.00 is kept. Session B reads 1000.00, the last committed version, without waiting. Session A commits. Session B runs a new SELECT and reads 1300.00, now committed.](../images/lab10/mvcc-rcsi.svg)
 
 No reader waits for a writer, and no writer waits for a reader. The uncommitted `1300.00` is visible only to Session A until it commits.
 
@@ -1358,28 +1342,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
 The two forms of MVCC side by side:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A
-    participant R as Account 1
-    participant B as Session B
-    rect rgb(248, 215, 218)
-    Note over A,B: READ_COMMITTED_SNAPSHOT — each statement
-    A->>R: SELECT
-    R-->>A: 1000.00
-    B->>R: UPDATE to 1200.00 — runs at once
-    A->>R: SELECT again
-    R-->>A: 1200.00 — a different answer
-    end
-    rect rgb(212, 237, 218)
-    Note over A,B: SNAPSHOT — the whole transaction
-    A->>R: SELECT
-    R-->>A: 1000.00
-    B->>R: UPDATE to 1200.00 — runs at once
-    A->>R: SELECT again
-    R-->>A: 1000.00 — the version from the start
-    end
-```
+![READ_COMMITTED_SNAPSHOT: Session A reads 1000.00, Session B changes the balance to 1200.00 at once, Session A reads again and gets 1200.00. SNAPSHOT: Session A reads 1000.00, Session B changes the balance to 1200.00 at once, Session A reads again and still gets 1000.00, the version from the start of its transaction.](../images/lab10/mvcc-snapshot.svg)
 
 | | `READ_COMMITTED_SNAPSHOT` | `SNAPSHOT` |
 |---|---|---|

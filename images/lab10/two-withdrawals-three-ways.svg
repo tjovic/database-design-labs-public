@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="614" viewBox="0 0 1200 614" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Two withdrawals, three ways</title>
+  <desc id="svgDesc">Step 1, read, calculate, write: both sessions read 1000.00, Session A writes 800.00, Session B waits for Session A, then writes 700.00; the balance is 700.00 and Session A’s withdrawal is lost. Step 2, REPEATABLE READ: both sessions read and keep their S locks, both updates wait for each other, SQL Server ends one with a deadlock error; the balance is 800.00 or 700.00 and one withdrawal must be retried. Step 3, one statement: Session A subtracts 200.00, Session B waits, Session A commits, Session B subtracts 300.00 from 800.00; the balance is 500.00 and both withdrawals count.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1200" height="614" fill="#ffffff"/>
+  <path d="M262 26 H960" stroke="#94a3b8" stroke-width="2" marker-end="url(#arS)"/>
+  <text class="f axis" x="262" y="16">time</text>
+  <rect x="20" y="44" width="1160" height="176" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="40" y="106" text-anchor="start" fill="#0f172a">Step 1</text>
+  <text class="f v" x="40" y="134" text-anchor="start" fill="#475569">Read, calculate,</text>
+  <text class="f v" x="40" y="156" text-anchor="start" fill="#475569">then write</text>
+  <text class="f n" x="182" y="116" text-anchor="start" fill="#7c3aed">Session A</text>
+  <line x1="258" y1="111" x2="975" y2="111" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <text class="f n" x="182" y="180" text-anchor="start" fill="#0d9488">Session B</text>
+  <line x1="258" y1="175" x2="975" y2="175" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <rect x="262" y="84" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="316.0" y="107" text-anchor="middle" fill="#4c1d95">SELECT</text>
+  <text class="f v" x="316.0" y="127" text-anchor="middle" fill="#4c1d95">→ 1000</text>
+  <rect x="380" y="148" width="108" height="54" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="434.0" y="171" text-anchor="middle" fill="#134e4a">SELECT</text>
+  <text class="f v" x="434.0" y="191" text-anchor="middle" fill="#134e4a">→ 1000</text>
+  <rect x="498" y="84" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="552.0" y="107" text-anchor="middle" fill="#4c1d95">UPDATE</text>
+  <text class="f v" x="552.0" y="127" text-anchor="middle" fill="#4c1d95">= 800</text>
+  <rect x="616" y="148" width="108" height="54" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="670.0" y="171" text-anchor="middle" fill="#92400e">UPDATE</text>
+  <text class="f v" x="670.0" y="191" text-anchor="middle" fill="#92400e">= 700, waits</text>
+  <rect x="734" y="84" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="788.0" y="117" text-anchor="middle" fill="#4c1d95">COMMIT</text>
+  <rect x="852" y="148" width="108" height="54" rx="10" fill="#fee2e2" stroke="#c62828" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="906.0" y="171" text-anchor="middle" fill="#991b1b">writes 700</text>
+  <text class="f v" x="906.0" y="191" text-anchor="middle" fill="#991b1b">COMMIT</text>
+  <rect x="990" y="84" width="190" height="118" rx="14" fill="#fee2e2" stroke="#c62828" stroke-width="3"/>
+  <text class="f t" x="1085.0" y="136" text-anchor="middle" fill="#991b1b">700.00</text>
+  <text class="f v" x="1085.0" y="164" text-anchor="middle" fill="#991b1b">A’s withdrawal</text>
+  <text class="f v" x="1085.0" y="186" text-anchor="middle" fill="#991b1b">is lost</text>
+  <rect x="20" y="234" width="1160" height="176" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="40" y="296" text-anchor="start" fill="#0f172a">Step 2</text>
+  <text class="f v" x="40" y="324" text-anchor="start" fill="#475569">REPEATABLE</text>
+  <text class="f v" x="40" y="346" text-anchor="start" fill="#475569">READ</text>
+  <text class="f n" x="182" y="306" text-anchor="start" fill="#7c3aed">Session A</text>
+  <line x1="258" y1="301" x2="975" y2="301" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <text class="f n" x="182" y="370" text-anchor="start" fill="#0d9488">Session B</text>
+  <line x1="258" y1="365" x2="975" y2="365" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <rect x="262" y="274" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="316.0" y="297" text-anchor="middle" fill="#4c1d95">SELECT</text>
+  <text class="f v" x="316.0" y="317" text-anchor="middle" fill="#4c1d95">S lock kept</text>
+  <rect x="380" y="338" width="108" height="54" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="434.0" y="361" text-anchor="middle" fill="#134e4a">SELECT</text>
+  <text class="f v" x="434.0" y="381" text-anchor="middle" fill="#134e4a">S lock kept</text>
+  <rect x="498" y="274" width="108" height="54" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="552.0" y="297" text-anchor="middle" fill="#92400e">UPDATE</text>
+  <text class="f v" x="552.0" y="317" text-anchor="middle" fill="#92400e">waits</text>
+  <rect x="616" y="338" width="108" height="54" rx="10" fill="#fee2e2" stroke="#c62828" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="670.0" y="361" text-anchor="middle" fill="#991b1b">UPDATE</text>
+  <text class="f v" x="670.0" y="381" text-anchor="middle" fill="#991b1b">deadlock</text>
+  <rect x="734" y="338" width="108" height="54" rx="10" fill="#fee2e2" stroke="#c62828" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="788.0" y="361" text-anchor="middle" fill="#991b1b">Msg 1205</text>
+  <text class="f v" x="788.0" y="381" text-anchor="middle" fill="#991b1b">rolled back</text>
+  <rect x="852" y="274" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="906.0" y="297" text-anchor="middle" fill="#4c1d95">continues</text>
+  <text class="f v" x="906.0" y="317" text-anchor="middle" fill="#4c1d95">COMMIT</text>
+  <rect x="990" y="274" width="190" height="118" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="3"/>
+  <text class="f t" x="1085.0" y="326" text-anchor="middle" fill="#9a3412">800 or 700</text>
+  <text class="f v" x="1085.0" y="354" text-anchor="middle" fill="#9a3412">one withdrawal</text>
+  <text class="f v" x="1085.0" y="376" text-anchor="middle" fill="#9a3412">must be retried</text>
+  <rect x="20" y="424" width="1160" height="176" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text class="f t" x="40" y="486" text-anchor="start" fill="#0f172a">Step 3</text>
+  <text class="f v" x="40" y="514" text-anchor="start" fill="#475569">One statement</text>
+  <text class="f n" x="182" y="496" text-anchor="start" fill="#7c3aed">Session A</text>
+  <line x1="258" y1="491" x2="975" y2="491" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <text class="f n" x="182" y="560" text-anchor="start" fill="#0d9488">Session B</text>
+  <line x1="258" y1="555" x2="975" y2="555" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="3 6" opacity="0.6"/>
+  <rect x="262" y="464" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="316.0" y="487" text-anchor="middle" fill="#4c1d95">UPDATE</text>
+  <text class="f v" x="316.0" y="507" text-anchor="middle" fill="#4c1d95">− 200</text>
+  <rect x="380" y="528" width="108" height="54" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.4" filter="url(#shadow)"/>
+  <text class="f n" x="434.0" y="551" text-anchor="middle" fill="#92400e">UPDATE</text>
+  <text class="f v" x="434.0" y="571" text-anchor="middle" fill="#92400e">− 300, waits</text>
+  <rect x="498" y="464" width="108" height="54" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="552.0" y="497" text-anchor="middle" fill="#4c1d95">COMMIT</text>
+  <rect x="616" y="528" width="108" height="54" rx="10" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8" filter="url(#shadow)"/>
+  <text class="f n" x="670.0" y="551" text-anchor="middle" fill="#134e4a">800 − 300</text>
+  <text class="f v" x="670.0" y="571" text-anchor="middle" fill="#134e4a">COMMIT</text>
+  <rect x="990" y="464" width="190" height="118" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <text class="f t" x="1085.0" y="516" text-anchor="middle" fill="#14532d">500.00</text>
+  <text class="f v" x="1085.0" y="544" text-anchor="middle" fill="#14532d">both withdrawals</text>
+  <text class="f v" x="1085.0" y="566" text-anchor="middle" fill="#14532d">count</text>
+</svg>

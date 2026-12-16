@@ -133,6 +133,10 @@ This section names three specific ways that two sessions can interfere with each
 | **Non-repeatable read** | Reading the same row twice inside one transaction and getting two different values |
 | **Phantom read** | Running the same range query twice inside one transaction and getting a different set of rows |
 
+What each problem looks like — the red box is the read that goes wrong (Sections 2–4 run these examples):
+
+![Dirty read: Session A adds 300.00 without committing, Session B reads 1300.00, then Session A rolls back, so 1300.00 never existed. Non-repeatable read: Session A reads 1000.00, Session B changes the balance to 1200.00 and commits, and Session A reads 1200.00 in the same transaction. Phantom read: Session A finds two West branches, Session B inserts West Pula and commits, and Session A now finds three rows.](../images/lab10/three-read-problems.svg)
+
 > [!NOTE]
 > The first is about a value that never really existed. The second is a value that changed under you. The third is a row that appeared (or disappeared) under you. Each is prevented by a different, progressively stricter isolation level.
 
@@ -333,6 +337,10 @@ ROLLBACK TRAN;
 
 Now re-run Session B's `SELECT`. It returns `1000.00` — the `1300.00` Session B saw a moment ago has never existed in the committed database and never will.
 
+The three steps, as the table looked at each moment:
+
+![Step 1: Session A adds 300.00 to account 1 but does not commit; the row holds 1300.00, uncommitted. Step 2: Session B, under READ UNCOMMITTED, reads 1300.00. Step 3: Session A rolls back; the committed balance is 1000.00 again, and the 1300.00 Session B saw never existed.](../images/lab10/dirty-read-states.svg)
+
 > [!IMPORTANT]
 > `READ UNCOMMITTED` does not request **S** locks, so it reads whatever is in the row right now, committed or not. It never blocks, which makes it fast — and it can hand you a value that is about to be undone.
 
@@ -459,6 +467,10 @@ WHERE AccountID = 1;
 
 COMMIT TRAN;
 ```
+
+The three steps, as the table looked at each moment:
+
+![Step 1: Session A reads account 1 and gets 1000.00, inside an open transaction. Step 2: Session B changes the balance to 1200.00 and commits. Step 3: Session A reads the same row again in the same transaction and gets 1200.00, a different answer.](../images/lab10/non-repeatable-read-states.svg)
 
 > [!IMPORTANT]
 > `READ COMMITTED` guarantees every individual read is of a committed value. It makes no promise that two reads of the same row, in the same transaction, agree with each other.
@@ -603,6 +615,10 @@ WHERE BranchName LIKE N'West%';
 COMMIT TRAN;
 ```
 
+The three steps, as the table looked at each moment:
+
+![Step 1: Session A reads the branches whose names start with West and gets two rows. Step 2: Session B inserts West Pula and commits. Step 3: Session A runs the same query in the same transaction and gets three rows; West Pula is a phantom.](../images/lab10/phantom-read-states.svg)
+
 Clean up the phantom row:
 
 ```sql
@@ -709,13 +725,6 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 # Section 5 – The Four Isolation Levels
 
 ## 5.1 Summary
-
-| Level | Prevents dirty reads | Prevents non-repeatable reads | Prevents phantoms |
-|---|:---:|:---:|:---:|
-| `READ UNCOMMITTED` | — | — | — |
-| `READ COMMITTED` (default) | ✔ | — | — |
-| `REPEATABLE READ` | ✔ | ✔ | — |
-| `SERIALIZABLE` | ✔ | ✔ | ✔ |
 
 The levels trade one thing for another: the higher in the list, the more sessions can work at the same time; the lower, the stronger the guarantee of consistent data.
 

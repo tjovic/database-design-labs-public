@@ -81,8 +81,7 @@ VALUES
     (2, N'Account B',  500.00);
 
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Expected data:
@@ -114,8 +113,7 @@ Check the balances and the total:
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 SELECT SUM(Balance) AS TotalBalance
 FROM dbo.BankAccount;
@@ -160,8 +158,7 @@ Check the balances and the total:
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 SELECT SUM(Balance) AS TotalBalance
 FROM dbo.BankAccount;
@@ -333,8 +330,7 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | AccountName | Balance |
@@ -359,14 +355,12 @@ WHERE AccountID = 2;
 
 -- This session can read its own uncommitted changes.
 SELECT AccountID, Balance AS BalanceBeforeRollback
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 ROLLBACK TRAN;
 
 SELECT AccountID, Balance AS BalanceAfterRollback
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | Point | Account A | Account B |
@@ -442,8 +436,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 As you saw in 2.2, `@@TRANCOUNT` returns the number of open transactions in the current session; `0` means none (Section 8 looks at it in detail). In the examples of this section the count in `CATCH` is always `1`. The check matters when something has already ended the transaction before `CATCH` runs — you will see such a case in 9.4. A `ROLLBACK` without an open transaction would raise a second error and hide the original one.
@@ -486,8 +479,7 @@ This time the `CHECK` constraint error appears, as it should. `THROW` also ends 
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The balances are again `1000.00` and `500.00`. The error you see is reported **after** the rollback, not instead of it.
@@ -692,8 +684,7 @@ BEGIN CATCH
 END CATCH;
 
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 There is no error, and the transaction is committed. Account A is `800.00`, Account B is still `500.00`: `200.00` has disappeared.
@@ -766,8 +757,7 @@ The first check passes, because Account A exists. The second one raises error `5
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The balances are `1000.00` and `500.00`: the custom error sent the transaction into `CATCH`, which rolled back the withdrawal.
@@ -942,8 +932,7 @@ EXEC dbo.usp_TransferFunds
     @Amount = 200.00;
 
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Expected balances: `800.00` and `700.00`.
@@ -963,8 +952,7 @@ Error `50014` is expected. Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The balances remain `800.00` and `700.00`: the withdrawal was undone.
@@ -982,8 +970,7 @@ Error `50013` is expected. Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Both balances remain unchanged.
@@ -1069,8 +1056,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1107,8 +1093,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1128,8 +1113,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1173,8 +1157,7 @@ Only `COMMIT` (or a full `ROLLBACK`) ends the transaction. Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1229,8 +1212,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1255,8 +1237,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1274,8 +1255,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1330,8 +1310,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1358,8 +1337,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1384,8 +1362,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1403,8 +1380,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1457,8 +1433,7 @@ Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | AccountID | Balance |
@@ -1482,8 +1457,7 @@ Check the open transactions and the balances:
 SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 | OpenTransactionCount |
@@ -1690,8 +1664,7 @@ BEGIN TRAN;
 ROLLBACK TRAN;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The original balances, `1000.00` and `500.00`, are restored.
@@ -1810,8 +1783,7 @@ BEGIN CATCH
 END CATCH;
 
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Expected balances: `900.00` and `600.00`.
@@ -1842,8 +1814,7 @@ Error `50021` is expected. Check the balances:
 
 ```sql
 SELECT AccountID, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The balances are still `900.00` and `600.00`. The first call had already withdrawn from Account A, but the caller's rollback undid it. Without the caller's transaction, each call would run in autocommit mode, and the withdrawal would stay.
@@ -1876,14 +1847,12 @@ EXEC dbo.usp_TransferFunds
 SELECT @@TRANCOUNT AS AfterProcedure; -- 1
 
 SELECT AccountID, Balance AS InsideOuterTransaction
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 
 ROLLBACK TRAN; -- count: 1 -> 0
 
 SELECT AccountID, Balance AS AfterOuterRollback
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 The final balances are `1000.00` and `500.00`.
@@ -1945,8 +1914,7 @@ Error `50014` is expected. Check the accounts:
 
 ```sql
 SELECT AccountID, AccountName, Balance
-FROM dbo.BankAccount
-ORDER BY AccountID;
+FROM dbo.BankAccount;
 ```
 
 Account A is still named `Account A`, and the balances are `1000.00` and `500.00`. **Both** changes are gone: the procedure's withdrawal and the caller's rename. The `ROLLBACK` ran inside the procedure, but it undid the caller's work too. The whole sequence:

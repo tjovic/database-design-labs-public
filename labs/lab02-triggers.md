@@ -1601,8 +1601,7 @@ Check the initial inventory:
 
 ```sql
 SELECT *
-FROM dbo.Product
-ORDER BY IDProduct;
+FROM dbo.Product;
 GO
 ```
 
@@ -1748,8 +1747,7 @@ Check the inventory before the sale:
 
 ```sql
 SELECT *
-FROM dbo.Product
-ORDER BY IDProduct;
+FROM dbo.Product;
 GO
 ```
 
@@ -1767,8 +1765,7 @@ Check the inventory again:
 
 ```sql
 SELECT *
-FROM dbo.Product
-ORDER BY IDProduct;
+FROM dbo.Product;
 GO
 ```
 
@@ -1855,8 +1852,7 @@ Check the inventory:
 
 ```sql
 SELECT *
-FROM dbo.Product
-ORDER BY IDProduct;
+FROM dbo.Product;
 GO
 ```
 
@@ -1941,8 +1937,7 @@ Check the invoice items:
 
 ```sql
 SELECT *
-FROM dbo.InvoiceItem
-ORDER BY IDInvoiceItem;
+FROM dbo.InvoiceItem;
 GO
 ```
 
@@ -1964,8 +1959,7 @@ Check the inventory:
 
 ```sql
 SELECT *
-FROM dbo.Product
-ORDER BY IDProduct;
+FROM dbo.Product;
 GO
 ```
 

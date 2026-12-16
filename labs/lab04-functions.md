@@ -641,8 +641,7 @@ SELECT
     dbo.fn_NetSalarySimple(e.GrossSalary, t.LowerRate) AS SimpleNetSalary
 FROM dbo.Employee AS e
 INNER JOIN dbo.TaxJurisdiction AS t
-    ON t.TaxJurisdictionID = e.TaxJurisdictionID
-ORDER BY e.IDEmployee;
+    ON t.TaxJurisdictionID = e.TaxJurisdictionID;
 ```
 
 The query supplies each employee's salary and the rate from the reference table. The function returns one calculated value for each result row. For employees with children or other dependents, this is a basic-allowance comparison rather than their extended calculation.

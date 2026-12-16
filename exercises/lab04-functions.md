@@ -1007,8 +1007,7 @@ SELECT
     ) AS NetSalary
 FROM dbo.Employee AS e
 INNER JOIN dbo.TaxJurisdiction AS t
-    ON t.TaxJurisdictionID = e.TaxJurisdictionID
-ORDER BY e.IDEmployee;
+    ON t.TaxJurisdictionID = e.TaxJurisdictionID;
 GO
 ```
 
@@ -1026,8 +1025,7 @@ SELECT
     ) AS ExtendedNetSalary
 FROM dbo.Employee AS e
 INNER JOIN dbo.TaxJurisdiction AS t
-    ON t.TaxJurisdictionID = e.TaxJurisdictionID
-ORDER BY e.IDEmployee;
+    ON t.TaxJurisdictionID = e.TaxJurisdictionID;
 GO
 ```
 

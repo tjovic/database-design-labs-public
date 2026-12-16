@@ -109,15 +109,13 @@ BEGIN
         p.Name,
         p.PriceWithoutVAT
     FROM Product p
-    INNER JOIN @IDs ids ON ids.ID = p.IDProduct
-    ORDER BY p.IDProduct;
+    INNER JOIN @IDs ids ON ids.ID = p.IDProduct;
 
     -- Invalid IDs
     SELECT ids.ID AS InvalidID
     FROM @IDs ids
     LEFT JOIN Product p ON ids.ID = p.IDProduct
-    WHERE p.IDProduct IS NULL
-    ORDER BY ids.ID;
+    WHERE p.IDProduct IS NULL;
 END
 GO
 
@@ -336,8 +334,7 @@ EXEC dbo.usp_InsertCitiesFromXml @Cities = N'
 SELECT c.Name AS City, s.Name AS State
 FROM City c
 JOIN State s ON s.IDState = c.StateID
-WHERE c.Name LIKE N'ZZ_TestCity%'
-ORDER BY c.Name;
+WHERE c.Name LIKE N'ZZ_TestCity%';
 ```
 
 Expected result:
@@ -443,8 +440,7 @@ EXEC dbo.usp_InsertDepartmentWithEmployees @Department = N'
 -- Verify
 SELECT d.Name AS Department, e.FirstName, e.LastName
 FROM dbo.TestEmployee e
-JOIN dbo.TestDepartment d ON d.DepartmentID = e.DepartmentID
-ORDER BY d.Name, e.LastName;
+JOIN dbo.TestDepartment d ON d.DepartmentID = e.DepartmentID;
 ```
 
 Expected result:
@@ -1065,8 +1061,7 @@ EXEC dbo.usp_InsertTeamFromJson @Json = N'
 -- Verify
 SELECT t.TeamID, t.Name AS Team, m.Name AS Member
 FROM dbo.TestMember m
-JOIN dbo.TestTeam t ON t.TeamID = m.TeamID
-ORDER BY t.TeamID, m.Name;
+JOIN dbo.TestTeam t ON t.TeamID = m.TeamID;
 ```
 
 Expected result:
@@ -1137,8 +1132,7 @@ EXEC dbo.usp_DeleteTeamsFromJson @TeamIDs = N'[1]';
 -- Verify
 SELECT t.Name AS Team, m.Name AS Member
 FROM dbo.TestTeam t
-LEFT JOIN dbo.TestMember m ON m.TeamID = t.TeamID
-ORDER BY m.Name;
+LEFT JOIN dbo.TestMember m ON m.TeamID = t.TeamID;
 ```
 
 Expected result: only team `Red`, with `Luka` and `Petra`.
@@ -1421,8 +1415,7 @@ BEGIN
         p.Name,
         p.PriceWithoutVAT
     FROM Product p
-    INNER JOIN @IDs ids ON ids.ID = p.IDProduct
-    ORDER BY p.IDProduct;
+    INNER JOIN @IDs ids ON ids.ID = p.IDProduct;
 END
 GO
 

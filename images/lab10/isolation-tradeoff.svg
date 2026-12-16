@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Isolation levels: concurrency versus consistency</title>
+  <desc id="svgDesc">Four isolation levels from READ UNCOMMITTED to SERIALIZABLE. Each level prevents everything the level above it prevents, plus one more problem: READ COMMITTED prevents dirty reads, REPEATABLE READ also non-repeatable reads, SERIALIZABLE also phantoms. Higher in the list means more concurrency; lower means more consistency.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arG" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+    <marker id="arR" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <marker id="arI" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .t { font-size: 20px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 16px; font-weight: 600; }
+      .n { font-size: 15px; font-weight: 700; }
+      .axis { font-size: 16px; font-weight: 600; fill: #64748b; }
+    </style>
+  </defs>
+  <rect width="1100" height="420" fill="#ffffff"/>
+  <text class="f s" x="686" y="34" text-anchor="middle" fill="#64748b">prevents</text>
+  <rect x="120" y="50" width="870" height="68" rx="14" fill="#f8f9ff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="146" y="82" text-anchor="start" fill="#312e81">READ UNCOMMITTED</text>
+  <rect x="392" y="64" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="486" y="90" text-anchor="middle" fill="#94a3b8">dirty read</text>
+  <rect x="588" y="64" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="682" y="90" text-anchor="middle" fill="#94a3b8">non-repeatable read</text>
+  <rect x="784" y="64" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="878" y="90" text-anchor="middle" fill="#94a3b8">phantom</text>
+  <rect x="120" y="134" width="870" height="68" rx="14" fill="#f8f9ff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="146" y="166" text-anchor="start" fill="#312e81">READ COMMITTED</text>
+  <text class="f v" x="146" y="188" text-anchor="start" fill="#64748b">default</text>
+  <rect x="392" y="148" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M406 168 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="504" y="174" text-anchor="middle" fill="#ffffff">dirty read</text>
+  <rect x="588" y="148" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="682" y="174" text-anchor="middle" fill="#94a3b8">non-repeatable read</text>
+  <rect x="784" y="148" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="878" y="174" text-anchor="middle" fill="#94a3b8">phantom</text>
+  <rect x="120" y="218" width="870" height="68" rx="14" fill="#f8f9ff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="146" y="250" text-anchor="start" fill="#312e81">REPEATABLE READ</text>
+  <rect x="392" y="232" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M406 252 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="504" y="258" text-anchor="middle" fill="#ffffff">dirty read</text>
+  <rect x="588" y="232" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M602 252 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="700" y="258" text-anchor="middle" fill="#ffffff">non-repeatable read</text>
+  <rect x="784" y="232" width="188" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="f n" x="878" y="258" text-anchor="middle" fill="#94a3b8">phantom</text>
+  <rect x="120" y="302" width="870" height="68" rx="14" fill="#f8f9ff" stroke="#c7d2fe" stroke-width="2" filter="url(#shadow)"/>
+  <text class="f t" x="146" y="334" text-anchor="start" fill="#312e81">SERIALIZABLE</text>
+  <rect x="392" y="316" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M406 336 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="504" y="342" text-anchor="middle" fill="#ffffff">dirty read</text>
+  <rect x="588" y="316" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M602 336 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="700" y="342" text-anchor="middle" fill="#ffffff">non-repeatable read</text>
+  <rect x="784" y="316" width="188" height="40" rx="20" fill="#4f46e5"/>
+  <path d="M798 336 l6 6 l11 -12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f n" x="896" y="342" text-anchor="middle" fill="#ffffff">phantom</text>
+  <path d="M62 380 V58" stroke="#2e7d32" stroke-width="4" marker-end="url(#arG)"/>
+  <text class="f s" x="62" y="408" text-anchor="middle" fill="#2e7d32">concurrency</text>
+  <path d="M1040 46 V368" stroke="#4f46e5" stroke-width="4" marker-end="url(#arI)"/>
+  <text class="f s" x="1040" y="408" text-anchor="middle" fill="#4f46e5">consistency</text>
+</svg>

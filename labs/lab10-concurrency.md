@@ -267,7 +267,9 @@ SET LOCK_TIMEOUT -1;     -- the default: wait without a limit
 
 Locks are the first of the two tools from 1.1. The second is the **isolation level**. It decides how strictly a session is protected from the three problems in 1.2, and, as 1.3 said, how long the session keeps its **S** locks.
 
-SQL Server has four standard isolation levels, from the least to the most strict:
+The isolation levels come from the SQL standard. **SQL-92** (the ANSI/ISO SQL standard from 1992) defined four levels by the three problems from 1.2: each level says which of the problems it must prevent. The standard defines the guarantees, not how to achieve them. SQL Server enforces them with locks (Part B); other databases, such as PostgreSQL and Oracle, mostly use row versions instead (see [MVCC](#mvcc-an-alternative-to-locking) in the Additional Reading). Not every database offers all four levels, but the names are the same everywhere.
+
+The four levels, from the least to the most strict:
 
 | Isolation level | What a reading session gets | In this lab |
 |---|---|---|
@@ -281,30 +283,7 @@ Sections 2–4 use them in this order: each section shows one problem at one lev
 You choose the level with one statement:
 
 ```sql
-SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
-```
-
-To see which level your session is using, ask SQL Server about your own session (`@@SPID` is its ID):
-
-```sql
-SELECT CASE transaction_isolation_level
-           WHEN 1 THEN 'READ UNCOMMITTED'
-           WHEN 2 THEN 'READ COMMITTED'
-           WHEN 3 THEN 'REPEATABLE READ'
-           WHEN 4 THEN 'SERIALIZABLE'
-       END AS IsolationLevel
-FROM sys.dm_exec_sessions
-WHERE session_id = @@SPID;
-```
-
-| IsolationLevel |
-|---|
-| REPEATABLE READ |
-
-Set it back to the default before continuing:
-
-```sql
-SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SET TRANSACTION ISOLATION LEVEL <level>;
 ```
 
 The setting applies to the **session**, not to a single statement — like `LOCK_TIMEOUT` in 1.5 and `@@TRANCOUNT` in Lab 9, the isolation level is per-connection state. It stays in effect for every transaction on that connection until you change it again or the connection closes. That is why the demos below reset it to `READ COMMITTED` whenever a demo has changed it.

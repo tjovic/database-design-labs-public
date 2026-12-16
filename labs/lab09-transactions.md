@@ -198,30 +198,9 @@ In the normal **autocommit** mode, each individual SQL statement runs as its own
 
 Why did atomicity break in 1.3? The transfer contains **two separate statements**, so autocommit gives it two separate transactions.
 
-```mermaid
-flowchart TD
-    AT["Autocommit:<br/>one transaction per statement"] ~~~ A1
-    A1["UPDATE A: +600<br/>committed"] --> A2["UPDATE B: -600<br/>fails, undone"]
-    A2 --> A3["A = 1600, B = 500<br/>total 2100"]
+![Autocommit: UPDATE A +600 is committed on its own, UPDATE B -600 fails and is undone, and the final state is A = 1600, B = 500, total 2100, which is wrong. Explicit transaction: BEGIN TRAN, UPDATE A +600 not committed yet, UPDATE B -600 fails, ROLLBACK, and the final state is A = 1000, B = 500, total 1500, which is correct.](../images/lab09/autocommit-vs-explicit.svg)
 
-    ET["Explicit transaction:<br/>one boundary"] ~~~ E1
-    E1["BEGIN TRAN"] --> E2["UPDATE A: +600<br/>not committed yet"]
-    E2 --> E3["UPDATE B: -600<br/>fails"]
-    E3 --> E4["ROLLBACK: A = 1000, B = 500<br/>total 1500"]
-
-    classDef title fill:none,stroke:none,font-weight:bold
-    classDef committed fill:#d4edda,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
-    classDef failed fill:#f8d7da,stroke:#c62828,stroke-width:2px,color:#b71c1c
-    classDef wrong fill:#ffffff,stroke:#c62828,stroke-width:3px,color:#b71c1c
-    classDef right fill:#ffffff,stroke:#2e7d32,stroke-width:3px,color:#1b5e20
-    class AT,ET title
-    class A1 committed
-    class A2,E3 failed
-    class A3 wrong
-    class E4 right
-```
-
-The diagram shows the same two statements under autocommit (what you ran in 1.3) and inside one explicit transaction (Sections 2 and 3). Green means committed and red means failed. The bordered box is the final state: wrong (red) or correct (green).
+The diagram shows the same two statements under autocommit (what you ran in 1.3) and inside one explicit transaction (Sections 2 and 3).
 
 | Mode | Transaction boundary | Typical use |
 |---|---|---|
@@ -507,28 +486,13 @@ BEGIN CATCH
 END CATCH;
 ```
 
-```mermaid
-flowchart TD
-    START["BEGIN TRAN"] --> WORK["Run all statements of the operation"]
-    WORK -->|"all succeed"| COMMIT["COMMIT TRAN"]
-    WORK -->|"any error"| CATCH["CATCH block"]
-    CATCH --> RB["ROLLBACK TRAN"]
-    RB --> THROW["THROW;<br/>pass the original error to the caller"]
-
-    classDef committed fill:#d4edda,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
-    classDef failed fill:#f8d7da,stroke:#c62828,stroke-width:2px,color:#b71c1c
-    class COMMIT committed
-    class RB failed
-```
+![BEGIN TRAN, then run all statements of the operation. If all succeed, COMMIT TRAN. If any statement fails, the CATCH block runs ROLLBACK TRAN and then THROW, which passes the original error to the caller.](../images/lab09/transaction-pattern.svg)
 
 Every path ends with the transaction finished: committed on success, rolled back on any error. A failure is always reported to the caller. This is the minimum a correct transaction needs.
 
 The pattern assumes that this block owns the whole operation. Section 9 explains how an outer transaction changes that responsibility.
 
 ## 3.3 When CATCH never runs: SET XACT_ABORT ON
-
-> [!TIP]
-> **Best practice.** The pattern from 3.2 is already correct for every error that reaches `CATCH`. `SET XACT_ABORT ON` adds protection for the cases that never reach it, such as a cancelled query or a client timeout. Professional code uses it in every procedure with a transaction. The rest of this lab leaves it out to keep the examples short. In practice, a transaction left open after such an interruption is one of the most common causes of blocked applications and a fast-growing log file.
 
 In 3.1 and 3.2, `CATCH` ran and rolled back. But some interruptions never reach `CATCH`. The most common one is a **cancelled query**: the user presses *Cancel* in SSMS, or an application gives up after its command timeout. The client stops the batch, so no T-SQL code runs after that point, `CATCH` included.
 
@@ -611,8 +575,8 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 This time the result is `0`: SQL Server rolled back the withdrawal itself, even though `CATCH` never ran.
 
-> [!NOTE]
-> The block with `SET XACT_ABORT ON` is the complete pattern; the `WAITFOR` was only there to give you time to cancel. Use it in production code. The rest of this lab leaves it out to keep the examples short; every example still works correctly for errors that reach `CATCH`.
+> [!TIP]
+> **Best practice.** The block with `SET XACT_ABORT ON` is the complete pattern; the `WAITFOR` was only there to give you time to cancel. Professional code uses it in every procedure with a transaction: a transaction left open after an interruption is one of the most common causes of blocked applications and a fast-growing log file. The rest of this lab leaves it out to keep the examples short; every example still works correctly for errors that reach `CATCH`.
 
 The setting belongs to the **session**: it stays `ON` in this query window until you turn it off or close the window. Turn it off now, so that the next examples behave as described:
 
@@ -1189,9 +1153,9 @@ UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 ```
 
-Steps 1 and 2 are the same as in 6.1; only Step 3 is different.
+The first part is the same as Steps 1 and 2 in 6.1, in one block:
 
-**Step 1 – Start the transaction, make the first transfer, and mark a savepoint.**
+**Step 1 – Two transfers with a savepoint between them.**
 
 ```sql
 BEGIN TRAN;
@@ -1206,23 +1170,7 @@ SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
 SAVE TRAN AfterFirstTransfer;
-```
 
-Check the balances:
-
-```sql
-SELECT AccountID, Balance
-FROM dbo.BankAccount;
-```
-
-| AccountID | Balance |
-|---|---:|
-| 1 | 900.00 |
-| 2 | 600.00 |
-
-**Step 2 – Make the second transfer.**
-
-```sql
 -- Second transfer.
 UPDATE dbo.BankAccount
 SET Balance = Balance - 50.00
@@ -1245,7 +1193,7 @@ FROM dbo.BankAccount;
 | 1 | 850.00 |
 | 2 | 650.00 |
 
-**Step 3 – Roll back the whole transaction.** This time, use no savepoint name:
+**Step 2 – Roll back the whole transaction.** This time, use no savepoint name:
 
 ```sql
 ROLLBACK TRAN; -- NEW: full rollback, no savepoint name
@@ -1287,9 +1235,9 @@ A transaction can contain several savepoints. Rolling back to an earlier one als
 
 The balances are still `1000.00` and `500.00`, so no reset is needed.
 
-The demo starts like 6.1, adds a third transfer with a second savepoint, rolls back to the **first** savepoint, tries to roll back to the second one, and finally finishes the transaction. Run the steps one after another, in the same window.
+The demo starts like 6.1, marks a second savepoint after the second transfer, adds a third transfer, rolls back to the **first** savepoint, tries to roll back to the second one, and finally finishes the transaction. Run the steps one after another, in the same window.
 
-**Step 1 – Start the transaction, make the first transfer, and mark the first savepoint.**
+**Step 1 – Two transfers, each followed by a savepoint.** Only the second savepoint is new:
 
 ```sql
 BEGIN TRAN;
@@ -1304,23 +1252,7 @@ SET Balance = Balance + 100.00
 WHERE AccountID = 2;
 
 SAVE TRAN AfterFirstTransfer;
-```
 
-Check the balances:
-
-```sql
-SELECT AccountID, Balance
-FROM dbo.BankAccount;
-```
-
-| AccountID | Balance |
-|---|---:|
-| 1 | 900.00 |
-| 2 | 600.00 |
-
-**Step 2 – Make the second transfer and mark a second savepoint.**
-
-```sql
 -- Second transfer.
 UPDATE dbo.BankAccount
 SET Balance = Balance - 50.00
@@ -1345,7 +1277,7 @@ FROM dbo.BankAccount;
 | 1 | 850.00 |
 | 2 | 650.00 |
 
-**Step 3 – Make a third transfer.**
+**Step 2 – Make a third transfer.**
 
 ```sql
 -- NEW: third transfer.
@@ -1370,7 +1302,7 @@ FROM dbo.BankAccount;
 | 1 | 825.00 |
 | 2 | 675.00 |
 
-**Step 4 – Roll back to the first savepoint.**
+**Step 3 – Roll back to the first savepoint.**
 
 ```sql
 ROLLBACK TRAN AfterFirstTransfer;
@@ -1400,7 +1332,7 @@ SELECT @@TRANCOUNT AS OpenTransactionCount;
 
 The second and third transfers are gone; the transaction is still open.
 
-**Step 5 – Try to roll back to the second savepoint.**
+**Step 4 – Try to roll back to the second savepoint.**
 
 ```sql
 -- AfterSecondTransfer was defined after AfterFirstTransfer.
@@ -1413,11 +1345,9 @@ The statement fails:
 Msg 6401: Cannot roll back AfterSecondTransfer. No transaction or savepoint of that name was found.
 ```
 
-Rolling back to `AfterFirstTransfer` in Step 4 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
+Rolling back to `AfterFirstTransfer` in Step 3 undid everything after it, **including the savepoint `AfterSecondTransfer`**. That savepoint no longer exists.
 
 ![Three transfers with savepoints AfterFirstTransfer and AfterSecondTransfer. ROLLBACK TRAN AfterFirstTransfer undoes everything after the first savepoint, including the savepoint AfterSecondTransfer. Transfer 1 is kept.](../images/lab09/savepoint-earlier.svg)
-
-The savepoint `AfterSecondTransfer` lies in the undone part, so it is removed as well.
 
 The error affects only this statement. Check the open transactions:
 
@@ -1441,9 +1371,9 @@ FROM dbo.BankAccount;
 | 1 | 900.00 |
 | 2 | 600.00 |
 
-Nothing has changed since Step 4: the transaction is still open, and the first transfer is still in it.
+Nothing has changed since Step 3: the transaction is still open, and the first transfer is still in it.
 
-**Step 6 – Finish the transaction.**
+**Step 5 – Finish the transaction.**
 
 The failed rollback does not end the transaction, so we must still finish it. Undo everything with a full rollback:
 
@@ -1470,14 +1400,14 @@ FROM dbo.BankAccount;
 | 2 | 500.00 |
 
 > [!NOTE]
-> With `SET XACT_ABORT ON` (3.3), error 6401 would have rolled back the whole transaction by itself, and Step 6 would find `@@TRANCOUNT` already at `0`.
+> With `SET XACT_ABORT ON` (3.3), error 6401 would have rolled back the whole transaction by itself, and Step 5 would find `@@TRANCOUNT` already at `0`.
 
 **Check your understanding**
 
 1. After `ROLLBACK TRAN AfterFirstTransfer` in 6.1, what is `@@TRANCOUNT`, and what must you still do?
 2. A transaction contains a savepoint, and you run `ROLLBACK TRAN` without a name. What is left of the work done before the savepoint?
 3. Why did `ROLLBACK TRAN AfterSecondTransfer` fail in 6.4?
-4. After the error in Step 5 of 6.4, was the transaction still open? What did we still have to do?
+4. After the error in Step 4 of 6.4, was the transaction still open? What did we still have to do?
 
 <details>
 <summary>Show answers</summary>
@@ -1972,7 +1902,7 @@ A procedure that can work both ways, alone or inside a caller's transaction, nee
 1. The caller's `ROLLBACK`. Both calls ran inside the caller's transaction.
 2. The procedure's `COMMIT` only lowered `@@TRANCOUNT` from `2` to `1`. The caller's `ROLLBACK` then undid the whole transaction.
 3. The procedure's `ROLLBACK` in its own `CATCH`. A full rollback ends the entire transaction, including the work the caller did before the call.
-4. `@@TRANCOUNT` is already `0`. A `ROLLBACK` would raise error 3903, which would end the batch and hide the real error, `50014`.
+4. `@@TRANCOUNT` is already `0`. A `ROLLBACK` would raise error 3903 first, and the real error, `50014`, would be hidden behind it.
 
 </details>
 
@@ -2209,8 +2139,8 @@ A checkpoint is different from a commit:
 | COMMIT | Checkpoint |
 |---|---|
 | Completes a transaction when it is the outermost successful commit | Helps manage page flushing and recovery work |
-| Confirms the transaction's changes | Does not confirm every transaction currently open |
-| Requires the necessary log records to be durable for fully durable completion | Writes recovery information and flushes dirty pages according to the checkpoint mechanism |
+| Confirms the transaction's changes | Confirms no transaction |
+| Requires the necessary log records to be durable for fully durable completion | Writes all dirty pages and recovery information |
 
 A checkpoint writes **all** dirty pages that exist at that moment to the data files — pages changed by committed transactions **and** pages changed by transactions that are still open:
 

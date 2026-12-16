@@ -6,22 +6,7 @@ Lab 9 treated every transaction as if it were the only one running. In the real 
 
 Consider two withdrawals from the same account at the same moment: a customer takes `200.00` from an ATM while a card payment of `300.00` is processed. Each one reads the balance, subtracts its amount, and writes the result back:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant W1 as Withdrawal 1 (ATM)
-    participant R as Account 1
-    participant W2 as Withdrawal 2 (card)
-    Note over R: balance = 1000.00
-    R-->>W1: reads 1000.00
-    R-->>W2: reads 1000.00
-    W1->>R: withdraws 200.00, writes 1000.00 − 200.00
-    Note over R: balance = 800.00
-    rect rgb(248, 215, 218)
-    W2->>R: withdraws 300.00, writes 1000.00 − 300.00
-    Note over W1,W2: balance = 700.00 — Withdrawal 1 is lost
-    end
-```
+![Two withdrawals from account 1. The ATM reads 1000.00, the card payment reads 1000.00. The ATM writes 1000.00 minus 200.00, which is 800.00; the card payment writes 1000.00 minus 300.00, which is 700.00. 500.00 was withdrawn, but the balance shows 700.00: the first withdrawal is lost.](../images/lab10/lost-update.svg)
 
 `500.00` was withdrawn, but the balance shows `700.00`. Both withdrawals did their job correctly, and both changes were saved — yet the first withdrawal has disappeared, overwritten by the second one, which was still working with the old balance `1000.00`. This is a **lost update**.
 
@@ -398,29 +383,7 @@ The instant Session A finishes, Session B's `SELECT` returns — with the true v
 
 The two demos side by side:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A (deposit)
-    participant R as Account 1
-    participant B as Session B (teller)
-    rect rgb(248, 215, 218)
-    Note over A,B: 2.1 READ UNCOMMITTED
-    A->>R: UPDATE +300.00 (X lock, not committed)
-    B->>R: SELECT (no S lock requested)
-    R-->>B: 1300.00 — never committed
-    A->>R: ROLLBACK (balance is 1000.00 again)
-    end
-    rect rgb(212, 237, 218)
-    Note over A,B: 2.2 READ COMMITTED
-    A->>R: UPDATE +300.00 (X lock, not committed)
-    B->>R: SELECT requests S lock
-    activate B
-    Note right of B: ⏳ waiting
-    A->>R: ROLLBACK (X lock released)
-    R-->>B: 1000.00 — the committed value
-    deactivate B
-    end
-```
+![2.1, READ UNCOMMITTED: Session A adds 300.00 without committing, Session B reads 1300.00, Session A rolls back; Session B saw a value that never existed. 2.2, READ COMMITTED: Session A adds 300.00 without committing, Session B waits, Session A rolls back, Session B reads 1000.00, the committed value.](../images/lab10/dirty-read-fix.svg)
 
 > [!NOTE]
 > No lie this time, but a cost: Session B waited. `READ COMMITTED` trades a little latency for a guarantee that you never read a value that might be undone.
@@ -533,33 +496,7 @@ The moment Session A commits, Session B's `UPDATE` unblocks and completes.
 
 The two demos side by side:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A
-    participant R as Account 1
-    participant B as Session B
-    rect rgb(248, 215, 218)
-    Note over A,B: 3.1 READ COMMITTED
-    A->>R: SELECT — S lock taken
-    R-->>A: 1000.00 — S lock released at once
-    B->>R: UPDATE to 1200.00 — X lock, runs at once
-    A->>R: SELECT again
-    R-->>A: 1200.00 — a different answer
-    end
-    rect rgb(212, 237, 218)
-    Note over A,B: 3.2 REPEATABLE READ
-    A->>R: SELECT — S lock taken
-    R-->>A: 1000.00 — S lock kept
-    B->>R: UPDATE to 1200.00 — needs X lock
-    activate B
-    Note right of B: ⏳ waiting
-    A->>R: SELECT again
-    R-->>A: 1000.00 — the same answer
-    A->>R: COMMIT — S lock released
-    R-->>B: UPDATE completes
-    deactivate B
-    end
-```
+![3.1, READ COMMITTED: Session A reads 1000.00, Session B changes the balance to 1200.00 at once, Session A reads again and gets 1200.00. 3.2, REPEATABLE READ: Session A reads 1000.00 and keeps its S lock, Session B waits, Session A reads 1000.00 again and commits, then Session B completes.](../images/lab10/non-repeatable-read-fix.svg)
 
 Reset for the next section.
 
@@ -679,33 +616,7 @@ Session B's `INSERT` unblocks and completes.
 
 The two demos side by side:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A
-    participant T as Branch table
-    participant B as Session B
-    rect rgb(248, 215, 218)
-    Note over A,B: 4.1 REPEATABLE READ
-    A->>T: SELECT West% — S locks on the rows read
-    T-->>A: 2 rows
-    B->>T: INSERT West Pula — runs at once
-    A->>T: SELECT West% again
-    T-->>A: 3 rows — West Pula is a phantom
-    end
-    rect rgb(212, 237, 218)
-    Note over A,B: 4.2 SERIALIZABLE
-    A->>T: SELECT West% — S locks on rows and ranges
-    T-->>A: 2 rows
-    B->>T: INSERT West Pula — the range is locked
-    activate B
-    Note right of B: ⏳ waiting
-    A->>T: SELECT West% again
-    T-->>A: still 2 rows
-    A->>T: COMMIT — locks released
-    T-->>B: INSERT completes
-    deactivate B
-    end
-```
+![4.1, REPEATABLE READ: Session A finds two West branches, Session B inserts West Pula at once, Session A finds three rows. 4.2, SERIALIZABLE: Session A finds two rows and locks the range, Session B's insert waits, Session A finds two rows again and commits, then the insert completes.](../images/lab10/phantom-read-fix.svg)
 
 Clean up and reset the isolation level.
 
@@ -903,28 +814,7 @@ WHERE AccountID = 1;
 
 At this moment, each session holds one lock and waits for the other:
 
-```mermaid
-sequenceDiagram
-    participant A as Session A (1 → 2)
-    participant R1 as Account 1
-    participant R2 as Account 2
-    participant B as Session B (2 → 1)
-    A->>R1: UPDATE −100.00 — X lock
-    B->>R2: UPDATE −50.00 — X lock
-    rect rgb(248, 215, 218)
-    A->>R2: UPDATE +100.00 — needs X lock
-    activate A
-    Note left of A: ⏳ waits for Session B
-    B->>R1: UPDATE +50.00 — needs X lock
-    activate B
-    Note right of B: ⏳ waits for Session A
-    Note over A,B: each waits for the other — a deadlock
-    end
-    Note over A,B: SQL Server picks a victim, e.g. Session B (Msg 1205, rolled back)
-    deactivate B
-    R2-->>A: UPDATE completes — Session B's lock was released
-    deactivate A
-```
+![Session A changes account 1 and holds its X lock; Session B changes account 2 and holds its X lock. Session A then needs account 2 and waits; Session B needs account 1 and waits. Each waits for the other. SQL Server ends Session B with error 1205 and rolls it back, and Session A continues and commits.](../images/lab10/deadlock.svg)
 
 Neither statement can ever finish on its own — Session A waits for Session B's lock, Session B waits for Session A's. Within a few seconds, SQL Server detects the cycle and ends one of the two transactions. One window shows:
 
@@ -1251,7 +1141,7 @@ This is why every transfer in Lab 9 was written as `SET Balance = Balance - …`
 
 The three steps side by side:
 
-![Step 1, read, calculate, write: both sessions read 1000.00, Session A writes 800.00, Session B waits for Session A, then writes 700.00; the balance is 700.00 and Session A’s withdrawal is lost. Step 2, REPEATABLE READ: both sessions read and keep their S locks, both updates wait for each other, SQL Server ends one with a deadlock error; the balance is 800.00 or 700.00 and one withdrawal must be retried. Step 3, one statement: Session A subtracts 200.00, Session B waits, Session A commits, Session B subtracts 300.00 from 800.00; the balance is 500.00 and both withdrawals count.](../images/lab10/two-withdrawals-three-ways.svg)
+![Step 1, read, calculate, then write: both sessions read 1000.00, Session A writes 800.00, Session B waits for Session A, then writes 700.00; the balance is 700.00 and Session A’s withdrawal is lost. Step 2, REPEATABLE READ: both sessions read and keep their S locks, both updates wait for each other, SQL Server ends one with a deadlock error; the balance is 800.00 or 700.00 and one withdrawal must be retried. Step 3, one statement: Session A subtracts 200.00, Session B waits, Session A commits, Session B subtracts 300.00 from 800.00; the balance is 500.00 and both withdrawals count.](../images/lab10/two-withdrawals-three-ways.svg)
 
 The isolation level is not the only tool: how a statement is written decides which locks it takes and how long it holds them.
 

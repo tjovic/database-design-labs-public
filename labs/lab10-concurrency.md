@@ -138,7 +138,7 @@ What each problem looks like — the red box is the read that goes wrong (Sectio
 ![Dirty read: Session A adds 300.00 without committing, Session B reads 1300.00, then Session A rolls back, so 1300.00 never existed. Non-repeatable read: Session A reads 1000.00, Session B changes the balance to 1200.00 and commits, and Session A reads 1200.00 in the same transaction. Phantom read: Session A finds two West branches, Session B inserts West Pula and commits, and Session A now finds three rows.](../images/lab10/three-read-problems.svg)
 
 > [!NOTE]
-> The first is about a value that never really existed. The second is a value that changed under you. The third is a row that appeared (or disappeared) under you. Each is prevented by a different, progressively stricter isolation level.
+> The first is about a value that never really existed. The second is a value that changed under you. The third is a row that appeared (or disappeared) under you.
 
 ## 1.3 Shared and exclusive locks
 
@@ -161,7 +161,7 @@ An **X** lock is always held until the transaction ends. How long an **S** lock 
 
 ## 1.4 Demo: a conflict is about one row
 
-Locks are taken on rows, so two sessions conflict only when they need the same row in incompatible ways (Section 6.2 explains why). Both sessions use the default isolation level here.
+Locks are taken on rows, so two sessions conflict only when they need the same row in incompatible ways (Section 6.2 explains why). Neither session changes any setting here.
 
 **Session A** — change account 1 and keep the transaction open:
 
@@ -747,13 +747,14 @@ The levels trade one thing for another: the higher in the list, the more session
 
 ## 5.2 Choosing a level
 
-Almost every real application runs on `READ COMMITTED`. Design for it by default. Reach for a stricter level only for the specific transaction that genuinely needs the stronger guarantee — not for the whole system — because every step up this table costs concurrency.
+Almost every real application runs on `READ COMMITTED`. Design for it by default. Reach for a stricter level only for the specific transaction that genuinely needs the stronger guarantee — not for the whole system — because every step down the list costs concurrency.
 
 ## 5.3 Check your understanding
 
 1. You need a report that must never see an uncommitted value, but you don't care if a value changes between two reads in the same transaction. Which level is both sufficient and cheapest?
 2. A reconciliation job reads the same set of rows three times in one transaction and must see exactly the same rows each time, including guaranteeing no new matching row appears. Which level does it need?
 3. True or false: `SERIALIZABLE` prevents dirty reads.
+4. Name the three concurrency problems in the order in which the isolation levels first prevent them.
 
 <details>
 <summary>Show answers</summary>
@@ -761,6 +762,7 @@ Almost every real application runs on `READ COMMITTED`. Design for it by default
 1. `READ COMMITTED` — it is the default, and dirty reads are the only problem that matters here.
 2. `SERIALIZABLE` — it needs protection against phantoms, which only `SERIALIZABLE` provides.
 3. True — it is the strictest level and prevents all three problems.
+4. Dirty read (`READ COMMITTED`), non-repeatable read (`REPEATABLE READ`), phantom (`SERIALIZABLE`).
 
 </details>
 
@@ -836,6 +838,7 @@ While the table lock is held, no other session can use the table at all, even ro
 3. Two sessions both run under `REPEATABLE READ` and have both read the same row. What happens when one of them tries to change it?
 4. Why can an index on the column in a `WHERE` condition reduce blocking?
 5. What can cause SQL Server to escalate from row locks to a table lock, and why does it hurt other sessions?
+6. Every blocking moment in Part A can be explained with two rules. Which ones?
 
 <details>
 <summary>Show answers</summary>
@@ -845,6 +848,7 @@ While the table lock is held, no other session can use the table at all, even ro
 3. It waits: the `UPDATE` needs an **X** lock, and the other session holds an **S** lock on the row until its transaction ends.
 4. With an index, SQL Server reads — and locks — only the rows that match. Without one, it scans the table and requests a lock on every row it reads, so it can collide with sessions working on completely different rows.
 5. A single statement that needs a very large number of row locks, such as an unfiltered `UPDATE` or `DELETE` on a large table. The table lock then blocks every other session from the whole table, even from rows the statement never needed.
+6. Which locks are compatible (1.3), and how long each lock lives (6.1): **X** locks until the transaction ends, **S** locks depending on the isolation level.
 
 </details>
 
@@ -1047,21 +1051,9 @@ UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
 
 ---
 
-# Section 8 – Common Mistakes and Final Review
+# Section 8 – The Lost Update
 
-## 8.1 Common mistakes
-
-| Mistake | What goes wrong | Instead | See |
-|---|---|---|---|
-| Letting a blocked session wait forever | The user sees a hang, not an error | Set `LOCK_TIMEOUT` and handle error 1222 | 1.5 |
-| Forgetting that the isolation level belongs to the session | It applies to every later transaction on that connection — and to no other connection | Set it in the session that needs it; reset it when done | 1.6 |
-| Thinking `REPEATABLE READ` stops phantoms | It locks only the rows already read, so new rows can still appear | Use `SERIALIZABLE` when new matching rows must not appear | 4 |
-| Using `SERIALIZABLE` everywhere "to be safe" | More locks, more waiting, more deadlocks | Choose the lowest level that prevents the problem you actually have | 5.2 |
-| Reading without a useful index, or changing many rows in one statement | Many row locks, or a table lock; unrelated work waits | Index the columns in `WHERE`; split large changes into smaller batches | 6.3, 6.4 |
-| Treating a deadlock as a bug | Error 1205 means SQL Server broke the cycle on purpose | Access rows in the same order; retry the transaction that was rolled back | 7 |
-| Reading a value, then writing a new value calculated in the application | A lost update | Let one `UPDATE` do the calculation | 8.2 |
-
-## 8.2 Back to the two withdrawals
+## 8.1 Back to the two withdrawals
 
 Back to the opening question. Two withdrawals from account 1 run at the same time: Session A withdraws `200.00`, Session B withdraws `300.00`. The balance starts at `1000.00`, so the correct result is `500.00`.
 
@@ -1253,7 +1245,7 @@ WHERE AccountID = 1;
 |---:|---:|
 | 1 | 500.00 |
 
-Both withdrawals count. There is no separate `SELECT`, so nobody works with an old value. The `UPDATE` takes an **X** lock before it reads the row, so Session B waits and then subtracts its `300.00` from the committed `800.00` — with no deadlock, at the default `READ COMMITTED`.
+Both withdrawals count. There is no separate `SELECT`, so nobody works with an old value. The `UPDATE` locks the row before it reads the balance, so Session B waits and then subtracts its `300.00` from the committed `800.00` — with no deadlock, at the default `READ COMMITTED`.
 
 This is why every transfer in Lab 9 was written as `SET Balance = Balance - …`.
 
@@ -1298,20 +1290,16 @@ Reset the balance:
 UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 ```
 
-## 8.3 Final questions
+## 8.2 Check your understanding
 
-1. Name the three concurrency problems in order of which isolation level first prevents each.
-2. What table explains every blocking moment demonstrated in Part A, and what decides how long the blocking lasts?
-3. In Section 7, the deadlock needed two rows. Why could the two withdrawals under `REPEATABLE READ` in Section 8.2 deadlock on a single row?
-4. The one-statement `UPDATE` in Section 8.2 prevents the lost update, but it would also withdraw `300.00` from an account that holds only `200.00` — only the `CHECK` constraint stops it, with a technical error. Change the statement so that it withdraws only when the balance is high enough. How does the application know whether the withdrawal succeeded?
+1. In Section 7, the deadlock needed two rows. Why could the two withdrawals under `REPEATABLE READ` in 8.1 deadlock on a single row?
+2. The one-statement `UPDATE` in 8.1 prevents the lost update, but it would also withdraw `300.00` from an account that holds only `200.00` — only the `CHECK` constraint stops it, with a technical error. Change the statement so that it withdraws only when the balance is high enough. How does the application know whether the withdrawal succeeded?
 
 <details>
 <summary>Show answers</summary>
 
-1. Dirty read (`READ COMMITTED`), non-repeatable read (`REPEATABLE READ`), phantom (`SERIALIZABLE`).
-2. The shared/exclusive lock compatibility table (Section 1.3). How long a lock lives (Section 6.1): **X** locks until the transaction ends, **S** locks depending on the isolation level.
-3. Both sessions held an **S** lock on the same row until the end of the transaction (Section 6.1). Each then needed an **X** lock, which is incompatible with the other's **S** lock (Section 1.3). Each waited for the other — the same cycle as in Section 7, on one row.
-4. Put the check in the same statement:
+1. Both sessions held an **S** lock on the same row until the end of the transaction (Section 6.1). Each then needed an **X** lock, which is incompatible with the other's **S** lock (Section 1.3). Each waited for the other — the same cycle as in Section 7, on one row.
+2. Put the check in the same statement:
 
    ```sql
    UPDATE dbo.BankAccount
@@ -1335,7 +1323,7 @@ UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
 - **A deadlock is SQL Server protecting correctness, not a bug.** Fix the access order; the database will always detect and break a cycle it cannot resolve.
 - **The isolation level is not the only tool.** A read-then-write done as one `UPDATE` avoids the lost update without a stricter level or a deadlock.
 
-**Looking ahead:** Labs 1–10 covered everything needed to design, build, and correctly operate a database as a service to an application. Lab 11 turns to the analytical side — reporting and aggregation over the data this course has spent ten labs learning to store and protect correctly.
+**Looking ahead:** Labs 0–10 covered everything needed to design, build, and correctly operate a database as a service to an application. Lab 11 turns to the analytical side — reporting and aggregation over the data this course has spent ten labs learning to store and protect correctly.
 
 ---
 
@@ -1454,7 +1442,7 @@ ROLLBACK TRAN;
 
 `READ_COMMITTED_SNAPSHOT` removed the waiting, but it is still `READ COMMITTED`: every statement sees the latest committed data. The non-repeatable read from Section 3.1 therefore still happens.
 
-SQL Server's second form of MVCC, the `SNAPSHOT` isolation level, goes further: the **whole transaction** sees the data as it was committed when the transaction started. `SNAPSHOT` is a fifth isolation level in SQL Server. It is not one of the four levels defined by the SQL standard (Section 5). It must first be allowed on the database.
+SQL Server's second form of MVCC, the `SNAPSHOT` isolation level, goes further: the **whole transaction** sees the data as it was committed when the transaction started. `SNAPSHOT` is a fifth isolation level in SQL Server. It is not one of the four levels defined by the SQL standard (1.6). It must first be allowed on the database.
 
 **Session A:**
 

@@ -1564,6 +1564,10 @@ COMMIT TRAN;
 SELECT @@TRANCOUNT AS AfterOuterCommit;  -- 0
 ```
 
+The same counter as a picture, next to a full rollback (8.3):
+
+![Left: BEGIN TRAN raises the count from 0 to 1, a second BEGIN TRAN to 2, the inner COMMIT lowers it to 1 and confirms nothing, and only the outer COMMIT brings it to 0 and confirms the transaction. Right: BEGIN TRAN to 1, BEGIN TRAN to 2, then a full ROLLBACK sets the count straight to 0 and undoes everything.](../images/lab09/trancount-steps.svg)
+
 The savepoint rows were already visible in [6.1](#61-create-a-savepoint): `@@TRANCOUNT` stayed `1` after `SAVE TRAN` and after `ROLLBACK TRAN AfterFirstTransfer`, and dropped to `0` only at `COMMIT`.
 
 ## 8.2 An inner COMMIT does not independently commit

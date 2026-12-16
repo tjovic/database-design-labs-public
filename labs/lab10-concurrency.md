@@ -1093,17 +1093,21 @@ WHERE AccountID = 1;
 -- 1000.00
 ```
 
-**Session A** (the application calculated 1000.00 − 200.00):
+**Session A** (writes the result):
 
 ```sql
+-- The application read 1000.00 and calculated 1000.00 − 200.00 itself.
+-- It sends only the result:
 UPDATE dbo.BankAccount
 SET Balance = 800.00
 WHERE AccountID = 1;
 ```
 
-**Session B** (the application calculated 1000.00 − 300.00):
+**Session B** (writes the result):
 
 ```sql
+-- The application read 1000.00 and calculated 1000.00 − 300.00 itself.
+-- It sends only the result:
 UPDATE dbo.BankAccount
 SET Balance = 700.00
 WHERE AccountID = 1;
@@ -1175,6 +1179,7 @@ Two **S** locks on the same row are compatible (1.3), so both reads succeed.
 **Session A**:
 
 ```sql
+-- 1000.00 − 200.00, calculated by the application:
 UPDATE dbo.BankAccount
 SET Balance = 800.00
 WHERE AccountID = 1;
@@ -1184,6 +1189,7 @@ WHERE AccountID = 1;
 **Session B**:
 
 ```sql
+-- 1000.00 − 300.00, calculated by the application:
 UPDATE dbo.BankAccount
 SET Balance = 700.00
 WHERE AccountID = 1;

@@ -719,13 +719,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
 The levels trade one thing for another: the higher in the list, the more sessions can work at the same time; the lower, the stronger the guarantee of consistent data.
 
-```text
-READ UNCOMMITTED                 ▲             │
-READ COMMITTED (default)         │             │
-REPEATABLE READ                  │             │
-SERIALIZABLE                     │             ▼
-                            concurrency   consistency
-```
+![Four isolation levels from READ UNCOMMITTED to SERIALIZABLE. Each level prevents everything the level above it prevents, plus one more problem: READ COMMITTED prevents dirty reads, REPEATABLE READ also non-repeatable reads, SERIALIZABLE also phantoms. Higher in the list means more concurrency; lower means more consistency.](../images/lab10/isolation-tradeoff.svg)
 
 > [!IMPORTANT]
 > Each stricter level is a superset of the one before it: it prevents everything the weaker level prevented, plus one more problem — at the cost of holding locks longer and making more sessions wait.
@@ -788,6 +782,8 @@ Read the picture from top to bottom:
 ## 6.2 Lock granularity
 
 A lock can cover different amounts of data:
+
+![Three views of the same table with three pages of four rows each. A row lock covers one row, a page lock covers one 8 KB page, and a table lock covers the whole table. The smaller the lock, the more sessions can work at the same time, but the more locks SQL Server has to manage.](../images/lab10/lock-granularity.svg)
 
 | Granularity | Covers | Concurrency | Overhead |
 |---|---|---|---|

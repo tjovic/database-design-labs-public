@@ -153,10 +153,7 @@ SQL Server follows the same rule with **locks**. Before a session reads or chang
 
 Whether a requested lock can be granted depends on the lock another session already holds:
 
-| | S requested | X requested |
-|---|:---:|:---:|
-| **S held** | ✔ compatible | ✗ blocks |
-| **X held** | ✗ blocks | ✗ blocks |
+![Session A already holds a lock on a row, and Session B requests one. S held and S requested: compatible, both read. S held and X requested: B waits. X held and S requested: B waits. X held and X requested: B waits. Two readers never block each other; a writer blocks everyone else.](../images/lab10/lock-compatibility.svg)
 
 Two readers never block each other. A writer blocks every other reader and writer on the same row. When a requested lock is incompatible with a lock another session holds, the requesting session **waits** — its statement appears to hang — until that lock is released.
 

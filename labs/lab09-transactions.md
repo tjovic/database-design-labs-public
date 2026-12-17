@@ -180,14 +180,17 @@ What went wrong in 1.3 has a name. A reliable transaction makes four promises, k
 
 ![ACID on a transfer. Atomicity: the withdrawal from A and the deposit to B are kept or undone together. Consistency: the total of 1500 stays the same. Isolation: two withdrawals running at the same time do not mix. Durability: a committed transfer survives a crash because it is in the log.](../images/lab09/acid-transfer.svg)
 
+- **Atomicity**: the statements of a transaction succeed together, or none of their changes stays.
+- **Consistency**: a transaction takes the database from one valid state to another. "Valid" means that all rules hold: the constraints declared in the database, such as `CHECK (Balance >= 0)`, and the business rules, such as an unchanged total.
+- **Isolation**: transactions that run at the same time do not interfere with each other. How strictly depends on the isolation level.
+- **Durability**: once a transaction is committed, its changes survive a crash or a restart.
+
 | Property | Who ensures it | Where in this lab |
 |---|---|---|
 | **Atomicity** | SQL Server, once **you** group the statements into a transaction | Sections 2–5 |
 | **Consistency** | **You** define the rules; SQL Server enforces declared constraints, your code the rest | Section 4 |
 | **Isolation** | SQL Server, at the isolation level **you** choose | Lab 10 |
 | **Durability** | SQL Server, through the transaction log | Section 10 |
-
-**Consistency** means that a transaction takes the database from one valid state to another. "Valid" means that all rules hold: the constraints declared in the database, such as `CHECK (Balance >= 0)`, and the business rules, such as an unchanged total.
 
 Block 1.3 broke **atomicity**: half of the transfer stayed. That broke **consistency** as well: the total changed from `1500.00` to `2100.00`.
 

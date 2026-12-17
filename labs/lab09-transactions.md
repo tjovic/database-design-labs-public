@@ -1757,7 +1757,24 @@ This helper illustrates transaction ownership. It is a low-level building block:
 
 ## 9.3 An outer transaction wraps our transfer procedure
 
-What happens when the caller starts a transaction and then calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own? Predict the final balances, then run the demo.
+What happens when the caller starts a transaction and then calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own? This is the transaction part of the procedure (an excerpt, not code to run):
+
+```sql
+-- usp_TransferFunds (5.2), transaction part only
+BEGIN TRY
+    BEGIN TRAN;
+    -- withdrawal: THROW 50013 if it fails
+    -- deposit:    THROW 50014 if it fails
+    COMMIT TRAN;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRAN;
+    THROW;
+END CATCH;
+```
+
+This time the transfer succeeds, so the `TRY` branch runs. Watch what its `COMMIT` does. Predict the final balances, then run the demo.
 
 Reset the balances:
 
@@ -1812,7 +1829,7 @@ Only the outermost `COMMIT` confirms anything, and any full `ROLLBACK` ends the 
 
 ## 9.4 A rollback inside a procedure can undo the caller's work
 
-9.3 showed that the procedure's `COMMIT` confirms nothing inside the caller's transaction. Now the opposite: what happens when the procedure **fails** inside the caller's transaction? Its `CATCH` block runs a full `ROLLBACK` — and a full rollback cannot stop at the procedure's own changes.
+9.3 showed that the procedure's `COMMIT` confirms nothing inside the caller's transaction. Now the opposite: what happens when the procedure **fails** inside the caller's transaction? This time the `CATCH` branch of the excerpt in 9.3 runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
 
 This time the caller first renames Account A, its own work, and then calls the procedure with a destination that does not exist. Predict: after the error, what is Account A called?
 

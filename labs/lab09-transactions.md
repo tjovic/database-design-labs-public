@@ -965,7 +965,7 @@ BEGIN CATCH
 END CATCH;
 ```
 
-The output is `Not enough money in the source account.` With `@DestinationAccountID = 999`, the same block would pass error `50014` on with `THROW;`.
+The output is `Not enough money in the source account.` With `@Amount = 100.00` and `@DestinationAccountID = 999`, the same block would pass error `50014` on with `THROW;`.
 
 ## 5.6 Verify behavior, not only messages
 
@@ -1543,7 +1543,7 @@ This is one reason to keep a transaction focused on database work: do not send a
 
 # Section 8 – @@TRANCOUNT and Nested Transactions
 
-`@@TRANCOUNT` reports the transaction nesting count for the **current connection**. Nesting looks like an exotic case, but it happens every time a procedure that starts its own transaction is called inside another transaction — the topic of Section 9.
+`@@TRANCOUNT` reports the transaction nesting count for the **current session**. Nesting looks like an exotic case, but it happens every time a procedure that starts its own transaction is called inside another transaction — the topic of Section 9.
 
 ## 8.1 How the counter changes
 
@@ -2226,7 +2226,7 @@ If the disk with the log file fails, the log is lost too. That is why the log an
 5. UNDO removes a transaction's effects; REDO reconstructs logged changes where recovery needs them.
 6. No. Recovery works from log information, not by calling application procedures again.
 7. No. A checkpoint helps page flushing and recovery; it does not commit active transactions.
-8. Atomicity groups the specified changes. It cannot determine whether the operation implements the correct business rule.
+8. Consistency depends on the rules you define. A transaction only keeps or undoes the specified changes together; it cannot tell whether they implement the correct business rule.
 9. The commit record was in the log file before SQL Server reported success (10.3). At restart, SQL Server reads the log and redoes the committed changes with their new values (10.5).
 
 </details>

@@ -62,6 +62,6 @@
   <text xml:space="preserve" class="f v" x="624" y="594" text-anchor="start" fill="#475569">no BEGIN, COMMIT or ROLLBACK</text>
   <text xml:space="preserve" class="f v" x="624" y="618" text-anchor="start" fill="#475569">errors are reported with THROW</text>
   <rect x="60" y="666" width="980" height="62" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
-  <text xml:space="preserve" class="f v" x="550" y="692" text-anchor="middle" fill="#b71c1c">Never both: the procedure's COMMIT confirms nothing (9.3),</text>
-  <text xml:space="preserve" class="f v" x="550" y="716" text-anchor="middle" fill="#b71c1c">and its ROLLBACK undoes the caller's work too (9.4).</text>
+  <text xml:space="preserve" class="f v" x="550" y="692" text-anchor="middle" fill="#b71c1c">Never both: the procedure's COMMIT confirms nothing (8.2),</text>
+  <text xml:space="preserve" class="f v" x="550" y="716" text-anchor="middle" fill="#b71c1c">and its ROLLBACK undoes the caller's work too (9.3).</text>
 </svg>

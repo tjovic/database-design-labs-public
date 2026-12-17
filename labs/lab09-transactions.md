@@ -418,7 +418,7 @@ SELECT AccountID, AccountName, Balance
 FROM dbo.BankAccount;
 ```
 
-As you saw in 2.2, `@@TRANCOUNT` returns the number of open transactions in the current session; `0` means none (Section 8 looks at it in detail). In the examples of this section the count in `CATCH` is always `1`. The check matters when something has already ended the transaction before `CATCH` runs — you will see such a case in 9.4. A `ROLLBACK` without an open transaction would raise a second error and hide the original one.
+As you saw in 2.2, `@@TRANCOUNT` returns the number of open transactions in the current session; `0` means none (Section 8 looks at it in detail). In the examples of this section the count in `CATCH` is always `1`. The check matters when something has already ended the transaction before `CATCH` runs — you will see such a case in 9.3. A `ROLLBACK` without an open transaction would raise a second error and hide the original one.
 
 The balances are `1000.00` and `500.00`. The deposit to Account A succeeded at first, but the handler rolled it back when the withdrawal failed. No money was created: the **data** is correct.
 
@@ -1663,7 +1663,7 @@ A transaction can be managed by the procedure or by its caller. The important qu
 [Lab 7 – CRUD Operations](lab07-crud-operations.md), Section 5.3, asked the same ownership question about `TRY/CATCH` placement — inside a procedure or at its caller. Here it returns for transactions, and the stakes are higher: the wrong choice does not just mis-handle an error message, it can commit or roll back the wrong amount of work.
 
 > [!IMPORTANT]
-> 9.1 and 9.2 show the two correct ways. 9.3 and 9.4 show what goes wrong when both sides manage the same transaction. 9.5 turns this into one rule.
+> 9.1 and 9.2 show the two correct ways. 9.3 shows what goes wrong when both sides manage the same transaction. 9.4 turns this into one rule.
 
 ## 9.1 The procedure manages the transaction
 
@@ -1760,12 +1760,12 @@ The balances are still `900.00` and `600.00`. The first call had already withdra
 
 This helper illustrates transaction ownership. It is a low-level building block: it does not itself enforce a complete transfer or preserve the combined account balance.
 
-## 9.3 Both manage it: the inner `COMMIT` confirms nothing
+## 9.3 Both manage it: the inner `ROLLBACK` undoes the caller's work
 
 > [!WARNING]
-> This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.5 gives the rule to follow.
+> This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.4 gives the rule to follow.
 
-What happens when the caller starts a transaction and then calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own? This is the transaction part of the procedure (an excerpt, not code to run):
+What happens when the caller starts a transaction, calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own, and the procedure **fails**? This is the transaction part of the procedure (an excerpt, not code to run):
 
 ```sql
 -- usp_TransferFunds (5.2), transaction part only
@@ -1782,69 +1782,11 @@ BEGIN CATCH
 END CATCH;
 ```
 
-This time the transfer succeeds, so the `TRY` branch runs. Watch what its `COMMIT` does. Predict the final balances, then run the demo.
+When the transfer fails, the `CATCH` branch runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
 
-Reset the balances:
+The caller first renames Account A, its own work, and then calls the procedure with a destination that does not exist. Predict: after the error, what is Account A called?
 
-```sql
-UPDATE dbo.BankAccount SET Balance = 1000.00 WHERE AccountID = 1;
-UPDATE dbo.BankAccount SET Balance =  500.00 WHERE AccountID = 2;
-```
-
-Then run this complete block:
-
-```sql
-BEGIN TRAN; -- count: 0 -> 1
-
-EXEC dbo.usp_TransferFunds
-    @SourceAccountID = 1,
-    @DestinationAccountID = 2,
-    @Amount = 100.00;
-
--- The procedure's BEGIN changed 1 -> 2.
--- Its COMMIT changed 2 -> 1.
-SELECT @@TRANCOUNT AS AfterProcedure; -- 1
-
-SELECT AccountID, Balance AS InsideOuterTransaction
-FROM dbo.BankAccount;
-
-ROLLBACK TRAN; -- count: 1 -> 0
-
-SELECT AccountID, Balance AS AfterOuterRollback
-FROM dbo.BankAccount;
-```
-
-The final balances are `1000.00` and `500.00`.
-
-The procedure returned successfully, but its inner `COMMIT` did not independently confirm the transfer. The caller's rollback undid it. Follow `@@TRANCOUNT` in the diagram:
-
-```mermaid
-sequenceDiagram
-    participant C as Caller
-    participant P as usp_TransferFunds
-    Note over C: BEGIN TRAN<br>@@TRANCOUNT 0 → 1
-    C->>P: EXEC
-    Note over P: BEGIN TRAN<br>@@TRANCOUNT 1 → 2
-    Note over P: withdrawal and deposit
-    Note over P: COMMIT<br>@@TRANCOUNT 2 → 1<br>nothing is confirmed yet
-    P-->>C: returns successfully
-    rect rgb(248, 215, 218)
-    Note over C: ROLLBACK<br>@@TRANCOUNT 1 → 0<br>the transfer is undone
-    end
-```
-
-Only the outermost `COMMIT` confirms anything, and any full `ROLLBACK` ends the whole transaction.
-
-## 9.4 Both manage it: the inner `ROLLBACK` undoes the caller's work
-
-> [!WARNING]
-> This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.5 gives the rule to follow.
-
-9.3 showed that the procedure's `COMMIT` confirms nothing inside the caller's transaction. Now the opposite: what happens when the procedure **fails** inside the caller's transaction? This time the `CATCH` branch of the excerpt in 9.3 runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
-
-This time the caller first renames Account A, its own work, and then calls the procedure with a destination that does not exist. Predict: after the error, what is Account A called?
-
-The balances are still `1000.00` and `500.00` after 9.3, so no reset is needed.
+The balances are still `900.00` and `600.00` after 9.2, so no reset is needed.
 
 ```sql
 BEGIN TRY
@@ -1879,7 +1821,7 @@ SELECT AccountID, AccountName, Balance
 FROM dbo.BankAccount;
 ```
 
-Account A is still named `Account A`, and the balances are `1000.00` and `500.00`. **Both** changes are gone: the procedure's withdrawal and the caller's rename. The `ROLLBACK` ran inside the procedure, but it undid the caller's work too. The whole sequence:
+Account A is still named `Account A`, and the balances are `900.00` and `600.00`. **Both** changes are gone: the procedure's withdrawal and the caller's rename. The `ROLLBACK` ran inside the procedure, but it undid the caller's work too. The whole sequence:
 
 ```mermaid
 sequenceDiagram
@@ -1910,9 +1852,9 @@ Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Wit
 
 **A procedure's full `ROLLBACK` is not limited to the statements inside that procedure. It ends the entire current transaction.** For this lab's transfer procedure, a failure means the complete enclosing operation fails. A caller must not continue toward a commit after that failure.
 
-## 9.5 Choose one owner
+## 9.4 Choose one owner
 
-9.3 and 9.4 show what happens when the caller and the procedure both manage the same transaction: the procedure's `COMMIT` confirms nothing, and its `ROLLBACK` undoes the caller's work. The cure is a simple convention: **for each operation, exactly one side owns the transaction.**
+8.2 showed that an inner `COMMIT` confirms nothing, and 9.3 showed that a procedure's `ROLLBACK` undoes the caller's work. Both problems appear when the caller and the procedure manage the same transaction. The cure is a simple convention: **for each operation, exactly one side owns the transaction.**
 
 ![If one procedure call performs the complete operation, the procedure owns the transaction: it runs BEGIN TRAN, COMMIT and, in CATCH, ROLLBACK and THROW, while the caller only calls it outside a transaction. If several calls form one operation, the caller owns the transaction: it runs BEGIN TRAN, the calls, COMMIT and, in CATCH, ROLLBACK and THROW, while the procedures have no transaction commands and report errors with THROW. Never both: the procedure's COMMIT confirms nothing and its ROLLBACK undoes the caller's work too.](../images/lab09/choose-one-owner.svg)
 
@@ -1921,19 +1863,17 @@ A procedure that can work both ways, alone or inside a caller's transaction, nee
 **Check your understanding**
 
 1. In 9.2, the helper procedure has no transaction commands. What undid the first withdrawal when the second call failed?
-2. In 9.3, `usp_TransferFunds` committed and returned successfully. Why are the balances back at `1000.00` and `500.00`?
-3. In 9.4, the caller's rename was undone. Which `ROLLBACK` undid it?
-4. Why does the caller's `CATCH` in 9.4 need `IF @@TRANCOUNT > 0`?
-5. You write `usp_ChangeBalance`, which is always called as one step of a larger operation. Should it contain `BEGIN TRAN` and `COMMIT`? Who owns the transaction?
+2. In 9.3, the caller's rename was undone. Which `ROLLBACK` undid it?
+3. Why does the caller's `CATCH` in 9.3 need `IF @@TRANCOUNT > 0`?
+4. You write `usp_ChangeBalance`, which is always called as one step of a larger operation. Should it contain `BEGIN TRAN` and `COMMIT`? Who owns the transaction?
 
 <details>
 <summary>Show answers</summary>
 
 1. The caller's `ROLLBACK`. Both calls ran inside the caller's transaction.
-2. The procedure's `COMMIT` only lowered `@@TRANCOUNT` from `2` to `1`. The caller's `ROLLBACK` then undid the whole transaction.
-3. The procedure's `ROLLBACK` in its own `CATCH`. A full rollback ends the entire transaction, including the work the caller did before the call.
-4. `@@TRANCOUNT` is already `0`. A `ROLLBACK` would raise error 3903 first, and the real error, `50014`, would be hidden behind it.
-5. No. The caller owns the transaction (9.2). The procedure only reports errors with `THROW`; if it also committed or rolled back, you would get the problems from 9.3 and 9.4.
+2. The procedure's `ROLLBACK` in its own `CATCH`. A full rollback ends the entire transaction, including the work the caller did before the call.
+3. `@@TRANCOUNT` is already `0`. A `ROLLBACK` would raise error 3903 first, and the real error, `50014`, would be hidden behind it.
+4. No. The caller owns the transaction (9.2). The procedure only reports errors with `THROW`; if it also committed or rolled back, you would get the problems from 8.2 and 9.3.
 
 </details>
 

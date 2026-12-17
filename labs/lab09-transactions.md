@@ -1667,9 +1667,33 @@ A transaction can be managed by the procedure or by its caller. The important qu
 
 ## 9.1 The procedure manages the transaction
 
-Our transfer procedure represents one complete operation. It starts a transaction, performs the work, and commits or rolls back. You have already used it this way in 5.3–5.5.
+Our transfer procedure represents one complete operation, so it owns the transaction: it starts it, performs the work, and commits or rolls back. This is the transaction part of `usp_TransferFunds` ([5.2](#52-create-the-procedure)), an excerpt, not code to run:
 
-This is convenient when one call corresponds to the entire operation.
+```sql
+-- usp_TransferFunds (5.2), transaction part only
+BEGIN TRY
+    BEGIN TRAN;
+    -- withdrawal: THROW 50013 if it fails
+    -- deposit:    THROW 50014 if it fails
+    COMMIT TRAN;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRAN;
+    THROW;
+END CATCH;
+```
+
+The caller only calls the procedure, outside any transaction. This is the call from 5.3:
+
+```sql
+EXEC dbo.usp_TransferFunds
+    @SourceAccountID = 1,
+    @DestinationAccountID = 2,
+    @Amount = 200.00;
+```
+
+The caller needs no `BEGIN TRAN`, `COMMIT`, or `ROLLBACK`. This is convenient when one call corresponds to the entire operation.
 
 ## 9.2 The caller manages the transaction
 
@@ -1765,24 +1789,7 @@ This helper illustrates transaction ownership. It is a low-level building block:
 > [!WARNING]
 > This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.4 gives the rule to follow.
 
-What happens when the caller starts a transaction, calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own, and the procedure **fails**? This is the transaction part of the procedure (an excerpt, not code to run):
-
-```sql
--- usp_TransferFunds (5.2), transaction part only
-BEGIN TRY
-    BEGIN TRAN;
-    -- withdrawal: THROW 50013 if it fails
-    -- deposit:    THROW 50014 if it fails
-    COMMIT TRAN;
-END TRY
-BEGIN CATCH
-    IF @@TRANCOUNT > 0
-        ROLLBACK TRAN;
-    THROW;
-END CATCH;
-```
-
-When the transfer fails, the `CATCH` branch runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
+What happens when the caller starts a transaction, calls `usp_TransferFunds`, which starts its own, and the procedure **fails**? Then the `CATCH` branch of the excerpt in 9.1 runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
 
 The caller first renames Account A, its own work, and then calls the procedure with a destination that does not exist. Predict: after the error, what is Account A called?
 

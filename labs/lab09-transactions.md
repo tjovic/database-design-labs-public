@@ -1662,6 +1662,8 @@ A transaction can be managed by the procedure or by its caller. The important qu
 
 [Lab 7 – CRUD Operations](lab07-crud-operations.md), Section 5.3, asked the same ownership question about `TRY/CATCH` placement — inside a procedure or at its caller. Here it returns for transactions, and the stakes are higher: the wrong choice does not just mis-handle an error message, it can commit or roll back the wrong amount of work.
 
+9.1 and 9.2 show the two correct ways. 9.3 and 9.4 show what goes wrong when both sides manage the same transaction. 9.5 turns this into one rule.
+
 ## 9.1 The procedure manages the transaction
 
 Our transfer procedure represents one complete operation. It starts a transaction, performs the work, and commits or rolls back. You have already used it this way in 5.3–5.5.
@@ -1755,7 +1757,10 @@ The balances are still `900.00` and `600.00`. The first call had already withdra
 
 This helper illustrates transaction ownership. It is a low-level building block: it does not itself enforce a complete transfer or preserve the combined account balance.
 
-## 9.3 An outer transaction wraps our transfer procedure
+## 9.3 Both manage it: the inner `COMMIT` confirms nothing
+
+> [!WARNING]
+> 9.3 and 9.4 show what **not** to do. The caller and the procedure both manage the same transaction, so you can see what goes wrong. Do not write code this way; 9.5 gives the rule to follow.
 
 What happens when the caller starts a transaction and then calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own? This is the transaction part of the procedure (an excerpt, not code to run):
 
@@ -1827,7 +1832,7 @@ sequenceDiagram
 
 Only the outermost `COMMIT` confirms anything, and any full `ROLLBACK` ends the whole transaction.
 
-## 9.4 A rollback inside a procedure can undo the caller's work
+## 9.4 Both manage it: the inner `ROLLBACK` undoes the caller's work
 
 9.3 showed that the procedure's `COMMIT` confirms nothing inside the caller's transaction. Now the opposite: what happens when the procedure **fails** inside the caller's transaction? This time the `CATCH` branch of the excerpt in 9.3 runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
 

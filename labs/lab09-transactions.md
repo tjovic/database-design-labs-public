@@ -669,7 +669,9 @@ THROW 50013, 'Source account does not exist.', 1;
 |---|---|
 | `50013` | Application error number; user-defined numbers start at `50000` |
 | Message | Explanation for the caller |
-| `1` | State value, which can help identify where an error was raised |
+| `1` | State, `0`–`255`. It does not change what happens; it only appears in the error message (`State 1`). If the same error is raised from several places, a different state for each shows which one fired. Usually `1`. |
+
+`THROW` always raises errors with severity 16 (`Level 16` in the message), so you do not choose it.
 
 You choose the number yourself. Any number from `50000` up is free for your application; SQL Server does not check or register it. The convention is simple: give each **kind** of error its own number, use it everywhere that error can happen, and document the list. The caller can then read the number with `ERROR_NUMBER()` and react to it (5.5). This lab groups the numbers by procedure: `50010`–`50014` for the transfer procedure in Section 5, which reuses the numbers from this section, and `50020`–`50021` for the procedure in Section 9.
 

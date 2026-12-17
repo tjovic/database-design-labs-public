@@ -1662,7 +1662,8 @@ A transaction can be managed by the procedure or by its caller. The important qu
 
 [Lab 7 – CRUD Operations](lab07-crud-operations.md), Section 5.3, asked the same ownership question about `TRY/CATCH` placement — inside a procedure or at its caller. Here it returns for transactions, and the stakes are higher: the wrong choice does not just mis-handle an error message, it can commit or roll back the wrong amount of work.
 
-9.1 and 9.2 show the two correct ways. 9.3 and 9.4 show what goes wrong when both sides manage the same transaction. 9.5 turns this into one rule.
+> [!IMPORTANT]
+> 9.1 and 9.2 show the two correct ways. 9.3 and 9.4 show what goes wrong when both sides manage the same transaction. 9.5 turns this into one rule.
 
 ## 9.1 The procedure manages the transaction
 

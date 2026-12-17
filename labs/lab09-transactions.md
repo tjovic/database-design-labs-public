@@ -1888,11 +1888,6 @@ Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Wit
 
 ![If one procedure call performs the complete operation, the procedure owns the transaction: it runs BEGIN TRAN, COMMIT and, in CATCH, ROLLBACK and THROW, while the caller only calls it outside a transaction. If several calls form one operation, the caller owns the transaction: it runs BEGIN TRAN, the calls, COMMIT and, in CATCH, ROLLBACK and THROW, while the procedures have no transaction commands and report errors with THROW. Never both: the procedure's COMMIT confirms nothing and its ROLLBACK undoes the caller's work too.](../images/lab09/choose-one-owner.svg)
 
-| Owner | Use it when… | The owner… | The other side… |
-|---|---|---|---|
-| Procedure (9.1, Section 5) | One procedure performs the complete operation | Starts the transaction and commits or rolls it back | Calls the procedure outside a transaction |
-| Caller (9.2) | Several calls form one larger operation | Starts the transaction and commits or rolls it back | Has no `BEGIN`, `COMMIT`, or `ROLLBACK`; reports errors with `THROW` |
-
 A procedure that can work both ways, alone or inside a caller's transaction, needs a more careful contract; that is beyond the scope of this lab.
 
 **Check your understanding**
@@ -1901,6 +1896,7 @@ A procedure that can work both ways, alone or inside a caller's transaction, nee
 2. In 9.3, `usp_TransferFunds` committed and returned successfully. Why are the balances back at `1000.00` and `500.00`?
 3. In 9.4, the caller's rename was undone. Which `ROLLBACK` undid it?
 4. Why does the caller's `CATCH` in 9.4 need `IF @@TRANCOUNT > 0`?
+5. You write `usp_ChangeBalance`, which is always called as one step of a larger operation. Should it contain `BEGIN TRAN` and `COMMIT`? Who owns the transaction?
 
 <details>
 <summary>Show answers</summary>
@@ -1909,6 +1905,7 @@ A procedure that can work both ways, alone or inside a caller's transaction, nee
 2. The procedure's `COMMIT` only lowered `@@TRANCOUNT` from `2` to `1`. The caller's `ROLLBACK` then undid the whole transaction.
 3. The procedure's `ROLLBACK` in its own `CATCH`. A full rollback ends the entire transaction, including the work the caller did before the call.
 4. `@@TRANCOUNT` is already `0`. A `ROLLBACK` would raise error 3903 first, and the real error, `50014`, would be hidden behind it.
+5. No. The caller owns the transaction (9.2). The procedure only reports errors with `THROW`; if it also committed or rolled back, you would get the problems from 9.3 and 9.4.
 
 </details>
 

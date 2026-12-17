@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="750" viewBox="0 0 1100 750" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Choose one owner of the transaction</title>
+  <desc id="svgDesc">If one procedure call performs the complete operation, the procedure owns the transaction: it runs BEGIN TRAN, COMMIT and, in CATCH, ROLLBACK and THROW, while the caller only calls it outside a transaction. If several calls form one operation, the caller owns the transaction: it runs BEGIN TRAN, the calls, COMMIT and, in CATCH, ROLLBACK and THROW, while the procedures have no transaction commands and report errors with THROW. Never both: the procedure's COMMIT confirms nothing and its ROLLBACK undoes the caller's work too.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.10"/></filter>
+    <marker id="arS" viewBox="0 0 10 10" markerWidth="4.5" markerHeight="4.5" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+    <style>
+      .f { font-family: Inter, 'Segoe UI', Arial, sans-serif; }
+      .m { font-family: Consolas, 'Cascadia Mono', 'Courier New', monospace; font-size: 16px; }
+      .t { font-size: 20px; font-weight: 700; }
+      .h { font-size: 22px; font-weight: 700; }
+      .v { font-size: 17px; }
+      .s { font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+      .q { font-size: 21px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1100" height="750" fill="#ffffff"/>
+  <rect x="300" y="24" width="500" height="78" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f q" x="550" y="58" text-anchor="middle" fill="#312e81">Does one procedure call perform</text>
+  <text xml:space="preserve" class="f q" x="550" y="84" text-anchor="middle" fill="#312e81">the complete operation?</text>
+  <path d="M420,102 L420,128 L280,128 L280,150" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arS)"/>
+  <path d="M680,102 L680,128 L820,128 L820,150" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arS)"/>
+  <text xml:space="preserve" class="f t" x="266" y="122" text-anchor="end" fill="#334155">Yes</text>
+  <text xml:space="preserve" class="f t" x="834" y="122" text-anchor="start" fill="#334155">No: several calls</text>
+  <text xml:space="preserve" class="f h" x="280" y="182" text-anchor="middle" fill="#0f172a">The procedure owns it</text>
+  <text xml:space="preserve" class="f v" x="280" y="206" text-anchor="middle" fill="#64748b">9.1, Section 5</text>
+  <text xml:space="preserve" class="f h" x="820" y="182" text-anchor="middle" fill="#0f172a">The caller owns it</text>
+  <text xml:space="preserve" class="f v" x="820" y="206" text-anchor="middle" fill="#64748b">9.2</text>
+  <rect x="60" y="230" width="440" height="104" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f s" x="80" y="260" text-anchor="start" fill="#0f172a">CALLER</text>
+  <text xml:space="preserve" class="m" x="84" y="290" text-anchor="start" fill="#0f172a">EXEC dbo.usp_TransferFunds …;</text>
+  <text xml:space="preserve" class="f v" x="84" y="314" text-anchor="start" fill="#475569">outside a transaction</text>
+  <path d="M280,334 L280,364" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arS)"/>
+  <rect x="60" y="366" width="440" height="248" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f s" x="80" y="396" text-anchor="start" fill="#1b5e20">PROCEDURE</text>
+  <rect x="382" y="378" width="100" height="26" rx="13" fill="#2e7d32"/>
+  <text xml:space="preserve" class="f s" x="432" y="397" text-anchor="middle" fill="#ffffff">OWNER</text>
+  <text xml:space="preserve" class="m" x="84" y="426" text-anchor="start" fill="#0f172a">BEGIN TRY</text>
+  <text xml:space="preserve" class="m" x="84" y="450" text-anchor="start" fill="#1b5e20">    BEGIN TRAN;</text>
+  <text xml:space="preserve" class="m" x="84" y="474" text-anchor="start" fill="#64748b">    … the whole operation …</text>
+  <text xml:space="preserve" class="m" x="84" y="498" text-anchor="start" fill="#1b5e20">    COMMIT TRAN;</text>
+  <text xml:space="preserve" class="m" x="84" y="522" text-anchor="start" fill="#0f172a">END TRY</text>
+  <text xml:space="preserve" class="m" x="84" y="546" text-anchor="start" fill="#0f172a">BEGIN CATCH</text>
+  <text xml:space="preserve" class="m" x="84" y="570" text-anchor="start" fill="#b71c1c">    ROLLBACK TRAN;  THROW;</text>
+  <text xml:space="preserve" class="m" x="84" y="594" text-anchor="start" fill="#0f172a">END CATCH</text>
+  <rect x="600" y="230" width="440" height="272" rx="12" fill="#d4edda" stroke="#2e7d32" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f s" x="620" y="260" text-anchor="start" fill="#1b5e20">CALLER</text>
+  <rect x="922" y="242" width="100" height="26" rx="13" fill="#2e7d32"/>
+  <text xml:space="preserve" class="f s" x="972" y="261" text-anchor="middle" fill="#ffffff">OWNER</text>
+  <text xml:space="preserve" class="m" x="624" y="290" text-anchor="start" fill="#0f172a">BEGIN TRY</text>
+  <text xml:space="preserve" class="m" x="624" y="314" text-anchor="start" fill="#1b5e20">    BEGIN TRAN;</text>
+  <text xml:space="preserve" class="m" x="624" y="338" text-anchor="start" fill="#0f172a">    EXEC dbo.usp_ChangeBalance …;</text>
+  <text xml:space="preserve" class="m" x="624" y="362" text-anchor="start" fill="#0f172a">    EXEC dbo.usp_ChangeBalance …;</text>
+  <text xml:space="preserve" class="m" x="624" y="386" text-anchor="start" fill="#1b5e20">    COMMIT TRAN;</text>
+  <text xml:space="preserve" class="m" x="624" y="410" text-anchor="start" fill="#0f172a">END TRY</text>
+  <text xml:space="preserve" class="m" x="624" y="434" text-anchor="start" fill="#0f172a">BEGIN CATCH</text>
+  <text xml:space="preserve" class="m" x="624" y="458" text-anchor="start" fill="#b71c1c">    ROLLBACK TRAN;  THROW;</text>
+  <text xml:space="preserve" class="m" x="624" y="482" text-anchor="start" fill="#0f172a">END CATCH</text>
+  <path d="M820,502 L820,532" stroke="#64748b" stroke-width="3" fill="none" marker-end="url(#arS)"/>
+  <rect x="600" y="534" width="440" height="104" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f s" x="620" y="564" text-anchor="start" fill="#0f172a">PROCEDURES</text>
+  <text xml:space="preserve" class="f v" x="624" y="594" text-anchor="start" fill="#475569">no BEGIN, COMMIT or ROLLBACK</text>
+  <text xml:space="preserve" class="f v" x="624" y="618" text-anchor="start" fill="#475569">errors are reported with THROW</text>
+  <rect x="60" y="666" width="980" height="62" rx="12" fill="#f8d7da" stroke="#c62828" stroke-width="2" filter="url(#shadow)"/>
+  <text xml:space="preserve" class="f v" x="550" y="692" text-anchor="middle" fill="#b71c1c">Never both: the procedure's COMMIT confirms nothing (9.3),</text>
+  <text xml:space="preserve" class="f v" x="550" y="716" text-anchor="middle" fill="#b71c1c">and its ROLLBACK undoes the caller's work too (9.4).</text>
+</svg>

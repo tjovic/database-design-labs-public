@@ -1761,7 +1761,7 @@ This helper illustrates transaction ownership. It is a low-level building block:
 ## 9.3 Both manage it: the inner `COMMIT` confirms nothing
 
 > [!WARNING]
-> 9.3 and 9.4 show what **not** to do. The caller and the procedure both manage the same transaction, so you can see what goes wrong. Do not write code this way; 9.5 gives the rule to follow.
+> This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.5 gives the rule to follow.
 
 What happens when the caller starts a transaction and then calls `usp_TransferFunds` ([5.2](#52-create-the-procedure)), which starts its own? This is the transaction part of the procedure (an excerpt, not code to run):
 
@@ -1834,6 +1834,9 @@ sequenceDiagram
 Only the outermost `COMMIT` confirms anything, and any full `ROLLBACK` ends the whole transaction.
 
 ## 9.4 Both manage it: the inner `ROLLBACK` undoes the caller's work
+
+> [!WARNING]
+> This demo shows what **not** to do: the caller and the procedure both manage the same transaction. Do not write code this way; 9.5 gives the rule to follow.
 
 9.3 showed that the procedure's `COMMIT` confirms nothing inside the caller's transaction. Now the opposite: what happens when the procedure **fails** inside the caller's transaction? This time the `CATCH` branch of the excerpt in 9.3 runs. Its `ROLLBACK` is a full rollback, and a full rollback cannot stop at the procedure's own changes.
 

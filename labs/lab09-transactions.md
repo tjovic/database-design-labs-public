@@ -1886,6 +1886,8 @@ Step 3 is the case the `IF @@TRANCOUNT > 0` check from Section 3 exists for. Wit
 
 9.3 and 9.4 show what happens when the caller and the procedure both manage the same transaction: the procedure's `COMMIT` confirms nothing, and its `ROLLBACK` undoes the caller's work. The cure is a simple convention: **for each operation, exactly one side owns the transaction.**
 
+![If one procedure call performs the complete operation, the procedure owns the transaction: it runs BEGIN TRAN, COMMIT and, in CATCH, ROLLBACK and THROW, while the caller only calls it outside a transaction. If several calls form one operation, the caller owns the transaction: it runs BEGIN TRAN, the calls, COMMIT and, in CATCH, ROLLBACK and THROW, while the procedures have no transaction commands and report errors with THROW. Never both: the procedure's COMMIT confirms nothing and its ROLLBACK undoes the caller's work too.](../images/lab09/choose-one-owner.svg)
+
 | Owner | Use it when… | The owner… | The other side… |
 |---|---|---|---|
 | Procedure (9.1, Section 5) | One procedure performs the complete operation | Starts the transaction and commits or rolls it back | Calls the procedure outside a transaction |

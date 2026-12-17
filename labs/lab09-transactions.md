@@ -1675,7 +1675,7 @@ This is convenient when one call corresponds to the entire operation.
 
 An application or another procedure may need to combine several operations into one transaction.
 
-Here is a small helper procedure with no transaction commands:
+Here is a small helper procedure. Notice what it does **not** contain: no `BEGIN TRAN`, no `COMMIT`, no `ROLLBACK`. It performs one change and reports errors with `THROW`; the transaction is left to the caller.
 
 ```sql
 CREATE OR ALTER PROCEDURE dbo.usp_ChangeBalance
@@ -1683,6 +1683,8 @@ CREATE OR ALTER PROCEDURE dbo.usp_ChangeBalance
     @Change decimal(12, 2)
 AS
 BEGIN
+    -- No BEGIN TRAN, COMMIT or ROLLBACK: the caller owns the transaction.
+
     IF @Change IS NULL
         THROW 50020, 'Balance change is required.', 1;
 

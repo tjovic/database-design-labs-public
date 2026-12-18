@@ -309,6 +309,8 @@ Draw the chain of foreign keys first: `Customer → City → State`. The `DELETE
 
 Customers of a state are the customers whose `CityID` is in `(SELECT IDCity FROM City WHERE StateID = @IDState)`.
 
+To detect a state that does not exist, check `@@ROWCOUNT` right after the `DELETE` from `State` (Lab 9, Section 4.2).
+
 The caller uses the pattern from Exercise 3, but prints a message instead of rethrowing the error: `PRINT 'Success';` after `COMMIT`, and `PRINT 'Failure: ' + ERROR_MESSAGE();` after `ROLLBACK`.
 
 </details>
@@ -321,9 +323,6 @@ CREATE OR ALTER PROCEDURE dbo.usp_DeleteStateWithCities
     @IDState int
 AS
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM dbo.State WHERE IDState = @IDState)
-        THROW 50001, 'State does not exist.', 1;
-
     DELETE FROM dbo.Customer
     WHERE CityID IN
     (
@@ -337,6 +336,9 @@ BEGIN
 
     DELETE FROM dbo.State
     WHERE IDState = @IDState;
+
+    IF @@ROWCOUNT <> 1
+        THROW 50001, 'State does not exist.', 1;
 END;
 GO
 
@@ -406,6 +408,13 @@ DROP PROCEDURE dbo.usp_DeleteStateWithCities;
 ```
 
 Expected output: the first test prints `Success`. The second prints `Failure:` followed by the foreign key error on `FK_Invoice_Customer`: Croatia's customers have invoices, so they cannot be deleted. Because the caller rolls back the whole transaction, state `C` and its city are still there, even though the first call had already deleted them.
+
+**Why check `@@ROWCOUNT` instead of checking first?** A check before the deletes, `IF NOT EXISTS (SELECT 1 FROM dbo.State WHERE IDState = @IDState) THROW ...`, also works and is an accepted solution. Checking `@@ROWCOUNT` after the last `DELETE` is better for two reasons:
+
+- **The check and the change are one step.** With `IF NOT EXISTS`, the check and the `DELETE` are two separate statements. Between them, another session can still change the data, so the check may no longer be true when the `DELETE` runs. `@@ROWCOUNT` reports what the `DELETE` actually did.
+- **One query less.** The procedure does not read the `State` table only to find out what the `DELETE` will tell it anyway.
+
+For a state that does not exist, both versions end the same way: the procedure raises the error, and the caller's `CATCH` rolls back the whole operation.
 
 </details>
 

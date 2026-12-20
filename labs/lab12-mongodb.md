@@ -32,10 +32,11 @@ After completing this lab, you should be able to:
 - distinguish the `_id` field from a business key such as `IDCustomer`;
 - choose between an embedded document and a reference for a relationship, based on how the application reads and changes the data, and query embedded fields with dot notation;
 - connect to MongoDB from VS Code and run commands in a playground;
+- reach a collection whose name contains characters such as `-` with `db.getCollection()`;
 - insert documents with `insertOne` and `insertMany`, and explain why MongoDB accepts documents with different fields unless schema validation is set up;
 - read documents with `find` and `findOne`, using filters, comparison and logical operators, and projections, and explain why you cannot rely on which document `findOne` returns when several match;
 - explain why a wrong field name, letter case or data type returns no documents instead of an error;
-- update documents with `updateOne` / `updateMany`, add or change fields with `$set`, and read `matchedCount` and `modifiedCount`;
+- update documents with `updateOne` / `updateMany`, add or change fields with `$set`, remove them with `$unset`, and read `matchedCount` and `modifiedCount`;
 - delete documents with `deleteOne` / `deleteMany`, and drop a collection and a database;
 - build an aggregation pipeline with `$match` and `$group`, and compare it with `WHERE` and `GROUP BY`;
 - join two collections with `$lookup`, and explain the shape of its result;
@@ -253,7 +254,7 @@ The document now has **two** identifiers, and they are not the same thing:
 |---|---|---|
 | What it is | MongoDB's primary key | The business identifier from SQL Server |
 | Who sets it | MongoDB, when you do not | The application |
-| Unique? | Always — MongoDB guarantees it | Only if you create a unique index on it (Additional Reading J) |
+| Unique? | Always — MongoDB guarantees it | Only if you create a unique index on it (Additional Reading H) |
 
 To MongoDB, `IDCustomer` is just an ordinary field; it knows nothing about its meaning.
 
@@ -367,16 +368,55 @@ State
 
 `createCollection` is optional. Inserting a document into a collection that does not exist creates the collection automatically — Section 5 relies on this for `City` and `Customer`.
 
-## 4.5 Capped collections
+## 4.5 Collection names with special characters
+
+A collection name may contain characters such as `-`. Create one:
+
+```javascript
+use('AdventureWorksENG');
+db.createCollection('Customer-Archive');
+```
+
+So far, every collection was reached as `db.<name>`. Try the same here:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer-Archive.find({});
+```
+
+```text
+ReferenceError: Archive is not defined
+```
+
+The playground runs JavaScript, and JavaScript reads `db.Customer-Archive` as `db.Customer` **minus** a variable named `Archive`, which does not exist.
+
+`db.getCollection()` takes the name as text, so any valid name works:
+
+```javascript
+use('AdventureWorksENG');
+db.getCollection('Customer-Archive').find({});   // NEW
+```
+
+Result: an empty list `[]` — the collection exists but has no documents. Every method you will see in this lab works the same way after `getCollection(...)`. Remove the collection; the rest of the lab does not use it:
+
+```javascript
+use('AdventureWorksENG');
+db.getCollection('Customer-Archive').drop();
+```
+
+Result: `true`.
+
+## 4.6 Capped collections
 
 A **capped collection** has a fixed maximum size. When it is full, every new document overwrites the oldest one — like a ring buffer. Capped collections suit data where only the most recent entries matter, such as a log of the latest status changes. Documents in a capped collection cannot be deleted one by one, and an update must not make a document larger.
 
-## 4.6 Check your understanding
+## 4.7 Check your understanding
 
 1. How do you create a database in MongoDB?
 2. Is `db.createCollection()` required before inserting documents?
 3. Which of these names can a collection have: `Orders-2026`, `system.users`, `price$`?
 4. A capped collection is full. What happens when a new document is inserted?
+5. How do you read the documents of a collection named `Orders-2026`?
 
 <details>
 <summary>Show answers</summary>
@@ -385,6 +425,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 2. No. The first insert into a collection creates it.
 3. Only `Orders-2026`. The prefix `system.` is reserved for MongoDB's internal collections, and `$` is not allowed in a collection name.
 4. It overwrites the oldest document; the collection never grows beyond its maximum size.
+5. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
 
 </details>
 
@@ -884,7 +925,41 @@ db.Customer.updateMany(             // NEW
 
 Result: `matchedCount: 4`, `modifiedCount: 4` — Kim Abercrombie (now in Zagreb), Humberto Acevedo (Split), Pilar Ackerman (Osijek), and Margaret Smith (Pula). Ivan Horvat has no `CityID`, so `$in` does not match him.
 
-## 7.4 Forgetting $set
+## 7.4 Removing a field with $unset
+
+`$set` adds or changes fields; **`$unset`** removes them. Customer 1, Gustavo Achong, no longer wants his phone number stored:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.updateOne(
+    { IDCustomer: 1 },
+    { $unset: { PhoneNumber: '' } } // NEW: remove the field
+);
+```
+
+Result: `matchedCount: 1`, `modifiedCount: 1`. The value after the field name (`''`) is ignored — only the name matters.
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.findOne({ IDCustomer: 1 });
+```
+
+Result:
+
+```javascript
+{
+  _id: ObjectId('6650a1f2c3d4e5f6a7b8c911'),
+  IDCustomer: 1,
+  FirstName: 'Gustavo',
+  LastName: 'Achong',
+  Email: 'gustavo0@adventure-works.com',
+  CityID: 9
+}
+```
+
+The document is still there; only the field is gone. Compare this with `$set: { PhoneNumber: null }`, which keeps the field and stores `null` in it — the counterpart of `UPDATE ... SET PhoneNumber = NULL` in SQL. After `$unset`, Gustavo looks like Ivan Horvat: the field simply does not exist, and `{ PhoneNumber: { $exists: false } }` finds him.
+
+## 7.5 Forgetting $set
 
 The update document must contain update operators such as `$set`. Without one, `updateOne` stops with an error:
 
@@ -902,11 +977,12 @@ MongoInvalidArgumentError: Update document requires atomic operators
 
 The error protects you: a document without operators would mean "replace the whole document with `{ CityID: 2 }`", and Kim Abercrombie would lose her name and e-mail address.
 
-## 7.5 Check your understanding
+## 7.6 Check your understanding
 
 1. What do `matchedCount` and `modifiedCount` report, and when do they differ?
 2. A filter matches five documents. How many does `updateOne` change? And `updateMany`?
 3. What does `$set` do with a field the document does not have?
+4. What is the difference between `{ $unset: { Email: '' } }` and `{ $set: { Email: null } }`?
 
 <details>
 <summary>Show answers</summary>
@@ -914,6 +990,7 @@ The error protects you: a document without operators would mean "replace the who
 1. How many documents matched the filter and how many actually changed. They differ when a matched document already has the new values.
 2. `updateOne` changes one of them — which one is not defined; `updateMany` changes all five.
 3. It adds the field to the document.
+4. `$unset` removes the field from the document; `$set` with `null` keeps the field and stores `null` in it.
 
 </details>
 
@@ -1319,7 +1396,7 @@ flowchart LR
     A[(Customer)] --> B["$lookup<br/>add the city"] --> C["$unwind<br/>array → object"] --> D["$project<br/>choose fields"] --> E[result]
 ```
 
-This section uses one stage, `$lookup`. Section 12 adds the other two. MongoDB has further stages for combining data, such as `$graphLookup` (recursive joins) and `$facet` (several pipelines over the same input) — see Additional Reading N and O.
+This section uses one stage, `$lookup`. Section 12 adds the other two. MongoDB has further stages for combining data, such as `$graphLookup` (recursive joins) and `$facet` (several pipelines over the same input) — see Additional Reading L and M.
 
 ## 11.2 Demo: customers with their city
 
@@ -1648,7 +1725,7 @@ Result: 9 documents — eight customers with a `City` object, and Ivan Horvat wi
 
 `$merge` matches documents on `_id`. Each saved document kept the `_id` of its customer, so the second run finds every document already there and replaces it with the same content. The collection still holds 9 documents.
 
-`$merge` replaces and inserts only the documents that reach it — it never removes documents from the target. Additional Reading M shows what that means when the pipeline changes, and how `$out` replaces a whole collection instead.
+`$merge` replaces and inserts only the documents that reach it — it never removes documents from the target. Additional Reading K shows what that means when the pipeline changes, and how `$out` replaces a whole collection instead.
 
 ## 13.2 Check your understanding
 
@@ -1676,13 +1753,15 @@ Result: 9 documents — eight customers with a `City` object, and Ivan Horvat wi
 | `insertMany` without `[ ]` around the documents | Error — `insertMany` expects an array | Put the documents in an array |
 | Expecting a projection `{ FirstName: 1 }` to hide `_id` | `_id` is still returned | Add `_id: 0` |
 | Mixing `1` and `0` in one projection | Error: cannot do exclusion in inclusion projection | Either list the fields to include, or the fields to exclude (`_id` is the only exception) |
+| Deleting a document when only one field should go | The whole document is gone | Use `updateOne` with `$unset` |
+| Writing `db.Customer-Archive` for a name with `-` | Error — JavaScript reads `-` as a minus sign | Use `db.getCollection('Customer-Archive')` |
 | An update document without `$set` | Error: update document requires atomic operators | Wrap the changes in `{ $set: { ... } }` |
 | `findOne` / `updateOne` / `deleteOne` with a filter that matches several documents | One of the matches is returned, changed or deleted — which one is not defined | Filter on a unique field, or use `find` / `updateMany` / `deleteMany` |
 | A dotted field name without quotes (`City.Name: 'Milano'`) | JavaScript syntax error | Write `'City.Name'` |
 | Embedding shared data that changes, or a list that grows without limit | Many copies to update, or documents that keep growing | Use a reference |
 | Forgetting `$` in `$unwind: 'City'` | Error — `$unwind` needs a field path that starts with `$` | Write `'$City'` |
 | Expecting `$lookup` + `$unwind` to keep unmatched documents | Documents without a match disappear | Use `preserveNullAndEmptyArrays: true` |
-| Rerunning a `$merge` pipeline and expecting the target to equal the result | Old documents remain | Drop the target first, or use `$out` (Additional Reading M) |
+| Rerunning a `$merge` pipeline and expecting the target to equal the result | Old documents remain | Drop the target first, or use `$out` (Additional Reading K) |
 
 ## 14.2 MongoDB or SQL Server?
 
@@ -1723,7 +1802,7 @@ These are tendencies, not rules: both kinds of database offer indexes, transacti
 - **Collection, document, field, `_id`** are the MongoDB counterparts of table, row, column, primary key. MongoDB adds an `ObjectId` `_id` to every document that does not have one. Only `_id` is unique by default; a business key such as `IDCustomer` is an ordinary field.
 - **A flexible schema by default.** A document can have any fields unless schema validation is set up, and a wrong field name, letter case or data type returns no documents instead of an error.
 - **Design from the access patterns.** Embed what is read together and belongs to one parent; reference what is shared, changes on its own, or grows without limit. Dot notation reaches into embedded documents.
-- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on one matching document — which one is not defined unless the filter is unique.
+- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set` and `$unset`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on one matching document — which one is not defined unless the filter is unique.
 - **The aggregation pipeline** passes documents from stage to stage: `$match` is `WHERE`, `$group` is `GROUP BY` with `_id` as the grouping key and `$sum: 1` as `COUNT(*)`.
 - **`$lookup` joins like a `LEFT JOIN`** and returns the matches as an array.
 - **`$unwind` turns the array into an object** and drops documents with an empty array (`INNER JOIN`) — unless `preserveNullAndEmptyArrays: true` (`LEFT JOIN`).
@@ -1741,7 +1820,7 @@ Exercises for this lab are in [MongoDB Exercises](../exercises/lab12-mongodb.md)
 
 # Additional Reading
 
-The following topics extend the lab. Some exercises use Sections H, L and M and point to them. The code in Sections G–M runs on the data from Part C, in the order shown, after the end of the lab.
+The following topics extend the lab. Some exercises use Sections J and K and point to them. The code in Sections G–K runs on the data from Part C, in the order shown, after the end of the lab.
 
 ## A. Key-value databases
 
@@ -1999,105 +2078,7 @@ So "SQL = ACID, NoSQL = BASE" is too simple. Every Atlas cluster — the free on
 
 </details>
 
-## G. Collection names with special characters
-
-A collection name may contain characters such as `-`. Create one:
-
-```javascript
-use('AdventureWorksENG');
-db.createCollection('Customer-Archive');
-```
-
-So far, every collection was reached as `db.<name>`. Try the same here:
-
-```javascript
-use('AdventureWorksENG');
-db.Customer-Archive.find({});
-```
-
-```text
-ReferenceError: Archive is not defined
-```
-
-The playground runs JavaScript, and JavaScript reads `db.Customer-Archive` as `db.Customer` **minus** a variable named `Archive`, which does not exist.
-
-`db.getCollection()` takes the name as text, so any valid name works:
-
-```javascript
-use('AdventureWorksENG');
-db.getCollection('Customer-Archive').find({});   // NEW
-```
-
-Result: an empty list `[]` — the collection exists but has no documents. Every method you will see in this lab works the same way after `getCollection(...)`. Remove the collection; the rest of the lab does not use it:
-
-```javascript
-use('AdventureWorksENG');
-db.getCollection('Customer-Archive').drop();
-```
-
-Result: `true`.
-
-> **Common mistake:** writing `db.Customer-Archive` for a name with `-`. JavaScript reads the `-` as a minus sign; use `db.getCollection('Customer-Archive')`.
-
-### Check your understanding
-
-1. How do you read the documents of a collection named `Orders-2026`?
-
-<details>
-<summary>Show answers</summary>
-
-1. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
-
-</details>
-
-## H. Removing a field with $unset
-
-`$set` adds or changes fields; **`$unset`** removes them. Customer 1, Gustavo Achong, no longer wants his phone number stored:
-
-```javascript
-use('AdventureWorksENG');
-db.Customer.updateOne(
-    { IDCustomer: 1 },
-    { $unset: { PhoneNumber: '' } } // NEW: remove the field
-);
-```
-
-Result: `matchedCount: 1`, `modifiedCount: 1`. The value after the field name (`''`) is ignored — only the name matters.
-
-```javascript
-use('AdventureWorksENG');
-db.Customer.findOne({ IDCustomer: 1 });
-```
-
-Result:
-
-```javascript
-{
-  _id: ObjectId('6650a1f2c3d4e5f6a7b8c921'),
-  IDCustomer: 1,
-  FirstName: 'Gustavo',
-  LastName: 'Achong',
-  Email: 'gustavo0@adventure-works.com',
-  CityID: 9
-}
-```
-
-The document is still there; only the field is gone. Compare this with `$set: { PhoneNumber: null }`, which keeps the field and stores `null` in it — the counterpart of `UPDATE ... SET PhoneNumber = NULL` in SQL. After `$unset`, Gustavo looks like Ivan Horvat: the field simply does not exist, and `{ PhoneNumber: { $exists: false } }` finds him.
-
-> **Common mistake:** deleting the document when only one field should go. `deleteOne` removes the whole document; use `updateOne` with `$unset`.
-
-### Check your understanding
-
-1. What is the difference between `{ $unset: { Email: '' } }` and `{ $set: { Email: null } }`?
-
-<details>
-<summary>Show answers</summary>
-
-1. `$unset` removes the field from the document; `$set` with `null` keeps the field and stores `null` in it.
-
-</details>
-
-## I. Arrays
+## G. Arrays
 
 A field can hold an **array** — a list of values — as naturally as a number or a text. The shop asks its customers which sports they do, to recommend products. Gustavo names three, Carla one:
 
@@ -2178,7 +2159,7 @@ In a normalized relational database, the same information is a one-to-many relat
 
 </details>
 
-## J. `_id` and `IDCustomer`: a unique business key
+## H. `_id` and `IDCustomer`: a unique business key
 
 Gustavo Achong registers a second time, with a new e-mail address, and the application inserts him with his existing customer number.
 
@@ -2254,7 +2235,7 @@ The document is rejected, as it would be in SQL Server. `_id` gets such an index
 
 </details>
 
-## K. $lookup in the other direction: one city, many customers
+## I. $lookup in the other direction: one city, many customers
 
 `$lookup` works the same way from the other side. Start from `City` and collect its customers:
 
@@ -2287,7 +2268,7 @@ An array is the natural shape for a one-to-many relationship: one city document 
 
 </details>
 
-## L. Two $lookup stages: customer, city and state
+## J. Two $lookup stages: customer, city and state
 
 Stages can be repeated. After the first `$unwind`, `City` is an object, so a second `$lookup` can use `City.StateID` as its `localField`:
 
@@ -2363,7 +2344,7 @@ Each SQL `JOIN` became a `$lookup` + `$unwind` pair.
 
 </details>
 
-## M. $merge does not remove documents; $out replaces the collection
+## K. $merge does not remove documents; $out replaces the collection
 
 ### The trap: $merge does not remove documents
 
@@ -2458,19 +2439,19 @@ Like `$merge`, `$out` must be the last stage. The pipeline writes its result int
 
 </details>
 
-## N. $graphLookup
+## L. $graphLookup
 
 `$graphLookup` follows a reference **recursively** — from an employee to their manager, to the manager's manager, and so on — and collects the whole chain into an array. It is the counterpart of a recursive CTE in SQL Server.
 
-## O. $facet
+## M. $facet
 
 `$facet` runs several pipelines over the same input documents in one stage and returns all their results in one document — for example, a count per city and a count per state in a single query.
 
-## P. Schema validation
+## N. Schema validation
 
 A collection can be created with a `$jsonSchema` validator that lists required fields and their types; MongoDB then rejects documents that break the rules (Section 5.3). Validation can also be added to an existing collection, and set to only warn instead of reject.
 
-## Q. Multi-document transactions
+## O. Multi-document transactions
 
 A session can start a transaction, change documents in several collections, and commit or abort it — the counterpart of `BEGIN TRAN`, `COMMIT` and `ROLLBACK` from Lab 9. Transactions cost more than single-document writes, so a document design that keeps data changed together in one document needs them less often.
 

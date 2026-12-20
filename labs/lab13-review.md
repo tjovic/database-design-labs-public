@@ -605,7 +605,7 @@ What carries over between the two worlds — and what does not:
 | **`@@ROWCOUNT`** | Lab 0, Lab 7, Lab 9 | Read it immediately after the statement it describes; zero rows is not an error |
 | **Error handling grows up** | Lab 0 (`TRY/CATCH`), Lab 7 (return codes in `CATCH`), Lab 9 (`ROLLBACK`, `THROW`, `XACT_ABORT`) | An error ends the statement, not the procedure; a caught error must still reach the caller |
 | **`NULL` has several meanings** | Lab 0 (`CASE` without `ELSE`), Lab 2 (`NULL`-safe comparison of old and new values), Lab 7 (nullable foreign key), Lab 11 (rolled-away column), Lab 12 (missing field) | Ask what `NULL` means in *this* place before you filter or compare it |
-| **The database enforces only what it is told** | Lab 1 (`WITH CHECK OPTION`), Lab 7 (constraints vs. procedures), Lab 12 (no schema) | A rule that is not a constraint can be bypassed |
+| **The database enforces only what it is told** | Lab 1 (`WITH CHECK OPTION`), Lab 7 (constraints vs. procedures), Lab 12 (no schema validation by default) | A rule that is not a constraint can be bypassed |
 | **Check where the change happens** | Lab 9 (condition inside `UPDATE`), Lab 10 (lost update) | A separate check leaves a gap for another session |
 | **Pages decide the cost** | Labs 5, 6, 10 | Fewer pages read means less I/O and fewer locks |
 | **Reuse, don't repeat** | Lab 4 (one function used by a query, a procedure and a trigger), Lab 7 (the procedure calls the function), Section 1.2 | Put a query or a rule in one place and call it |

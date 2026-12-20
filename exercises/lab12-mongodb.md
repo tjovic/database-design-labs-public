@@ -68,7 +68,7 @@ db.Product.insertOne(
 );
 ```
 
-The document has no `Color` and no `SubcategoryID` field. MongoDB accepts it, because the collection has no schema.
+The document has no `Color` and no `SubcategoryID` field. MongoDB accepts it, because the collection has no schema validation.
 
 Expected result: `acknowledged: true` and the new `insertedId`. `Product` now has 13 documents.
 
@@ -448,7 +448,7 @@ Using `$lookup`, add to every product a field `Subcategory` with its subcategory
 <details>
 <summary>Hint</summary>
 
-`localField` is the field in `Product`, `foreignField` the field in `Subcategory` (Lab 12, Section 9.4).
+`localField` is the field in `Product`, `foreignField` the field in `Subcategory` (Lab 12, Section 11.2).
 
 </details>
 
@@ -482,7 +482,7 @@ Extend Exercise 15 so that the result shows only the product name and the name o
 <details>
 <summary>Hint</summary>
 
-Add `$unwind` and `$project`. A field inside the embedded document is written as `'Subcategory.Name'` (Lab 12, Section 10.3).
+Add `$unwind` and `$project`. A field inside the embedded document is written as `'Subcategory.Name'` (Lab 12, Section 12.3).
 
 </details>
 
@@ -607,7 +607,7 @@ For every product that has a subcategory, show the product name, the subcategory
 <details>
 <summary>Hint</summary>
 
-Join `Subcategory`, unwind it, then join `Category` using the field `Subcategory.CategoryID`, and unwind again (Lab 12, Section 10.4).
+Join `Subcategory`, unwind it, then join `Category` using the field `Subcategory.CategoryID`, and unwind again (Lab 12, Section 12.4).
 
 </details>
 
@@ -665,7 +665,7 @@ Expected result: 16 documents. Caps, jerseys and socks belong to `Clothes`; the 
 <details>
 <summary>Hint</summary>
 
-`$merge` matches on `_id`; it replaces and inserts, but does it ever delete? (Lab 12, Section 11.2.)
+`$merge` matches on `_id`; it replaces and inserts, but does it ever delete? (Lab 12, Section 13.2.)
 
 </details>
 

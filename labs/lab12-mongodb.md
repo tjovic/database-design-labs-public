@@ -4,14 +4,20 @@
 
 Every lab so far has used one kind of database: relational. Data lives in tables with a fixed schema, rows are connected through foreign keys, and SQL Server guards integrity — a wrong column name, a wrong data type or a missing parent row is rejected immediately.
 
-This lab looks at a different design. A **document database** stores each record as a self-describing document, does not require a schema, and leaves many of those checks to the application. You will work with **MongoDB**, the most widely used document database, and you will use the data you already know: the states, cities and customers of `AdventureWorksENG`.
+This lab looks at a different design. A **document database** stores each record as a self-describing document. By default it does not require a schema, so many of those checks are left to the application — unless you ask the database to do them. You will work with **MongoDB**, the most widely used document database, and you will use the data you already know: the states, cities and customers of `AdventureWorksENG`.
 
 - **Part A – From relational to document.** Why NoSQL databases exist, how BASE differs from ACID, and how tables, rows and foreign keys map to collections, documents and references.
-- **Part B – CRUD in MongoDB.** Insert, read, update and delete documents — and see what happens when no schema checks your work.
-- **Part C – Joining collections.** `$lookup`, `$unwind`, `$project`, and `$merge`: the MongoDB counterparts of `JOIN` and `SELECT ... INTO`.
+- **Part B – CRUD in MongoDB.** Insert, read, update and delete documents, see what happens when no schema checks your work, and design documents with embedded data and arrays.
+- **Part C – The aggregation pipeline.** `$match` and `$group`, then `$lookup`, `$unwind`, `$project`, `$merge` and `$out`: the MongoDB counterparts of `WHERE`, `GROUP BY`, `JOIN` and `SELECT ... INTO`.
+
+Parts marked **Optional** go beyond the core of the course; the rest of the lab does not depend on them.
 
 > [!IMPORTANT]
-> **Core idea:** A relational database checks the data against a schema; a document database accepts any document and leaves the structure to the application. Relationships still exist — as embedded documents or as references — but MongoDB does not enforce them. `$lookup` joins collections when you ask it to; nothing keeps the references consistent.
+> **Core idea:** A relational database checks the data against a schema; a document database has a **flexible schema** — by default it accepts documents of any shape and leaves the structure to the application. Relationships still exist — as embedded documents or as references — but MongoDB does not enforce references. `$lookup` joins collections when you ask it to; nothing keeps the references consistent.
+
+Keep one question in mind for the whole lab — we return to it at the end:
+
+> *If MongoDB supports indexes, transactions, filtering, grouping and joins, why would we choose it over SQL Server?*
 
 ---
 
@@ -22,19 +28,22 @@ After completing this lab, you should be able to:
 - explain the 3V (volume, velocity, variety) and why they push systems toward NoSQL databases;
 - name the four families of NoSQL databases, give an example of each, and say which kind of question each answers best;
 - explain vertical and horizontal scaling, and the difference between replication and sharding;
-- compare ACID and BASE, and decide when a relational or a document database is the better fit;
+- compare ACID and BASE, explain which guarantees MongoDB gives (atomic single-document writes, multi-document transactions, reads from the primary), and decide when a relational or a document database is the better fit;
 - map relational terms (database, table, row, column, primary key) to MongoDB terms (database, collection, document, field, `_id`);
-- choose between an embedded document and a reference for a relationship;
+- distinguish the `_id` field from a business key such as `IDCustomer`, and enforce uniqueness of a business key with a unique index;
+- choose between an embedded document and a reference for a relationship, based on how the application reads and changes the data;
+- query fields of embedded documents with dot notation, and store, find, add and remove array values with `$push` and `$pull`;
 - connect to MongoDB from VS Code and run commands in a playground;
 - reach a collection whose name contains characters such as `-` with `db.getCollection()`;
-- insert documents with `insertOne` and `insertMany`, and explain why MongoDB accepts documents with different fields;
-- read documents with `find` and `findOne`, using filters, comparison and logical operators, and projections;
+- insert documents with `insertOne` and `insertMany`, and explain why MongoDB accepts documents with different fields unless schema validation is set up;
+- read documents with `find` and `findOne`, using filters, comparison and logical operators, and projections, and explain why you cannot rely on which document `findOne` returns when several match;
 - explain why a wrong field name, letter case or data type returns no documents instead of an error;
 - update documents with `updateOne` / `updateMany`, add or change fields with `$set`, remove them with `$unset`, and read `matchedCount` and `modifiedCount`;
 - delete documents with `deleteOne` / `deleteMany`, and drop a collection and a database;
+- build an aggregation pipeline with `$match` and `$group`, and compare it with `WHERE` and `GROUP BY`;
 - join two collections with `$lookup`, and explain the shape of its result;
 - flatten the result with `$unwind`, and keep unmatched documents with `preserveNullAndEmptyArrays`;
-- save an aggregation result into a collection with `$merge`, and explain why rerunning it does not remove old documents.
+- save an aggregation result into a collection with `$merge`, explain why rerunning it does not remove old documents, and replace a whole collection with `$out`.
 
 ---
 
@@ -118,6 +127,9 @@ Variety is the property that matters most for this lab. If every record can have
 ![Four families of NoSQL databases: key-value, document, graph and column-oriented, each shown with AdventureWorksENG data and the question it answers best](../images/lab12/nosql-families.svg)
 
 The document family is the most widely used, because a document can hold data of almost any shape — the rest of this lab is about it. Sections 1.3–1.5 show the other three families, and Section 1.6 shows how they work together, with data you know from `AdventureWorksENG`. Their code is for reading only; this course does not install these databases.
+
+> [!TIP]
+> Sections 1.3–1.5 go deeper into the other three families. The table above and Section 1.6 are enough for the rest of the lab; read 1.3–1.5 for the details.
 
 ## 1.3 Key-value databases
 
@@ -271,13 +283,14 @@ Using several databases, each for the data it fits best, is called **polyglot pe
 ## 1.7 Relational or NoSQL?
 
 
-| Use a relational database when… | Use a NoSQL database when… |
+| A relational database is usually the better fit when… | A document database is usually the better fit when… |
 |---|---|
-| the data is structured and its shape is known | the data is unstructured or semi-structured, or its shape changes often |
-| data integrity is essential (money, stock, invoices) | availability and speed matter more than immediate consistency |
-| you need complex queries and joins in SQL | you need to store and read large amounts of data quickly and simply |
+| the data is structured and its shape is known | the data is semi-structured, or its shape changes often |
+| many entities are related to each other and are queried in many different combinations | the application mostly reads and writes one record together with its related data |
+| integrity rules must be enforced by the database (money, stock, invoices) | the data model should follow the objects of the application closely |
+| you need complex queries and joins in SQL | the data volume or the write load needs to be spread over many servers |
 
-There is no single solution for every need. Many systems use **both**: a relational database for orders and payments, and a document database for the product catalog or user activity.
+These are tendencies, not rules: both kinds of database offer indexes, transactions and joins, and both can scale. There is no single solution for every need. Many systems use **both**: a relational database for orders and payments, and a document database for the product catalog or user activity.
 
 ## 1.8 Check your understanding
 
@@ -315,7 +328,7 @@ In [Lab 9](lab09-transactions.md) you met the four promises of a relational tran
 | Property | Promise |
 |---|---|
 | **Atomicity** | All statements of the transaction succeed, or none do |
-| **Consistency** | After the transaction, the data satisfies all rules of the schema |
+| **Consistency** | After the transaction, the data satisfies all defined rules — the constraints and the business rules |
 | **Isolation** | Concurrent transactions do not see each other's unfinished work |
 | **Durability** | Committed data survives a crash |
 
@@ -330,7 +343,7 @@ A database server that becomes too slow — too many users, too much data — ca
 | **How** | A stronger server: more CPUs, more memory, faster disks | More servers that share the work |
 | **Advantage** | Simple: the application and the database do not change | Almost no upper limit; one failed server does not stop the system |
 | **Price** | There is a largest server you can buy, and the price grows faster than the power; one server is one point of failure | The data must be copied or split across the servers — and kept correct |
-| **Typical for** | Relational databases, including SQL Server in this course | NoSQL databases, including MongoDB |
+| **Typical for** | The usual first step for any database; relational databases such as SQL Server are often scaled this way | Built into many NoSQL databases, including MongoDB; relational databases can also scale out (read replicas, distributed SQL), usually with more effort |
 
 Horizontal scaling has two basic forms. Both are shown here with the customers of `AdventureWorksENG`:
 
@@ -339,7 +352,7 @@ Horizontal scaling has two basic forms. Both are shown here with the customers o
 - **Replication** keeps **copies** of the same data on several servers. In MongoDB, this is a *replica set*: one server (the *primary*) receives the writes and copies them to the others (*secondaries*). If the primary fails, a secondary takes over. Replication helps with **availability** and with many reads.
 - **Sharding** **splits** the data: each server (*shard*) holds part of the documents, chosen by a field such as `IDCustomer`. A query for customer 70 goes to server A only. Sharding helps when the data or the writes no longer fit on one server. The `config` database from Section 3.4 records which data lives on which shard.
 
-Large systems combine both: every shard is itself a replica set. SQL Server can also keep copies for reading, but it is usually scaled vertically.
+Large systems combine both: every shard is itself a replica set. A MongoDB server can also simply get a stronger machine, and SQL Server can also keep copies for reading — the two directions are not tied to one kind of database.
 
 Both forms raise the same question: what happens when one copy has received a write and another has not yet? The next section is the answer that many NoSQL databases give.
 
@@ -349,28 +362,42 @@ Many NoSQL databases describe themselves with a different acronym, **BASE**:
 
 | Property | Meaning |
 |---|---|
-| **Basically Available** | The database always answers a request — the answer may be "not found" or slightly out of date, but it is never "unavailable" |
+| **Basically Available** | The system tries to answer requests even when some servers fail or are out of step — the answer may be slightly out of date. This is a design goal, not a guarantee: a system that has lost too many servers is still unavailable |
 | **Soft state** | The data on a server can change even without new writes, because copies on other servers are still being synchronized |
 | **Eventual consistency** | When the writes stop, all copies eventually become the same |
 
-BASE makes sense for databases that keep **copies of the data on several servers** — the replicas from Section 2.2. The primary of a MongoDB replica set receives a write and copies it to the secondaries a moment later. A secondary that has just joined the set, or has lost its network connection for a while, still answers reads, but its data may be behind the others — it is in a *soft state* until it catches up.
+BASE makes sense for databases that keep **copies of the data on several servers** — the replicas from Section 2.2. The primary of a MongoDB replica set receives a write and copies it to the secondaries a moment later. Until a secondary catches up, its data is behind the primary — it is in a *soft state*.
 
-The trade-off: ACID prefers **consistency** (better to refuse a request than to return a wrong answer); BASE prefers **availability** (better to return a slightly old answer than none at all).
+The two acronyms describe two emphases: ACID stresses **consistency** (better to refuse a request than to return a wrong answer); BASE stresses **availability** (better to return a slightly old answer than none at all). They are not two boxes that every database falls into — MongoDB is a good example.
 
-## 2.4 Relational and document databases side by side
+## 2.4 Where does MongoDB stand?
+
+> [!NOTE]
+> **Optional.** This section goes beyond the core of the course. The rest of the lab does not depend on it.
+
+MongoDB offers ACID guarantees, and lets the application choose how strict some of them are:
+
+- **A write to one document is always atomic.** All changes to that document — including its embedded documents and arrays — are applied together or not at all.
+- **Multi-document transactions** are supported (since version 4.0): several documents and collections are changed with ACID guarantees, like `BEGIN TRAN` … `COMMIT` in [Lab 9](lab09-transactions.md).
+- **Reads go to the primary by default**, so a read sees the most recent write. An application can choose to read from a secondary, to spread the load — and then a read may return slightly out-of-date data.
+- **Consistency and durability are configurable.** A *write concern* tells MongoDB how many replica set members must confirm a write before it counts as done; a *read concern* tells it how committed the data it returns must be. The defaults are safe for most applications.
+
+So "SQL = ACID, NoSQL = BASE" is too simple. Every Atlas cluster — the free one included — is a replica set, and with the default settings, reads go to the primary and a write counts as done only after most members of the set have it.
+
+## 2.5 Relational and document databases side by side
 
 | | Relational database | Document database (MongoDB) |
 |---|---|---|
 | **Data model** | Tables with rows and columns | Collections with documents |
-| **Schema** | Strictly defined in advance | Flexible — each document can have different fields |
-| **Scaling** | Vertical (a more powerful server) | Horizontal (more servers) |
-| **ACID transactions** | Yes | Single-document writes are always atomic; MongoDB also supports multi-document transactions, but most document designs avoid needing them |
+| **Schema** | Strictly defined in advance | Flexible by default — each document can have different fields; optional schema validation |
+| **Scaling** | Most often vertical; horizontal is possible | Horizontal is built in (replica sets, sharding); vertical is possible |
+| **ACID transactions** | Yes | Yes — single-document writes are always atomic, and multi-document transactions are supported; many document designs need them rarely, because related data is embedded in one document |
 | **Joins** | Central to querying (`JOIN`) | Supported (`$lookup`), but often avoided by embedding related data |
 | **Indexes** | Yes | Yes |
 | **Language** | SQL (a standard) | No standard; each database has its own API (MongoDB Query API) |
 | **Mapping to application objects** | Needs mapping code or an ORM | A document maps directly to an object in the application code |
 
-## 2.5 Check your understanding
+## 2.6 Check your understanding
 
 1. Why does vertical scaling have an upper limit, and what is its risk besides the limit?
 2. A web shop has many more reads than writes, and must stay online when one server fails. Replication or sharding?
@@ -378,6 +405,7 @@ The trade-off: ACID prefers **consistency** (better to refuse a request than to 
 4. What does "eventual consistency" promise, and what does it not promise?
 5. Why does BASE only make sense when data is copied to several servers?
 6. Does MongoDB support transactions?
+7. An application reads from a secondary and sometimes shows an old e-mail address. Why — and what happens with MongoDB's default read settings?
 
 <details>
 <summary>Show answers</summary>
@@ -387,7 +415,8 @@ The trade-off: ACID prefers **consistency** (better to refuse a request than to 
 3. As soon as data is copied or split across servers, a write reaches the servers at different moments. The database must decide whether to wait until all copies agree (consistency) or to answer from the copy it has (availability).
 4. It promises that all copies of the data become the same once writes stop. It does not promise that every read returns the latest write.
 5. With one server there is only one copy, so there is nothing to be "eventually" consistent with. Soft state and eventual consistency describe copies that are temporarily different.
-6. Yes. A write to a single document is always atomic, and since version 4.0 MongoDB also supports multi-document ACID transactions. Most NoSQL databases do not.
+6. Yes. A write to a single document is always atomic, and since version 4.0 MongoDB also supports multi-document ACID transactions. Not every NoSQL database offers this.
+7. A secondary receives each write a moment after the primary, so it can be behind. By default, MongoDB reads from the primary, which always has the latest committed write.
 
 </details>
 
@@ -400,7 +429,7 @@ The trade-off: ACID prefers **consistency** (better to refuse a request than to 
 | Relational (SQL Server) | MongoDB | Note |
 |---|---|---|
 | Database | Database | Contains collections |
-| Table | **Collection** | A group of documents; no schema |
+| Table | **Collection** | A group of documents; no fixed schema by default |
 | Row | **Document** | An ordered set of fields with values |
 | Column | **Field** | Can differ from document to document |
 | Primary key | **`_id`** | Every document has one; MongoDB creates it if you do not |
@@ -430,7 +459,17 @@ And the same customer as a MongoDB document:
 
 A document is written in **JSON** notation — the same notation you used with `OPENJSON` and `FOR JSON` in [Lab 08](lab08-complex-parameters.md). MongoDB stores it in **BSON** (binary JSON), a binary form that also knows data types JSON does not have, such as dates and `ObjectId`.
 
-The `_id` field is the document's primary key. Its only requirement is that it is **unique** within the collection. If you insert a document without `_id`, MongoDB adds one of type **`ObjectId`** — a 12-byte value that is unique without a central counter, so several servers can generate them at the same time. `IDCustomer` is just an ordinary field here; MongoDB knows nothing about its meaning.
+The `_id` field is the document's primary key. Its only requirement is that it is **unique** within the collection. If you insert a document without `_id`, MongoDB adds one of type **`ObjectId`** — a 12-byte value that is unique without a central counter, so several servers can generate them at the same time.
+
+The document now has **two** identifiers, and they are not the same thing:
+
+| | `_id` | `IDCustomer` |
+|---|---|---|
+| What it is | MongoDB's primary key | The business identifier from SQL Server |
+| Who sets it | MongoDB, when you do not | The application |
+| Unique? | Always — MongoDB guarantees it | Only if you create a unique index on it (Section 9.2) |
+
+To MongoDB, `IDCustomer` is just an ordinary field; it knows nothing about its meaning.
 
 ## 3.3 Embedding or referencing
 
@@ -462,9 +501,11 @@ Customer                                Customer                    City
 | **Changing the related data** | Renaming a city means updating every customer in it | Renaming a city is one update |
 | **Good for** | Data that is read together and rarely changes on its own (an invoice and its items) | Data shared by many documents, or that changes on its own (a city shared by many customers) |
 
+Neither is always better. The deciding question is **how the application reads and changes the data** — its *access patterns*. Section 8 tries both designs on the same customer.
+
 Either way, keeping the data consistent is **your job**. MongoDB has no foreign keys: if `CityID` holds `99`, and there is no city 99, the document is still accepted.
 
-This lab uses **references**: `Customer.CityID` refers to `City.IDCity`, and `City.StateID` refers to `State.IDState` — exactly as in SQL Server. Part C joins them.
+Most of this lab uses **references**: `Customer.CityID` refers to `City.IDCity`, and `City.StateID` refers to `State.IDState` — exactly as in SQL Server. Part C joins them.
 
 ## 3.4 Naming rules and system databases
 
@@ -490,6 +531,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 2. What does MongoDB do when you insert a document without an `_id`?
 3. A customer document holds `CityID: 99`, and there is no city with `IDCity: 99`. What happens on insert?
 4. Invoice items are always read with their invoice and never change on their own. Embed or reference?
+5. Two customer documents both have `IDCustomer: 1`. Can both be inserted?
 
 <details>
 <summary>Show answers</summary>
@@ -498,6 +540,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 2. It adds an `_id` field of type `ObjectId`.
 3. Nothing — the document is inserted. MongoDB has no foreign keys and does not check references.
 4. Embed. The items are read together with the invoice, so one read returns everything, and nothing else refers to them.
+5. Yes, as long as there is no unique index on `IDCustomer`. Each document gets its own `_id`, and only `_id` must be unique.
 
 </details>
 
@@ -691,9 +734,11 @@ db.Customer.insertMany([
 
 These are the first eight customers of `AdventureWorksENG`, with the same IDs and values as in SQL Server.
 
-## 5.3 No schema: a document with different fields
+## 5.3 Flexible schema: a document with different fields
 
-A new customer registers on the website. We know the name and the e-mail address, but not yet the city or the phone number:
+A new customer registers on the website. We know the name and the e-mail address, but not yet the city or the phone number.
+
+**Predict:** the other eight customers all have `PhoneNumber` and `CityID`. Will MongoDB accept a customer without them?
 
 ```javascript
 use('AdventureWorksENG');
@@ -702,7 +747,7 @@ db.Customer.insertOne(
 );
 ```
 
-The insert succeeds. In SQL Server, the same row would have `NULL` in `PhoneNumber` and `CityID`; in MongoDB, the document simply **does not have** these fields. Documents in one collection do not need to have the same fields — the collection has no schema to compare them against.
+The insert succeeds. In SQL Server, the same row would have `NULL` in `PhoneNumber` and `CityID`; in MongoDB, the document simply **does not have** these fields. Documents in one collection do not need to have the same fields — by default, the collection has no schema to compare them against.
 
 The same freedom has a cost. MongoDB also accepts this document without complaint:
 
@@ -710,10 +755,13 @@ The same freedom has a cost. MongoDB also accepts this document without complain
 { IDCustomer: 19979, Firstname: 'Ana', Lastname: 'Anić', CityID: '1' }
 ```
 
-`Firstname` instead of `FirstName`, and `CityID` as the text `'1'` instead of the number `1`. In SQL Server, the table definition would catch both: `Firstname` resolves to the existing column `FirstName` (the `AdventureWorksENG` collation ignores letter case), and `'1'` is converted to the column's type, `int`. MongoDB has no definition to consult — it stores a new field `Firstname` and the text `'1'`. Section 6.6 shows what happens when you try to find such a customer later. (Do not insert this document — the rest of the lab assumes it is not there.)
+`Firstname` instead of `FirstName`, and `CityID` as the text `'1'` instead of the number `1`. In SQL Server, the table definition would catch both: `Firstname` resolves to the existing column `FirstName` (the `AdventureWorksENG` collation ignores letter case), and `'1'` is converted to the column's type, `int`. Our collection has no definition to consult — MongoDB stores a new field `Firstname` and the text `'1'`. Section 6.6 shows what happens when you try to find such a customer later. (Do not insert this document — the rest of the lab assumes it is not there.)
 
 > [!WARNING]
-> No schema does not mean no structure. The structure moves from the database into the application: every program that writes to the collection must use the same field names and data types.
+> A flexible schema does not mean no structure. Without rules in the database, the structure moves into the application: every program that writes to the collection must use the same field names and data types.
+
+> [!NOTE]
+> MongoDB **can** check the structure when you ask it to. A collection can have **schema validation** rules, written as a `$jsonSchema` document — for example, "`FirstName` is required and must be a string" or "`CityID` must be a number". MongoDB then rejects (or reports) documents that break the rules, much like a table definition and a `CHECK` constraint. Validation is optional and off by default; this lab does not set it up, so every document is accepted.
 
 ## 5.4 Check your understanding
 
@@ -726,7 +774,7 @@ The same freedom has a cost. MongoDB also accepts this document without complain
 
 1. `insertOne` takes one document `{ ... }`; `insertMany` takes an array of documents `[ { ... }, { ... } ]`.
 2. A row with `NULL` in `CityID` (and in `PhoneNumber`).
-3. The collection has no schema, so MongoDB has nothing to compare the field names against. `Firstname` is simply a different field.
+3. The collection has no schema validation, so MongoDB has nothing to compare the field names against. `Firstname` is simply a different field.
 
 </details>
 
@@ -770,6 +818,8 @@ Result (first 2 of 9 documents):
 ```
 
 All nine customers come back, including Ivan Horvat with his four fields.
+
+The order you see is not a promise. Without a sort (Section 6.7), MongoDB returns documents in whatever order is convenient — just as SQL Server does for a `SELECT` without `ORDER BY`. The results in this lab show the order you will most likely see on a new collection.
 
 ## 6.2 Filtering on field values
 
@@ -848,14 +898,17 @@ Result: one document — Ivan Horvat, customer 19978.
 
 ## 6.4 findOne
 
-`findOne` returns **one** document — the first one that matches — instead of a list:
+`findOne` returns **one** document instead of a list. Two customers are named Adams.
+
+**Predict:** which of them does `findOne` return?
+
 
 ```javascript
 use('AdventureWorksENG');
 db.Customer.findOne({ LastName: 'Adams' });           // NEW
 ```
 
-Result:
+One possible result:
 
 ```javascript
 {
@@ -869,7 +922,9 @@ Result:
 }
 ```
 
-Two customers are named Adams; `findOne` returns the first one in the collection's natural order — here, the order of insertion. When no document matches, `findOne` returns `null`.
+On a small new collection you will usually get Frances, but **nothing guarantees it**. When several documents match, `findOne` returns whichever one MongoDB finds first, and that can change — after updates, with an index, on another server. It is the same as `SELECT TOP 1 * FROM Customer WHERE LastName = 'Adams'` without `ORDER BY` in SQL Server: you get *a* matching row, but you must not rely on which one.
+
+To get one particular document, filter on a field that identifies it uniquely (`{ IDCustomer: 6 }`), or sort first (Section 6.7). When no document matches, `findOne` returns `null`.
 
 ## 6.5 Projection: choosing the fields
 
@@ -930,7 +985,10 @@ MongoServerError: Cannot do exclusion on field Email in inclusion projection
 
 ## 6.6 Case and data types: no error, no documents
 
-Section 5.3 warned that MongoDB does not check field names or types on insert. It does not check them in a query either. Each of these three queries looks for the Adams family or the Milano customers, and each one returns **no documents and no error**:
+Section 5.3 warned that MongoDB does not check field names or types on insert. Each of these three queries looks for the Adams family or the Milano customers.
+
+**Predict:** in SQL Server, a wrong column name is an error. What does MongoDB do?
+
 
 ```javascript
 use('AdventureWorksENG');
@@ -947,7 +1005,7 @@ use('AdventureWorksENG');
 db.Customer.find({ CityID: '9' });            // the text '9' instead of the number 9
 ```
 
-Result of all three: an empty list `[]`.
+Result of all three: an empty list `[]` — **no documents and no error**.
 
 Compare this with SQL Server. In `AdventureWorksENG`, all three versions work: `WHERE Lastname = 'adams'` finds the Adams customers (the collation `Croatian_CI_AS` ignores letter case in column names and values), and `WHERE CityID = '9'` converts the text to a number. A column name that really does not exist is a compile error. MongoDB compares field names, text and types **exactly**: `Lastname` is a different field (which no document has), `'adams'` is a different string, and the string `'9'` is not equal to the number `9`.
 
@@ -996,7 +1054,7 @@ Result:
 <summary>Show answers</summary>
 
 1. The filter (`WHERE`) and the projection (the column list in `SELECT`).
-2. `find` returns a cursor over all matching documents; `findOne` returns only the first matching document, or `null` if none matches.
+2. `find` returns a cursor over all matching documents; `findOne` returns one matching document, or `null` if none matches. When several match, which one it returns is not defined.
 3. `_id` is always included unless the projection excludes it with `_id: 0`.
 4. The eight customers that have a `CityID` field — everyone except Ivan Horvat.
 5. Field names are case-sensitive. No document has a field called `cityID`, so no document matches — and MongoDB reports no error.
@@ -1036,9 +1094,12 @@ Result:
 
 Run the same block again. The result now shows `matchedCount: 1` and `modifiedCount: 0`: the document still matches, but its `CityID` is already `1`, so there is nothing to change.
 
-## 7.2 updateOne changes only the first match
+## 7.2 updateOne changes only one match
 
-Two customers are named Adams. A filter on the last name matches both, but `updateOne` changes only the first one:
+Two customers are named Adams, and the filter below matches both.
+
+**Predict:** how many documents does `updateOne` change — and which one?
+
 
 ```javascript
 use('AdventureWorksENG');
@@ -1048,14 +1109,14 @@ db.Customer.updateOne(
 );
 ```
 
-Result: `matchedCount: 1`, `modifiedCount: 1`. Look at both customers:
+Result: `matchedCount: 1`, `modifiedCount: 1`. `updateOne` stops after the first document it finds. Look at both customers:
 
 ```javascript
 use('AdventureWorksENG');
 db.Customer.find({ LastName: 'Adams' }, { _id: 0, FirstName: 1, LastName: 1, Newsletter: 1 });
 ```
 
-Result:
+One possible result:
 
 ```javascript
 [
@@ -1066,10 +1127,10 @@ Result:
 
 Two things are new here:
 
-- `updateOne` stopped at the first match — Frances. Carla was not changed.
-- `$set` on a field that does not exist **adds** the field. Frances now has a `Newsletter` field; Carla does not. There was no `ALTER TABLE`.
+- `updateOne` changed **one** of the two — here, Frances. As with `findOne` (Section 6.4), you cannot rely on which one; on another run it could be Carla. It is like `UPDATE TOP (1)` in SQL Server, which also changes an arbitrary matching row.
+- `$set` on a field that does not exist **adds** the field. One customer now has a `Newsletter` field; the other does not. There was no `ALTER TABLE`.
 
-To change exactly one document, filter on a field that identifies it uniquely, such as `IDCustomer`.
+To change exactly one particular document, filter on a field that identifies it uniquely, such as `IDCustomer`. (The rest of the lab works whichever Adams got the field.)
 
 ## 7.3 updateMany
 
@@ -1148,7 +1209,7 @@ The error protects you: a document without operators would mean "replace the who
 <summary>Show answers</summary>
 
 1. How many documents matched the filter and how many actually changed. They differ when a matched document already has the new values.
-2. `updateOne` changes one (the first match); `updateMany` changes all five.
+2. `updateOne` changes one of them — which one is not defined; `updateMany` changes all five.
 3. It adds the field to the document.
 4. `$unset` removes the field from the document; `$set` with `null` keeps the field and stores `null` in it.
 
@@ -1156,15 +1217,233 @@ The error protects you: a document without operators would mean "replace the who
 
 ---
 
-# Section 8 – Deleting Documents
+# Section 8 – Designing Documents: Embedding and Arrays
 
-## 8.1 deleteOne and deleteMany
+> [!NOTE]
+> **Optional.** This section goes beyond the core of the course. The rest of the lab does not depend on it.
 
-`deleteOne` deletes the first document that matches the filter:
+So far, `Customer` has looked like a table: one document per row, with `CityID` as a reference. That is a good bridge from SQL Server — but it is not the only way, and often not the best way, to model data in MongoDB. This section tries the other way.
+
+## 8.1 The question
+
+The customer page of the web shop shows a customer together with their city and country, and it is opened thousands of times a day. Look at Gustavo Achong as he is stored now:
 
 ```javascript
 use('AdventureWorksENG');
-db.Customer.deleteOne({ LastName: 'Adams' });     // NEW
+db.Customer.findOne({ IDCustomer: 1 }, { _id: 0, FirstName: 1, LastName: 1, CityID: 1 });
+```
+
+Result:
+
+```javascript
+{ FirstName: 'Gustavo', LastName: 'Achong', CityID: 9 }
+```
+
+The document says only "city 9". To show *Milano, Italy*, the application needs two more reads — the city and the state — or a pipeline with two `$lookup` stages (Section 12.4). Every page view pays for that.
+
+## 8.2 An embedded design
+
+Store the customers with the city — and its state — **inside** the customer document. A separate collection, `CustomerProfile`, keeps `Customer` unchanged for the rest of the lab:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.insertMany([
+    { IDCustomer: 1, FirstName: 'Gustavo',   LastName: 'Achong', City: { Name: 'Milano', State: { Name: 'Italy' } } },    // NEW: embedded documents
+    { IDCustomer: 2, FirstName: 'Catherine', LastName: 'Abel',   City: { Name: 'Venice', State: { Name: 'Italy' } } },
+    { IDCustomer: 6, FirstName: 'Frances',   LastName: 'Adams',  City: { Name: 'Milano', State: { Name: 'Italy' } } },
+    { IDCustomer: 8, FirstName: 'Carla',     LastName: 'Adams',  City: { Name: 'Berlin', State: { Name: 'Germany' } } }
+]);
+```
+
+`City` is a document inside the customer, and `State` is a document inside the city. Read Gustavo again:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.findOne({ IDCustomer: 1 }, { _id: 0 });
+```
+
+Result:
+
+```javascript
+{
+  IDCustomer: 1,
+  FirstName: 'Gustavo',
+  LastName: 'Achong',
+  City: { Name: 'Milano', State: { Name: 'Italy' } }
+}
+```
+
+One read returns everything the customer page needs — no second read, no join.
+
+## 8.3 Dot notation: querying embedded fields
+
+*Which customers live in Italy?* A field inside an embedded document is named with a **dot**, from the outside in — `City.State.Name` — and the name must be in quotes:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.find(
+    { 'City.State.Name': 'Italy' },                          // NEW: dot notation
+    { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 }
+);
+```
+
+Result:
+
+```javascript
+[
+  { FirstName: 'Gustavo',   LastName: 'Achong', City: { Name: 'Milano' } },
+  { FirstName: 'Catherine', LastName: 'Abel',   City: { Name: 'Venice' } },
+  { FirstName: 'Frances',   LastName: 'Adams',  City: { Name: 'Milano' } }
+]
+```
+
+Without the quotes, `City.State.Name: 'Italy'` is a JavaScript syntax error. In the reference design, the same question needs the `City` and `State` collections.
+
+## 8.4 The other side: a city changes its name
+
+The shop decides to use the English name of Milano: *Milan*.
+
+**Predict:** how many documents must change in the reference design, and how many in the embedded design?
+
+In the reference design, the name is stored once. One update of one document would be enough (do not run it — the rest of the lab uses *Milano*):
+
+```javascript
+db.City.updateOne({ IDCity: 9 }, { $set: { Name: 'Milan' } });
+```
+
+In the embedded design, every customer from Milano carries a copy of the name:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.updateMany(
+    { 'City.Name': 'Milano' },
+    { $set: { 'City.Name': 'Milan' } }        // NEW: $set on an embedded field
+);
+```
+
+Result: `matchedCount: 2`, `modifiedCount: 2` — Gustavo Achong and Frances Adams.
+
+Here only two documents change. In the full `AdventureWorksENG`, a city can have hundreds of customers, and every copy must be found and updated. A program that updates only some of them leaves the data contradicting itself. Each document is updated atomically, but `updateMany` as a whole is not: if it stops halfway, some customers say *Milan* and others *Milano* — unless the update runs in a multi-document transaction (Section 2.4).
+
+## 8.5 Choosing the design
+
+| | Embedding | Referencing |
+|---|---|---|
+| **Data duplication** | The city is copied into every customer | The city is stored once |
+| **Reading data together** | One read, no join | Several reads or a `$lookup` |
+| **Changing shared data** | Every copy must be updated | One update |
+| **Consistency** | Copies can drift apart if one is missed | One copy; but nothing checks that a reference points to an existing document |
+| **Atomicity** | The customer with its city is one document, so any change to it is atomic | A change to several documents is atomic only in a multi-document transaction |
+| **Fits when** | Data is read together, belongs to one parent, and rarely changes on its own | Data is shared by many documents, changes on its own, or grows without limit |
+
+Neither design is always better. A document database is designed from the **access patterns** of the application — the questions it asks most often:
+
+- Which data does the application read together? Data read together is a candidate for embedding.
+- How often does each part change, and is it shared? Shared data that changes is a candidate for a reference.
+- Can the related data grow without limit? A document has a maximum size of 16 MB, so all invoices of a customer over many years belong in their own collection, not in an array inside the customer.
+
+Designs often combine both: the customer embeds the city **name**, which the customer page needs, and also keeps `CityID` as a reference to the full city document. A relational design starts from the data and normalizes it; a document design starts from the questions.
+
+## 8.6 Arrays
+
+A field can hold an **array** — a list of values — as naturally as a number or a text. The shop asks its customers which sports they do, to recommend products. Gustavo names three, Carla one:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.updateOne(
+    { IDCustomer: 1 },
+    { $set: { Interests: ['Cycling', 'Running', 'Swimming'] } }     // NEW: an array value
+);
+db.CustomerProfile.updateOne(
+    { IDCustomer: 8 },
+    { $set: { Interests: ['Cycling'] } }
+);
+```
+
+Result (of the last statement): `matchedCount: 1`, `modifiedCount: 1`.
+
+Who cycles? **Predict:** `Interests` holds an array, and the filter compares it with one text. Does it find Gustavo?
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.find(
+    { Interests: 'Cycling' },                                   // NEW: a value inside an array
+    { _id: 0, FirstName: 1, Interests: 1 }
+);
+```
+
+Result:
+
+```javascript
+[
+  { FirstName: 'Gustavo', Interests: [ 'Cycling', 'Running', 'Swimming' ] },
+  { FirstName: 'Carla', Interests: [ 'Cycling' ] }
+]
+```
+
+A filter on an array field matches when **any element** of the array equals the value.
+
+`$push` adds an element to the end of an array:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.updateOne(
+    { IDCustomer: 1 },
+    { $push: { Interests: 'Hiking' } }      // NEW: add an element
+);
+```
+
+`$pull` removes every element equal to the value:
+
+```javascript
+use('AdventureWorksENG');
+db.CustomerProfile.updateOne(
+    { IDCustomer: 1 },
+    { $pull: { Interests: 'Running' } }     // NEW: remove an element
+);
+db.CustomerProfile.findOne({ IDCustomer: 1 }, { _id: 0, FirstName: 1, Interests: 1 });
+```
+
+Result:
+
+```javascript
+{ FirstName: 'Gustavo', Interests: [ 'Cycling', 'Swimming', 'Hiking' ] }
+```
+
+In a normalized relational database, the same information is a one-to-many relationship: a separate table such as `CustomerInterest (CustomerID, Interest)`, one row per interest, with a foreign key to `Customer`. Reading a customer with their interests needs a `JOIN`, and adding an interest is an `INSERT` into the second table. In MongoDB, the list lives inside the customer — which is exactly the embedding decision from Section 8.5, applied to a list.
+
+## 8.7 Check your understanding
+
+1. Why does the customer page need only one read in the embedded design?
+2. Write a filter that finds the `CustomerProfile` documents of customers in Germany. Why must the field name be in quotes?
+3. A city is renamed. Why is this a bigger change in the embedded design, and what can go wrong?
+4. Every customer has thousands of invoices over the years. Embed the invoices in the customer document, or keep them in their own collection?
+5. What does the filter `{ Interests: 'Running' }` match?
+6. How would customer interests be stored in SQL Server?
+
+<details>
+<summary>Show answers</summary>
+
+1. The city and the state are stored inside the customer document, so the document already holds everything the page shows.
+2. `{ 'City.State.Name': 'Germany' }`. Without quotes, JavaScript reads the dots as property access and reports a syntax error.
+3. The city name is copied into every customer of that city, so every copy must be updated. If one is missed — or `updateMany` stops halfway — the copies contradict each other.
+4. Their own collection, with a reference to the customer. The invoices grow without limit (a document is limited to 16 MB), and they are often read on their own.
+5. Every document whose `Interests` array contains the value `'Running'`.
+6. In a separate table with one row per customer and interest, and a foreign key to `Customer`.
+
+</details>
+
+---
+
+# Section 9 – Deleting Documents
+
+## 9.1 deleteOne and deleteMany
+
+`deleteOne` deletes one document. Like `updateOne` (Section 7.2), it takes the first document it finds, so give it a filter that matches exactly one — here, customer 6, Frances Adams:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.deleteOne({ IDCustomer: 6 });         // NEW
 ```
 
 Result:
@@ -1173,7 +1452,7 @@ Result:
 { acknowledged: true, deletedCount: 1 }
 ```
 
-The first Adams in natural order is Frances, so Frances is deleted and Carla stays.
+Frances is deleted; Carla Adams stays.
 
 `deleteMany` deletes every matching document. Remove all newsletter subscribers:
 
@@ -1199,9 +1478,71 @@ db.Customer.find({}, { _id: 0, FirstName: 1, LastName: 1 });
 > [!WARNING]
 > `db.Customer.deleteMany({})` — an empty filter — deletes **every** document, just like `DELETE FROM Customer` without a `WHERE`. The collection itself remains.
 
-## 8.2 Dropping a collection and a database
+## 9.2 `_id` and `IDCustomer`: a unique business key
 
-`drop` removes the whole collection — the counterpart of `DROP TABLE`:
+> [!NOTE]
+> **Optional.** This section goes beyond the core of the course. The rest of the lab does not depend on it.
+
+Gustavo Achong registers a second time, with a new e-mail address, and the application inserts him with his existing customer number.
+
+**Predict:** a customer with `IDCustomer: 1` already exists. Will MongoDB accept the document?
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.insertOne(
+    { IDCustomer: 1, FirstName: 'Gustavo', LastName: 'Achong', Email: 'gustavo.achong@example.com' }
+);
+```
+
+Result: `acknowledged: true` and a new `insertedId`. Count the documents with this customer number:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.countDocuments({ IDCustomer: 1 });    // NEW: SELECT COUNT(*) ... WHERE IDCustomer = 1
+```
+
+Result: `2`.
+
+The two documents have different `_id` values, so MongoDB sees nothing wrong — only `_id` must be unique (Section 3.2). In SQL Server, `IDCustomer` is the primary key, and the second insert would fail.
+
+The MongoDB counterpart is a **unique index** — the same idea as the unique indexes in [Lab 6](lab06-indexes.md): the index does not accept a second entry with the same key. A unique index cannot be created while the collection still holds two equal keys — the attempt fails with a duplicate key error. So delete the duplicate first; the filter on both fields matches exactly one document:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.deleteOne({ IDCustomer: 1, Email: 'gustavo.achong@example.com' });
+```
+
+Result: `deletedCount: 1`. Now create the index:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.createIndex(            // NEW: create an index
+    { IDCustomer: 1 },              // the indexed field, in ascending order
+    { unique: true }                // NEW: no two documents may have the same IDCustomer
+);
+```
+
+Result: `IDCustomer_1` — the name MongoDB gave the index. Try the duplicate again:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.insertOne(
+    { IDCustomer: 1, FirstName: 'Gustavo', LastName: 'Achong', Email: 'gustavo.achong@example.com' }
+);
+```
+
+```text
+MongoServerError: E11000 duplicate key error collection: AdventureWorksENG.Customer index: IDCustomer_1 dup key: { IDCustomer: 1 }
+```
+
+The document is rejected, as it would be in SQL Server. `_id` gets such an index automatically; every other uniqueness rule is one you create yourself.
+
+> [!NOTE]
+> The index belongs to the collection. Section 9.3 drops the collection, and the index with it; the data reloaded in Part C has no unique index. In a real application, you create the index once, together with the collection.
+
+## 9.3 Dropping a collection and a database
+
+`drop` removes the whole collection, with its indexes — the counterpart of `DROP TABLE`:
 
 ```javascript
 use('AdventureWorksENG');
@@ -1210,7 +1551,7 @@ db.Customer.drop();                               // NEW
 
 Result: `true`.
 
-`dropDatabase` removes the database that `use` chose, with all its collections — the counterpart of `DROP DATABASE`:
+`dropDatabase` removes the database that `use` chose, with all its collections — including `CustomerProfile`, if you ran Section 8 — the counterpart of `DROP DATABASE`:
 
 ```javascript
 use('AdventureWorksENG');
@@ -1225,26 +1566,30 @@ Result:
 
 There is no confirmation and no undo. Make sure `use` chose the right database.
 
-## 8.3 Check your understanding
+## 9.4 Check your understanding
 
 1. A filter matches three documents. How many does `deleteOne` delete?
 2. What is the difference between `db.Customer.deleteMany({})` and `db.Customer.drop()`?
+3. *(Section 9.2)* Why could two documents with `IDCustomer: 1` be inserted, and what prevents it?
+4. *(Section 9.2)* Why did the duplicate have to be deleted before the unique index was created?
 
 <details>
 <summary>Show answers</summary>
 
-1. One — the first match.
+1. One of them. Which one is not defined, so use a filter that matches exactly one document.
 2. `deleteMany({})` deletes all documents but keeps the (empty) collection; `drop()` removes the collection itself.
+3. Only `_id` is unique by default, and the two documents had different `_id` values. A unique index on `IDCustomer` rejects the second one.
+4. A unique index cannot be built while two documents have the same key — the build fails with a duplicate key error.
 
 </details>
 
 ---
 
-# 🟨 Part C – Joining Collections
+# 🟨 Part C – The Aggregation Pipeline
 
-# Section 9 – $lookup: Joining Two Collections
+# Section 10 – The Aggregation Pipeline: $match and $group
 
-## 9.1 Reload the data
+## 10.1 Reload the data
 
 Part B ended by dropping the database. This block recreates it with all three collections and Ivan Horvat, the customer without a city:
 
@@ -1283,9 +1628,121 @@ db.Customer.insertMany([
 ]);
 ```
 
-Kim Abercrombie is back in Pula (`CityID: 3`), as in `AdventureWorksENG`.
+Kim Abercrombie is back in Pula (`CityID: 3`), as in `AdventureWorksENG`, and all eight customers are back — with Frances Adams and without the newsletter fields.
 
-## 9.2 The question
+## 10.2 The aggregation pipeline
+
+`find` reads one collection and returns its documents as they are. To group, join or reshape documents, MongoDB has the **aggregation pipeline**. `aggregate` takes an array of **stages**. Each stage receives the documents from the previous stage, transforms them, and passes the result on — like the logical processing order of a `SELECT` (`FROM` → `WHERE` → `GROUP BY` → `SELECT`), except that you write the stages in the order they run:
+
+```mermaid
+flowchart LR
+    A[(Customer)] --> B["stage 1"] --> C["stage 2"] --> D["…"] --> E[result]
+```
+
+Section 10.3 builds a pipeline that groups; Sections 11–13 build pipelines that join collections and save the result.
+
+## 10.3 Grouping: $match and $group
+
+> [!NOTE]
+> **Optional.** This section goes beyond the core of the course. The rest of the lab does not depend on it.
+
+*How many customers live in each city?* In [Lab 11](lab11-grouping-and-window-functions.md), you would write:
+
+```sql
+SELECT CityID, COUNT(*) AS CustomerCount
+FROM Customer
+WHERE CityID IS NOT NULL
+GROUP BY CityID;
+```
+
+`find` can filter, but it cannot group. The pipeline needs two stages:
+
+```mermaid
+flowchart LR
+    A[(Customer)] --> B["$match<br/>like WHERE"] --> C["$group<br/>like GROUP BY"] --> D[result]
+```
+
+### $match: filtering in the pipeline
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.aggregate([             // NEW: aggregation pipeline
+    {
+        $match: { CityID: { $ne: null } }   // NEW: WHERE CityID IS NOT NULL
+    }
+]);
+```
+
+Result: 8 documents — every customer except Ivan Horvat.
+
+`$match` takes the same filter as `find` (Section 6). `{ $ne: null }` matches the documents in which the field exists and is not `null` — the counterpart of `IS NOT NULL`, whether the value is missing or stored as `null`.
+
+### $group: grouping and counting
+
+Add a second stage. It receives the eight documents from `$match`:
+
+```javascript
+use('AdventureWorksENG');
+db.Customer.aggregate([
+    {
+        $match: { CityID: { $ne: null } }
+    },
+    {
+        $group: {                       // NEW
+            _id: '$CityID',             // the grouping key: GROUP BY CityID
+            CustomerCount: { $sum: 1 }  // COUNT(*): add 1 for every document
+        }
+    }
+]);
+```
+
+Result — six groups, in any order (`$group` does not sort, just as `GROUP BY` does not):
+
+```javascript
+[
+  { _id: 9,  CustomerCount: 2 },
+  { _id: 13, CustomerCount: 1 },
+  { _id: 3,  CustomerCount: 2 },
+  { _id: 5,  CustomerCount: 1 },
+  { _id: 2,  CustomerCount: 1 },
+  { _id: 6,  CustomerCount: 1 }
+]
+```
+
+| SQL | Pipeline |
+|---|---|
+| `WHERE CityID IS NOT NULL` | `{ $match: { CityID: { $ne: null } } }` |
+| `GROUP BY CityID` | `$group: { _id: '$CityID', ... }` |
+| `COUNT(*) AS CustomerCount` | `CustomerCount: { $sum: 1 }` |
+
+- **`_id` in `$group` is the grouping key**, not a document ID. Every output document has a different `_id` — one per city.
+- **`'$CityID'`** with a `$` means "the value of the field `CityID`". Without the `$`, every document would get the same text `'CityID'` as its key — and fall into one group.
+- **`$sum: 1`** adds 1 for every document in the group, so it counts. `$sum: '$Quantity'` would add up the values of a field; `$avg`, `$min` and `$max` work the same way.
+
+## 10.4 Check your understanding
+
+1. What does each stage of a pipeline receive, and what does it pass on?
+2. *(Section 10.3)* Which stage corresponds to `WHERE`, and which to `GROUP BY`?
+3. *(Section 10.3)* What does `_id` mean inside `$group`?
+4. *(Section 10.3)* Why does `{ $sum: 1 }` count the documents?
+5. *(Section 10.3)* What would the result contain without the `$match` stage?
+
+<details>
+<summary>Show answers</summary>
+
+1. The documents that the previous stage produced (the first stage gets the collection). It passes its own result on to the next stage.
+2. `$match` corresponds to `WHERE`, `$group` to `GROUP BY`.
+3. The grouping key: the field (or expression) whose values define the groups. One output document is produced per distinct value.
+4. It adds 1 for every document that falls into the group.
+5. One more group, `{ _id: null, CustomerCount: 1 }`: Ivan Horvat has no `CityID`, and documents without the field are grouped under `null` — just as `GROUP BY` puts all `NULL` values into one group (Lab 11).
+
+</details>
+
+---
+
+# Section 11 – $lookup: Joining Two Collections
+
+## 11.1 The question
 
 Show every customer together with the name of their city. In SQL Server:
 
@@ -1295,20 +1752,18 @@ FROM Customer cu
 JOIN City c ON c.IDCity = cu.CityID;
 ```
 
-`find` reads one collection only. Combining collections needs the **aggregation pipeline**.
-
-## 9.3 The aggregation pipeline
-
-`aggregate` takes an array of **stages**. Each stage receives the documents from the previous stage, transforms them, and passes the result on — like the logical processing order of a `SELECT` (`FROM` → `WHERE` → `GROUP BY` → `SELECT`), except that you write the stages in the order they run:
+The aggregation pipeline from Section 10.2 can also join collections. This query needs three stages:
 
 ```mermaid
 flowchart LR
     A[(Customer)] --> B["$lookup<br/>add the city"] --> C["$unwind<br/>array → object"] --> D["$project<br/>choose fields"] --> E[result]
 ```
 
-This section uses one stage, `$lookup`. Section 10 adds the other two.
+This section uses one stage, `$lookup`. Section 12 adds the other two.
 
-## 9.4 Demo: customers with their city
+## 11.2 Demo: customers with their city
+
+**Predict:** Ivan Horvat has no `CityID`. Will he be in the result?
 
 ```javascript
 use('AdventureWorksENG');
@@ -1377,9 +1832,9 @@ Three things differ from a SQL `JOIN`:
 
 - **The result is always an array**, even when exactly one city matches. `$lookup` does not know that a customer has only one city.
 - **Every customer is in the result** — also Ivan Horvat, whose array is empty. `$lookup` behaves like a `LEFT JOIN`, not an `INNER JOIN`.
-- **The joined document is embedded**, not spread into columns. `$lookup` turns a reference into an embedded document (Section 3.3) for the duration of the query.
+- **The joined document is embedded**, not spread into columns. `$lookup` turns a reference into an embedded document (Section 3.3) for the duration of the query — the shape that Section 8 stored permanently.
 
-## 9.5 The other direction: one city, many customers
+## 11.3 The other direction: one city, many customers
 
 `$lookup` works the same way from the other side. Start from `City` and collect its customers:
 
@@ -1401,12 +1856,12 @@ Result: 13 cities. Milano's `Customers` array holds two documents (Gustavo Achon
 
 An array is the natural shape for a one-to-many relationship: one city document carries all its customers. In SQL, the same `JOIN` would repeat the city on one row per customer.
 
-## 9.6 Check your understanding
+## 11.4 Check your understanding
 
 1. What do `from`, `localField`, `foreignField`, and `as` specify?
 2. Why is the `City` field an array, although every customer has at most one city?
 3. Which SQL join does a `$lookup` on its own correspond to: `INNER` or `LEFT`?
-4. In Section 9.5, how many customers are in the `Customers` array of Berlin?
+4. In Section 11.3, how many customers are in the `Customers` array of Berlin?
 
 <details>
 <summary>Show answers</summary>
@@ -1420,11 +1875,13 @@ An array is the natural shape for a one-to-many relationship: one city document 
 
 ---
 
-# Section 10 – $unwind and $project: Shaping the Result
+# Section 12 – $unwind and $project: Shaping the Result
 
-## 10.1 $unwind: from an array to an object
+## 12.1 $unwind: from an array to an object
 
-`$unwind` takes an array field and outputs **one document per array element**, with the element in place of the array. Add it after `$lookup`:
+`$unwind` takes an array field and outputs **one document per array element**, with the element in place of the array. Add it after `$lookup`.
+
+**Predict:** Ivan Horvat's `City` array is empty. How many documents come out?
 
 ```javascript
 use('AdventureWorksENG');
@@ -1462,7 +1919,7 @@ Result (customer 1 of 8):
 
 Count the documents: there are **8**, not 9. Ivan Horvat's array was empty, so `$unwind` had no element to output for him — and dropped him. `$lookup` followed by `$unwind` behaves like an **`INNER JOIN`**.
 
-## 10.2 Keeping unmatched documents: preserveNullAndEmptyArrays
+## 12.2 Keeping unmatched documents: preserveNullAndEmptyArrays
 
 To keep customers without a city, write `$unwind` in its longer form and set `preserveNullAndEmptyArrays`:
 
@@ -1506,7 +1963,7 @@ His document has no `City` field at all — where SQL would show `NULL`, MongoDB
 | `$lookup` + `$unwind` | 8 | `INNER JOIN` |
 | `$lookup` + `$unwind` with `preserveNullAndEmptyArrays: true` | 9 | `LEFT JOIN` |
 
-## 10.3 $project: choosing the fields
+## 12.3 $project: choosing the fields
 
 `$project` is the projection from Section 6.5 as a pipeline stage. A field inside an embedded document is named with a dot — `'City.Name'` — and the name must be in quotes:
 
@@ -1529,7 +1986,7 @@ db.Customer.aggregate([
             _id: 0,
             FirstName: 1,
             LastName: 1,
-            'City.Name': 1          // NEW: a field inside the embedded document
+            'City.Name': 1          // a field inside the embedded document
         }
     }
 ]);
@@ -1550,7 +2007,7 @@ Result:
 ]
 ```
 
-This is the SQL query from Section 9.2. The city name is still inside a small `City` object. To get a flat field, give the new field a name and take its value from `'$City.Name'`:
+This is the SQL query from Section 11.1. The city name is still inside a small `City` object. To get a flat field, give the new field a name and take its value from `'$City.Name'`:
 
 ```javascript
 use('AdventureWorksENG');
@@ -1592,7 +2049,7 @@ Result:
 
 `CityName: '$City.Name'` is the counterpart of `c.Name AS CityName` in SQL.
 
-## 10.4 Combining stages: customer, city and state
+## 12.4 Combining stages: customer, city and state
 
 Stages can be repeated. After the first `$unwind`, `City` is an object, so a second `$lookup` can use `City.StateID` as its `localField`:
 
@@ -1657,12 +2114,12 @@ JOIN State s ON s.IDState = c.StateID;
 
 Each SQL `JOIN` became a `$lookup` + `$unwind` pair.
 
-## 10.5 Check your understanding
+## 12.5 Check your understanding
 
 1. What does `$unwind` do with a document whose array has three elements? And with one whose array is empty?
 2. Why does Ivan Horvat disappear after `$unwind: '$City'`?
 3. What is the difference between `'City.Name': 1` and `CityName: '$City.Name'` in `$project`?
-4. Why does the second `$lookup` in Section 10.4 use `City.StateID` instead of `StateID`?
+4. Why does the second `$lookup` in Section 12.4 use `City.StateID` instead of `StateID`?
 
 <details>
 <summary>Show answers</summary>
@@ -1676,9 +2133,9 @@ Each SQL `JOIN` became a `$lookup` + `$unwind` pair.
 
 ---
 
-# Section 11 – $merge: Saving the Result
+# Section 13 – $merge and $out: Saving the Result
 
-## 11.1 Save the result into a collection
+## 13.1 Save the result into a collection
 
 `$merge` writes the documents that reach it into a collection — the counterpart of `SELECT ... INTO` or `INSERT ... SELECT`. It must be the **last** stage. Save all customers, with or without a city:
 
@@ -1718,9 +2175,11 @@ db.CustomerWithCity.find({}, { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1
 
 Result: 9 documents — eight customers with a `City` object, and Ivan Horvat without one.
 
-`$merge` matches documents on `_id`. Each saved document kept the `_id` of its customer, so running the same block again finds every document already there and replaces it with the same content. The collection still holds 9 documents.
+**Predict:** you run the `$merge` block a second time. Does the collection now hold 18 documents?
 
-## 11.2 The trap: $merge does not remove documents
+`$merge` matches documents on `_id`. Each saved document kept the `_id` of its customer, so the second run finds every document already there and replaces it with the same content. The collection still holds 9 documents.
+
+## 13.2 The trap: $merge does not remove documents
 
 The report should now contain only customers **with** a known city. Run the `INNER JOIN` version into the same collection:
 
@@ -1757,13 +2216,17 @@ Result: still **9** documents — Ivan Horvat is still there, although the pipel
 
 `$merge` only replaces or inserts the documents that **reach** it. It never deletes documents that are already in the target collection. Ivan Horvat's document from the first run did not reach `$merge` this time, so nothing touched it.
 
-## 11.3 The fix: drop the target first
+The options `whenMatched` and `whenNotMatched` do not change this. They decide what happens to the documents that reach `$merge` — replace, merge the fields, keep the existing document, insert, or skip — but none of them touches the documents that did not arrive. `$merge` is designed to **update** an existing collection with new results — for example, adding this month's figures to a report collection, or correcting documents that a pipeline has fixed. It is not designed to make the collection equal to the result. When the collection should hold exactly the result, drop it before running the pipeline again — or use `$out` (Section 13.3).
 
-When the collection should hold exactly the result of the pipeline, drop it before running the pipeline:
+## 13.3 $out: replace the whole collection
+
+> [!NOTE]
+> **Optional.** This section and Section 13.4 go beyond the core of the course. The rest of the lab does not depend on them.
+
+When the collection should hold **exactly** the result of the pipeline, end the pipeline with `$out` instead:
 
 ```javascript
 use('AdventureWorksENG');
-db.CustomerWithCity.drop();                 // NEW: start from an empty target
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1777,25 +2240,34 @@ db.Customer.aggregate([
         $unwind: '$City'
     },
     {
-        $merge: {
-            into: 'CustomerWithCity',
-            whenMatched: 'replace',
-            whenNotMatched: 'insert'
-        }
+        $out: 'CustomerWithCity'            // NEW: replace the collection with the result
     }
 ]);
+```
+
+```javascript
+use('AdventureWorksENG');
 db.CustomerWithCity.find({}, { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 });
 ```
 
 Result: **8** documents, without Ivan Horvat.
 
-`$merge` is designed to **update** an existing collection with new results — for example, adding this month's figures to a report collection, or correcting documents that a pipeline has fixed. It is not designed to make the collection equal to the result.
+Like `$merge`, `$out` must be the last stage. The pipeline writes its result into a new, temporary collection; only when it finishes successfully does MongoDB replace `CustomerWithCity` with it, in one atomic step. If the pipeline fails, the old collection stays as it was. The indexes of the old collection are kept.
 
-## 11.4 Check your understanding
+## 13.4 Which one to use?
 
-1. Where in the pipeline must `$merge` be?
+| Goal | Tool | Note |
+|---|---|---|
+| Add new results and update existing ones, keep the rest | `$merge` | Matches on `_id`; never deletes |
+| The collection must equal the result of the pipeline | `$out` | Replaces the whole collection atomically when the pipeline succeeds |
+| The same, by dropping the target and then running `$merge` | `drop` + `$merge` | Works, but between the two steps the collection is missing or incomplete for anyone reading it — and if the pipeline fails, it is gone. Prefer `$out` |
+
+## 13.5 Check your understanding
+
+1. Where in the pipeline must `$merge` and `$out` be?
 2. On which field does `$merge` decide whether a document is "matched"?
 3. A pipeline produced 8 documents, but its `$merge` target holds 9. How is that possible?
+4. *(Section 13.3)* A report collection must always show exactly the current result of a pipeline. `$merge` or `$out` — and why not drop the collection first?
 
 <details>
 <summary>Show answers</summary>
@@ -1803,14 +2275,15 @@ Result: **8** documents, without Ivan Horvat.
 1. Last.
 2. `_id`, by default.
 3. The ninth document was written by an earlier run. `$merge` replaces and inserts only the documents that reach it; it never removes documents from the target.
+4. `$out`. It replaces the collection in one step, and only when the pipeline succeeds. After a `drop`, readers see an empty or incomplete collection until the pipeline finishes, and a failed pipeline leaves nothing.
 
 </details>
 
 ---
 
-# Section 12 – Common Mistakes and Final Review
+# Section 14 – Common Mistakes and Final Review
 
-## 12.1 Common mistakes
+## 14.1 Common mistakes
 
 | Mistake | What happens | Fix |
 |---|---|---|
@@ -1822,25 +2295,30 @@ Result: **8** documents, without Ivan Horvat.
 | Deleting a document when only one field should go | The whole document is gone | Use `updateOne` with `$unset` |
 | Writing `db.Customer-Archive` for a name with `-` | Error — JavaScript reads `-` as a minus sign | Use `db.getCollection('Customer-Archive')` |
 | An update document without `$set` | Error: update document requires atomic operators | Wrap the changes in `{ $set: { ... } }` |
-| `updateOne` / `deleteOne` with a filter that matches several documents | Only the first match is changed or deleted | Filter on a unique field, or use `updateMany` / `deleteMany` |
+| `findOne` / `updateOne` / `deleteOne` with a filter that matches several documents | One of the matches is returned, changed or deleted — which one is not defined | Filter on a unique field, or use `find` / `updateMany` / `deleteMany` |
+| Expecting `IDCustomer` to be unique | A duplicate business key is accepted; only `_id` is unique | Create a unique index: `createIndex({ IDCustomer: 1 }, { unique: true })` |
+| A dotted field name without quotes (`City.Name: 'Milano'`) | JavaScript syntax error | Write `'City.Name'` |
+| Embedding shared data that changes, or a list that grows without limit | Many copies to update, or documents that keep growing | Use a reference |
 | Forgetting `$` in `$unwind: 'City'` | Error — `$unwind` needs a field path that starts with `$` | Write `'$City'` |
 | Expecting `$lookup` + `$unwind` to keep unmatched documents | Documents without a match disappear | Use `preserveNullAndEmptyArrays: true` |
-| Rerunning a `$merge` pipeline and expecting the target to equal the result | Old documents remain | Drop the target first |
+| Rerunning a `$merge` pipeline and expecting the target to equal the result | Old documents remain | Drop the target first, or use `$out` |
 
-## 12.2 Final questions
+## 14.2 Final questions
 
 1. A web shop wants to store product descriptions whose attributes differ from product to product. Why is a document database a good fit, and what does the application have to take care of?
 2. In SQL Server, `Customer.CityID` is a foreign key. What is its counterpart in MongoDB, and what is missing?
 3. How do you write `SELECT FirstName, LastName FROM Customer WHERE CityID = 3` in MongoDB?
 4. Which pipeline is the counterpart of `Customer LEFT JOIN City`?
+5. Back to the question from the start of the lab: if MongoDB supports indexes, transactions, filtering, grouping and joins, why would we choose it over SQL Server?
 
 <details>
 <summary>Show answers</summary>
 
-1. Each product can be a document with its own fields, with no schema changes when a new attribute appears. The application must make sure that all programs use the same field names and data types, because MongoDB does not check them.
+1. Each product can be a document with its own fields, with no schema changes when a new attribute appears. Unless schema validation is set up, the application must make sure that all programs use the same field names and data types, because MongoDB does not check them.
 2. A reference — a `CityID` field that holds the city's `IDCity`. MongoDB does not enforce it: a missing or wrong city is not detected.
 3. `db.Customer.find({ CityID: 3 }, { _id: 0, FirstName: 1, LastName: 1 })`.
 4. `$lookup` on `City`, followed by `$unwind` with `preserveNullAndEmptyArrays: true`.
+5. Not for the features — both have them — but for the **data model**. MongoDB fits when the application reads and writes whole objects, when their shape differs or changes often, and when the data must be spread over many servers: a document can be designed around the application's access patterns, with related data embedded, so that one read and one atomic write are enough. SQL Server fits when many entities are related in many ways, when the same data is queried in many different combinations, and when the database must enforce the integrity rules. The choice is a design decision about the data, not a ranking of products.
 
 </details>
 
@@ -1849,16 +2327,17 @@ Result: **8** documents, without Ivan Horvat.
 # Key takeaways
 
 - **NoSQL databases answer the 3V** — volume, velocity, and above all variety. There are four families: document, key-value, column-oriented, and graph.
-- **ACID prefers consistency, BASE prefers availability.** BASE databases keep copies on several servers that become consistent eventually.
-- **Collection, document, field, `_id`** are the MongoDB counterparts of table, row, column, primary key. MongoDB adds an `ObjectId` `_id` to every document that does not have one.
-- **Embed or reference.** Embed what is read together; reference what is shared or changes on its own. MongoDB enforces neither.
-- **No schema means no checks.** A document can have any fields, and a wrong field name, letter case or data type returns no documents instead of an error.
-- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set` and `$unset`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on the first match only.
+- **ACID and BASE are emphases, not two camps.** BASE stresses availability across copies that become consistent eventually. MongoDB writes one document atomically, supports multi-document transactions, and reads from the primary by default; reads from a secondary may be out of date.
+- **Collection, document, field, `_id`** are the MongoDB counterparts of table, row, column, primary key. MongoDB adds an `ObjectId` `_id` to every document that does not have one. Only `_id` is unique by default — a business key such as `IDCustomer` needs a unique index.
+- **A flexible schema by default.** A document can have any fields unless schema validation is set up, and a wrong field name, letter case or data type returns no documents instead of an error.
+- **Design from the access patterns.** Embed what is read together and belongs to one parent; reference what is shared, changes on its own, or grows without limit. Dot notation reaches into embedded documents; arrays hold lists that relational design would put into a separate table.
+- **CRUD:** `insertOne` / `insertMany`, `find` / `findOne` (filter + projection), `updateOne` / `updateMany` with `$set`, `$unset`, `$push` and `$pull`, `deleteOne` / `deleteMany`, `drop`, `dropDatabase`. The `...One` methods act on one matching document — which one is not defined unless the filter is unique.
+- **The aggregation pipeline** passes documents from stage to stage: `$match` is `WHERE`, `$group` is `GROUP BY` with `_id` as the grouping key and `$sum: 1` as `COUNT(*)`.
 - **`$lookup` joins like a `LEFT JOIN`** and returns the matches as an array.
 - **`$unwind` turns the array into an object** and drops documents with an empty array (`INNER JOIN`) — unless `preserveNullAndEmptyArrays: true` (`LEFT JOIN`).
-- **`$merge` saves the result into a collection,** matching on `_id`. It replaces and inserts, but never deletes — drop the target first when it should equal the result.
+- **`$merge` updates a collection** from the result, matching on `_id`, but never deletes; **`$out` replaces** the whole collection atomically when the pipeline succeeds.
 
-Back to the opening idea: SQL Server checks every row against a schema and every foreign key against its parent table. MongoDB accepts any document and joins only when asked. That makes it flexible — and makes the application responsible for the structure that SQL Server used to guarantee.
+Back to the opening question: MongoDB and SQL Server both offer indexes, transactions, filters, grouping and joins. The difference is the model. SQL Server checks every row against a schema and every foreign key against its parent table, and lets you combine normalized data in any way. MongoDB stores whole objects shaped by how the application uses them, checks structure only when asked, and joins only when asked. That makes it flexible — and makes the design of the documents, and the rules the database no longer enforces, your responsibility.
 
 ---
 
@@ -1880,10 +2359,10 @@ The following topics extend the lab. They are not required for the exercises.
 
 `$facet` runs several pipelines over the same input documents in one stage and returns all their results in one document — for example, a count per city and a count per state in a single query.
 
-## C. $out
+## C. Schema validation
 
-`$out` writes the result of a pipeline into a collection and **replaces** the whole collection. Where `$merge` updates a collection, `$out` makes it equal to the result — the behavior Section 11.3 got by dropping the target first.
+A collection can be created with a `$jsonSchema` validator that lists required fields and their types; MongoDB then rejects documents that break the rules (Section 5.3). Validation can also be added to an existing collection, and set to only warn instead of reject.
 
-## D. $match and $group
+## D. Multi-document transactions
 
-`$match` filters documents inside a pipeline (like `WHERE`), and `$group` groups them and computes aggregates (like `GROUP BY` with `COUNT`, `SUM`, `AVG`). Together with `$lookup`, `$unwind` and `$project`, they cover most of what a reporting query in SQL does.
+A session can start a transaction, change documents in several collections, and commit or abort it — the counterpart of `BEGIN TRAN`, `COMMIT` and `ROLLBACK` from Lab 9. Transactions cost more than single-document writes, so a document design that keeps data changed together in one document needs them less often.

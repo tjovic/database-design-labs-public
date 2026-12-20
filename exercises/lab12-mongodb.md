@@ -413,7 +413,7 @@ The XL long-sleeve jersey (product `716`) is no longer on sale. Remove its `OnSa
 <details>
 <summary>Hint</summary>
 
-`$unset` removes a field from a document (Lab 12, Section 7.4).
+`$unset` removes a field from a document (Lab 12, Additional Reading H).
 
 </details>
 
@@ -607,7 +607,7 @@ For every product that has a subcategory, show the product name, the subcategory
 <details>
 <summary>Hint</summary>
 
-Join `Subcategory`, unwind it, then join `Category` using the field `Subcategory.CategoryID`, and unwind again (Lab 12, Section 12.4).
+Join `Subcategory`, unwind it, then join `Category` using the field `Subcategory.CategoryID`, and unwind again (Lab 12, Additional Reading L).
 
 </details>
 
@@ -665,7 +665,7 @@ Expected result: 16 documents. Caps, jerseys and socks belong to `Clothes`; the 
 <details>
 <summary>Hint</summary>
 
-`$merge` matches on `_id`; it replaces and inserts, but does it ever delete? (Lab 12, Section 13.2.)
+`$merge` matches on `_id`; it replaces and inserts, but does it ever delete? (Lab 12, Additional Reading M.)
 
 </details>
 

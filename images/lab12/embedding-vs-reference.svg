@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Embedded document or reference</title>
+  <desc id="svgDesc">Embedded document: the customer document contains a City document, which contains a State document; one read returns everything, but the city data is repeated in every customer. Reference: the Customer document holds CityID 9, which points to the City document with IDCity 9; the city is stored once, but showing it with the customer needs a second read or a $lookup, and MongoDB does not check the reference.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#6d28d9"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 18px; fill: #1e293b; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .label { font-size: 15px; font-weight: 700; }
+      .note { font-size: 17px; fill: #334155; }
+    </style>
+  </defs>
+  <rect width="1400" height="640" fill="#ffffff"/>
+  <rect x="30" y="30" width="655" height="580" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="177.5" y="52" width="360" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="357.5" y="80" text-anchor="middle" fill="#0369a1">EMBEDDED DOCUMENT</text>
+  <rect x="90" y="140" width="535" height="330" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font label" x="106" y="132" fill="#0369a1">Customer</text>
+  <text class="mono" x="115" y="180" xml:space="preserve">{</text>
+  <text class="mono" x="130" y="210" xml:space="preserve">IDCustomer: 1,</text>
+  <text class="mono" x="130" y="240" xml:space="preserve">FirstName: 'Gustavo',</text>
+  <text class="mono" x="130" y="270" xml:space="preserve">LastName: 'Achong',</text>
+  <rect x="130" y="315" width="470" height="120" rx="14" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2.5"/>
+  <text class="font label" x="146" y="307" fill="#0369a1">City — inside the customer</text>
+  <text class="mono" x="150" y="350" xml:space="preserve">Name: 'Milano',</text>
+  <rect x="150" y="375" width="430" height="44" rx="14" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+  <text class="font label" x="166" y="367" fill="#0369a1"></text>
+  <text class="mono" x="165" y="404" xml:space="preserve">State: { Name: 'Italy' }</text>
+  <text class="mono" x="115" y="458" xml:space="preserve">}</text>
+  <circle cx="100" cy="522" r="12" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <path d="M94,522 L98,527 L106,517" fill="none" stroke="#2e7d32" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="font note" x="124" y="528">One read returns the customer with the city</text>
+  <circle cx="100" cy="562" r="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <path d="M95,557 L105,567 M105,557 L95,567" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+  <text class="font note" x="124" y="568">The city is repeated in every customer of that city</text>
+  <rect x="715" y="30" width="655" height="580" rx="22" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="862.5" y="52" width="360" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="1042.5" y="80" text-anchor="middle" fill="#6d28d9">REFERENCE</text>
+  <rect x="745" y="140" width="290" height="220" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font label" x="761" y="132" fill="#6d28d9">Customer</text>
+  <text class="mono" x="765" y="180" xml:space="preserve">{</text>
+  <text class="mono" x="780" y="210" xml:space="preserve">IDCustomer: 1,</text>
+  <text class="mono" x="780" y="240" xml:space="preserve">FirstName: 'Gustavo',</text>
+  <text class="mono" x="780" y="270" xml:space="preserve">LastName: 'Achong',</text>
+  <rect x="773" y="285" width="130" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="mono" x="780" y="309" xml:space="preserve">CityID: 9</text>
+  <text class="mono" x="765" y="346" xml:space="preserve">}</text>
+  <rect x="1100" y="160" width="255" height="195" rx="14" fill="#ffffff" stroke="#a78bfa" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font label" x="1116" y="152" fill="#6d28d9">City</text>
+  <text class="mono" x="1120" y="195" xml:space="preserve">{</text>
+  <rect x="1128" y="212" width="120" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="mono" x="1135" y="236" xml:space="preserve">IDCity: 9,</text>
+  <text class="mono" x="1135" y="270" xml:space="preserve">Name: 'Milano',</text>
+  <text class="mono" x="1135" y="302" xml:space="preserve">StateID: 3</text>
+  <text class="mono" x="1120" y="336" xml:space="preserve">}</text>
+  <path d="M903,302 C990,302 1040,229 1120,229" fill="none" stroke="#6d28d9" stroke-width="2.5" marker-end="url(#arrowHead)" stroke-linecap="round"/>
+  <text class="font" x="1010" y="400" text-anchor="middle" fill="#6d28d9" style="font-size:15px;font-weight:650;">like a foreign key — but MongoDB does not check it</text>
+  <circle cx="785" cy="522" r="12" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <path d="M779,522 L783,527 L791,517" fill="none" stroke="#2e7d32" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="font note" x="809" y="528">The city is stored once</text>
+  <circle cx="785" cy="562" r="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <path d="M780,557 L790,567 M790,557 L780,567" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linecap="round"/>
+  <text class="font note" x="809" y="568">Showing the city needs a second read or a $lookup</text>
+</svg>

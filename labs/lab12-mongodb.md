@@ -262,26 +262,9 @@ To MongoDB, `IDCustomer` is just an ordinary field; it knows nothing about its m
 
 A customer lives in a city. In SQL Server, `Customer.CityID` is a foreign key to `City.IDCity`. In MongoDB, the same relationship can be stored in two ways:
 
-```text
-EMBEDDED DOCUMENT                       REFERENCE
-(the city is inside the customer)       (the customer holds the city's key)
+![Embedded document or reference: on the left, the Customer document contains a City document, which contains a State document — one read returns everything, but the city is repeated in every customer. On the right, the Customer document holds CityID 9, which points to the City document with IDCity 9 — the city is stored once, but showing it needs a second read or a $lookup, and MongoDB does not check the reference](../images/lab12/embedding-vs-reference.svg)
 
-Customer                                Customer                    City
-{                                       {                           {
-  IDCustomer: 1,                          IDCustomer: 1,              IDCity: 9,
-  FirstName: 'Gustavo',                   FirstName: 'Gustavo',       Name: 'Milano',
-  LastName: 'Achong',                     LastName: 'Achong',         StateID: 3
-  City: {                                 CityID: 9   ─────────────►}
-    Name: 'Milano',                     }
-    State: { Name: 'Italy' }
-  }
-}
-└─────────────┬─────────────┘           └──────────────────────┬──────────────────────┘
-  one read returns everything             like a foreign key — needs a join ($lookup),
-  city data repeated in every customer    city data stored once
-```
-
-An embedded document is read in one go, but its data is repeated in every customer of that city. A reference stores the city once, but reading the customer with the city needs a second read or a `$lookup`. Neither is always better. The deciding question is **how the application reads and changes the data** — its *access patterns*. Section 8 tries both designs on the same customer and compares them in detail.
+Neither is always better. The deciding question is **how the application reads and changes the data** — its *access patterns*. Section 8 tries both designs on the same customer and compares them in detail.
 
 Either way, keeping the data consistent is **your job**. MongoDB has no foreign keys: if `CityID` holds `99`, and there is no city 99, the document is still accepted.
 

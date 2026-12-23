@@ -12,7 +12,7 @@ This lab answers two kinds of questions:
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
 
-Both tools are part of the SQL standard, so the same ideas work in Oracle, PostgreSQL and MySQL as well. `ROLLUP`, `CUBE` and `GROUPING SETS` were added in SQL:1999, and SQL Server has supported this syntax since version 2008. Window functions came in SQL:2003. SQL Server has had ranking functions and `OVER (PARTITION BY ...)` since version 2005; frames, `LAG`/`LEAD` and `FIRST_VALUE`/`LAST_VALUE` came with SQL Server 2012. That is why older solutions you find online often build running totals and "previous row" comparisons with self-joins and subqueries: these tools did not exist yet.
+Both tools are part of the SQL standard, so the same ideas work in Oracle, PostgreSQL and MySQL as well. `ROLLUP`, `CUBE` and `GROUPING SETS` were added in SQL:1999, and SQL Server has supported this syntax since version 2008. Window functions were first added to SQL:1999, as an OLAP amendment, and became part of the main standard in SQL:2003. SQL Server has had ranking functions and `OVER (PARTITION BY ...)` since version 2005; frames, `LAG`/`LEAD` and `FIRST_VALUE`/`LAST_VALUE` came with SQL Server 2012. That is why older solutions you find online often build running totals and "previous row" comparisons with self-joins and subqueries: these tools did not exist yet.
 
 ---
 
@@ -613,6 +613,14 @@ ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), (
 CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (Country), (YEAR(SaleDate)), ())
 ```
 
+> [!WARNING]
+> **The inner parentheses matter.** Every item of the list is one level. A level with a single column can be written without parentheses, so `(Country)` and `Country` are the same. A level with more columns cannot:
+>
+> - `GROUPING SETS (Country, City)` — **two** levels: by country, and by city;
+> - `GROUPING SETS ((Country, City))` — **one** level: by country and city together.
+>
+> This lab always writes the inner parentheses, so that every level is easy to see.
+
 ## 5.2 Demo: totals without the detail rows
 
 Management now wants only the totals from Section 4.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
@@ -702,7 +710,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 - 3: `CUBE`
 - 4: `GROUPING SETS`
 - 5: the same report two ways, with `ROLLUP` and with `GROUPING SETS`
-- 6: a labeled report with `GROUPING()`
+- 6: revenue by country and city, with an optional step: labels with `GROUPING()`
 - 7–8: choosing the tool for a report request
 
 ---

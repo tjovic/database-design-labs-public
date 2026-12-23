@@ -286,13 +286,13 @@ Result:
 | Germany | Berlin | 600 | 0 | 0 |
 | Germany | Munich | 200 | 0 | 0 |
 
-Together, the two flags name the level of every row:
+A `1` marks the column that is **gone**; the row is named after what is **left**. Where `CityRolledUp` is `1`, all cities were added together and only the country is left, so the row is a *country* subtotal:
 
-| CountryRolledUp | CityRolledUp | The row is |
-|:---:|:---:|---|
-| 0 | 0 | a city |
-| 0 | **1** | a country subtotal |
-| **1** | **1** | the grand total |
+| CountryRolledUp | CityRolledUp | What is left | The row is |
+|:---:|:---:|---|---|
+| 0 | 0 | `Country`, `City` | a city |
+| 0 | **1** | `Country` | a country subtotal |
+| **1** | **1** | nothing | the grand total |
 
 ## 3.2 Readable labels
 

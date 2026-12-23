@@ -437,31 +437,61 @@ DELETE FROM Sale WHERE City IS NULL;
 
 # Section 4 – CUBE: Every Combination
 
-## 4.1 The algorithm
+## 4.1 The next request
 
-> [!NOTE]
-> **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.
+Management now wants to compare the countries **and** the years: revenue for every country in every year, with totals in both directions.
 
-`CUBE` has the same syntax as `ROLLUP`, but instead of walking a hierarchy in one direction, it groups by every combination of the columns.
+<img src="../images/lab11/country-year-report.svg" width="600" alt="The requested report, Revenue by Country and Year, with countries in rows and years in columns. Croatia: 400 in 2024, 300 in 2025, total 700. Germany: 200 in 2024, 600 in 2025, total 800. The bottom row holds the year totals, 600 and 900, and the corner holds the grand total, 1500">
 
-For `Country` and `City`, that would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows only repeat the detail rows. Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE` is useful when the columns are **independent** dimensions — for example, country and year: both countries have sales in both years.
+The country totals are on the right, the year totals at the bottom, and the grand total in the corner. Try it with the tool you already know:
 
-`CUBE (Country, YEAR(SaleDate))` gives four grouping levels:
+```sql
+SELECT
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, YEAR(SaleDate))
+ORDER BY Country, SaleYear;
+```
 
-| Level | The same as | Rows |
+Result:
+
+| Country | SaleYear | Revenue |
+|---|---|---:|
+| NULL | NULL | 1500 |
+| Croatia | NULL | 700 |
+| Croatia | 2024 | 400 |
+| Croatia | 2025 | 300 |
+| Germany | NULL | 800 |
+| Germany | 2024 | 200 |
+| Germany | 2025 | 600 |
+
+The country totals and the grand total are here, but the bottom row of the report is missing: no row says `600` for 2024 or `900` for 2025.
+
+Changing the order of the columns does not help. `ROLLUP (YEAR(SaleDate), Country)` returns the year totals, but loses the country totals. `ROLLUP` goes up **one** path and always removes the column on the right first. That was right for country and city, where one is above the other. Country and year are **independent**: neither is above the other, so the report needs the totals on both paths.
+
+## 4.2 The algorithm
+
+`CUBE` has the same syntax as `ROLLUP`, but it groups by **every combination** of the columns. `CUBE (Country, YEAR(SaleDate))` gives four grouping levels, exactly the four parts of the report:
+
+| Level | The same as | Part of the report |
 |---|---|---|
-| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
-| `(Country)` | `GROUP BY Country` | one per country |
-| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
-| `()` | no `GROUP BY` | the grand total |
+| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | the cells in the middle |
+| `(Country)` | `GROUP BY Country` | the totals on the right |
+| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the totals at the bottom |
+| `()` | no `GROUP BY` | the corner |
 
-Compared to `ROLLUP (Country, YEAR(SaleDate))`, there is one extra level, `(SaleYear)`: `ROLLUP` never drops a column on the left while keeping one on the right.
+Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
 
 Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. Written with `UNION ALL` as in Section 1.1, this report would be four `SELECT`s; with three columns it would be eight, with four columns sixteen — while the `CUBE` stays one line of `GROUP BY`. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
 
 ![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
 
-## 4.2 Demo: country and year
+> [!NOTE]
+> **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.
+
+## 4.3 Demo: country and year
 
 ```sql
 SELECT
@@ -491,11 +521,11 @@ Each row comes from one of the four grouping levels:
 
 ![The nine rows of the CUBE result, colored by grouping level. Four detail rows come from GROUP BY Country, YEAR(SaleDate). Two country totals come from GROUP BY Country; their SaleYear is NULL. Two year totals, 600 for 2024 and 900 for 2025, come from GROUP BY YEAR(SaleDate); their Country is NULL. ROLLUP does not produce these two rows. The grand total comes from no GROUP BY](../images/lab11/cube-result-levels.svg)
 
-The two year totals, `600` and `900`, are the rows that `ROLLUP (Country, YEAR(SaleDate))` would not return.
+The two year totals, `600` and `900`, are the rows that were missing in Section 4.1. Now all nine numbers of the report are in the result, one per row. The query calculates them; Excel or a reporting tool turns the years into columns.
 
 The labels and the order from Section 3 work with `CUBE` and `GROUPING SETS` in the same way. This section and the next leave them out, to keep the queries short.
 
-## 4.3 When to use CUBE — and when not
+## 4.4 When to use CUBE — and when not
 
 | Use CUBE when | Don't use CUBE when |
 |---|---|
@@ -506,7 +536,7 @@ The labels and the order from Section 3 work with `CUBE` and `GROUPING SETS` in 
 > [!IMPORTANT]
 > Reach for `ROLLUP` first. Escalate to `CUBE` only when you actually need the extra combinations.
 
-## 4.4 Check your understanding
+## 4.5 Check your understanding
 
 1. How many grouping levels does `CUBE(a, b, c, d)` produce?
 2. What extra rows does `CUBE` give you compared to `ROLLUP` on the same columns?
@@ -537,7 +567,7 @@ The labels and the order from Section 3 work with `CUBE` and `GROUPING SETS` in 
 | `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
 | `()` | no `GROUP BY` | the grand total |
 
-`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 4.2 could be written like this:
+`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 4.3 could be written like this:
 
 ```text
 ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), ())
@@ -554,7 +584,7 @@ CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (C
 
 ## 5.2 Demo: totals without the detail rows
 
-Management now wants only the totals from Section 4.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
+Management now wants only the totals from Section 4.3: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
 
 ```sql
 SELECT
@@ -581,7 +611,7 @@ Result:
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
 
-These are the rows of the `CUBE` result in Section 4.2 without the four green detail rows: the totals per year, per country and the grand total.
+These are the rows of the `CUBE` result in Section 4.3 without the four green detail rows: the totals per year, per country and the grand total.
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 
@@ -626,7 +656,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
 2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
 3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.2).
-4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
+4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.3).
 5. No rows. `WHERE 1 = 0` leaves an empty input, and `GROUP BY ()` returns one row per group — there are no rows, so there is no group. Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
@@ -1000,7 +1030,7 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 900 |
 
-The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.2. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. One query, no loop.
+The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. One query, no loop.
 
 With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
 

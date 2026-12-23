@@ -20,12 +20,12 @@ Both tools are part of the SQL standard, so the same ideas work in Oracle, Postg
 
 After completing this lab, you should be able to:
 
-- explain the difference between a bare aggregate and `GROUP BY ()`, and why they only disagree on an empty input;
 - use `ROLLUP` to produce subtotals up a hierarchy in one query;
 - use `GROUPING()` to tell a "this column was rolled away" `NULL` apart from a real data `NULL`, and build a readable report label from it;
 - use `CUBE` to produce every combination of subtotals, and explain why it grows as `2^n`;
 - use `GROUPING SETS` to choose exactly which grouping levels appear, including levels neither `ROLLUP` nor `CUBE` can produce alone;
 - rewrite any `ROLLUP` or `CUBE` as an equivalent `GROUPING SETS` list;
+- explain the difference between a bare aggregate and `GROUP BY ()`, and why they only disagree on an empty input;
 - describe the three parts of a window function's `OVER` clause, and which are mandatory for which function family;
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
@@ -155,8 +155,7 @@ FROM Sale
 ORDER BY Country, City;
 ```
 
-> [!NOTE]
-> **A reminder: `UNION ALL`.** It stacks the results of two queries, one under the other. All parts must have the same number of columns with compatible types; the column names come from the first query, and `ORDER BY` is written only once, at the end, and sorts the whole result. `UNION` without `ALL` also removes duplicate rows, so the server has to compare all of them. The levels here can never produce the same row twice, so `UNION ALL` is both correct and cheaper. The other set operators work the same way: `INTERSECT` returns the rows that are in both results, `EXCEPT` the rows of the first result that are not in the second.
+Each part calculates the same sum at a different **grouping level**: `(Country, City)`, `(Country)`, and `()` — no grouping columns at all, the grand total. A report with subtotals is always a stack of grouping levels.
 
 Result:
 
@@ -170,9 +169,12 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
+> [!NOTE]
+> **A reminder: `UNION ALL`** stacks the results of several queries. All parts must have the same number of columns with compatible types, and `ORDER BY` is written once, at the end. `UNION` without `ALL` also removes duplicate rows; the levels here never produce the same row twice, so that work is not needed.
+
 The numbers are right, but **the query** is not good:
 
-- every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 3.5 shows the real report);
+- every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 3.6 shows the real report);
 - every level needs its own `SELECT`, so a report with four levels needs four queries.
 
 And **the result** is not yet the report management asked for:
@@ -180,41 +182,16 @@ And **the result** is not yet the report management asked for:
 - `NULL` stands where the report should say *Total* or *Grand total*. It fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
 - the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities.
 
-Each part is the same aggregate at a different **grouping level**: `(Country, City)`, `(Country)`, and no grouping columns at all.
-
-## 1.2 Grouping by nothing
-
-The third query has no `GROUP BY`, so the whole table is one group. The same level can be written explicitly as `GROUP BY ()` — "group by nothing":
-
-```sql
--- The bare aggregate
-SELECT SUM(Amount) AS GrandTotal FROM Sale;
-
--- Group by nothing
-SELECT SUM(Amount) AS GrandTotal FROM Sale GROUP BY ();
-```
-
-Both return `1500`. They differ only on an empty input:
-
-| Form | Over 0 rows |
-|---|---|
-| Bare aggregate | 1 result row, value `NULL` |
-| `GROUP BY ()` | 0 result rows |
-
-`()` is the grand-total level. You will see it in every one of the following sections.
-
-## 1.3 Check your understanding
+## 1.2 Check your understanding
 
 1. Which three grouping levels does the report in Section 1.1 need?
 2. Why is `City` `NULL` in the country rows?
-3. What does `SELECT SUM(Amount) FROM Sale WHERE 1 = 0 GROUP BY ()` return?
 
 <details>
 <summary>Show answers</summary>
 
 1. `(Country, City)`, `(Country)`, and `()` — the grand total.
 2. The country level does not group by `City`, but all parts of a `UNION ALL` must have the same columns, so the query fills the column with `NULL`.
-3. No rows. `WHERE 1 = 0` leaves an empty input, and `GROUP BY ()` returns one row per group — there are no rows, so there is no group. Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
 
@@ -262,39 +239,30 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
-These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. How the server computes the levels, and how many times it reads the table, is up to the query optimizer. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
+These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. How the server computes the levels, and how many times it reads the table, is up to the query optimizer. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`. We say that the column was **rolled away**:
 
 ![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
 
 `ROLLUP` fixes the query, not the result: the totals still show `NULL` and still come out above their details, exactly as in Section 1.1. Section 3 adds the labels (3.2) and puts the totals at the bottom (3.3).
 
-## 2.3 The NULL warning
-
-`NULL` in a `ROLLUP` result column can mean two different things:
-
-1. This column was rolled away at this level (a subtotal or grand-total row), **or**
-2. the underlying data in this row genuinely is `NULL`.
-
-You cannot tell these apart from the value alone. Section 3 introduces the function that can, and Section 3.4 shows what goes wrong without it.
-
-## 2.4 Check your understanding
+## 2.3 Check your understanding
 
 1. Describe the algorithm for `ROLLUP(a, b, c)` in your own words.
 2. How many grouping levels does `ROLLUP(a, b, c)` produce?
-3. What does a `NULL` in a `ROLLUP` result column mean?
+3. In the result of Section 2.2, one row has `Croatia`, `NULL` and `700`. What does this `NULL` mean?
 
 <details>
 <summary>Show answers</summary>
 
 1. Group by the full column list, then repeatedly drop the rightmost column and group again, until no columns remain (the grand total).
 2. Four: `(a, b, c)`, `(a, b)`, `(a)`, `()`.
-3. Usually "this column was rolled away at this level" — but if the underlying data also contains `NULL`s, you cannot distinguish the two without `GROUPING()`.
+3. The row comes from the level `(Country)`, which does not group by `City`: the column was *rolled away*. The row is the subtotal of all cities in Croatia.
 
 </details>
 
 ---
 
-# Section 3 – Reading Multi-Level NULLs with GROUPING()
+# Section 3 – GROUPING(): Finishing the Report
 
 The report from Section 2.2 has the right numbers, but two problems from Section 1.1 are still open: the totals show `NULL` instead of a label, and they stand above their details. Both need the answer to the same question: **which rows are totals?**
 
@@ -401,7 +369,9 @@ INSERT INTO Sale (Country, City, SaleDate, Amount)
 VALUES ('Croatia', NULL, '2025-11-03', 50);
 ```
 
-Compare the two ways of labeling side by side:
+The next query labels the rows in both ways, side by side.
+
+**Predict:** which label does the new sale get in each column?
 
 ```sql
 SELECT
@@ -424,11 +394,7 @@ Result (the four rows of Croatia):
 | Croatia | Zagreb | Zagreb | Zagreb | 300 |
 | Croatia | NULL | Total | Total | 750 |
 
-Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). This is the trap from Section 2.3: `IS NULL` looks only at the value, so it calls both of them *Total*. `GROUPING()` knows which one is the total.
-
-`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist:
-
-![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
+Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). `IS NULL` looks only at the value, so it calls both of them *Total*. `GROUPING()` knows which one is the total.
 
 Only one thing is left: the new sale shows `NULL` as its city. Once `GROUPING()` has taken care of the totals, any `NULL` that remains is real data, so it can get its own label:
 
@@ -466,7 +432,13 @@ That sale was only a test, and the following sections do not need it. Remove it:
 DELETE FROM Sale WHERE City IS NULL;
 ```
 
-## 3.5 On the real data
+## 3.5 When does GROUPING() run?
+
+`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist. The picture shows the two `NULL` rows of Croatia from Section 3.4:
+
+![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
+
+## 3.6 On the real data
 
 The same report on `AdventureWorksENG`. The query is the one from Section 3.3; only the `FROM` is longer, because country and city come from four joined tables. Written with `UNION ALL`, each of the three levels would repeat all four `JOIN`s.
 
@@ -508,17 +480,17 @@ Result (the first 6 and the last of 17 rows):
 | ... | ... | ... |
 | Grand total | Total | 109846381.40 |
 
-## 3.6 Check your understanding
+## 3.7 Check your understanding
 
 1. In Section 3.4, why does `CASE WHEN City IS NULL` label the new sale as *Total*, while `GROUPING()` does not?
-2. What does `GROUPING(City)` return for a detail row where `City` genuinely is `NULL`?
+2. Why can't you use `WHERE GROUPING(City) = 1` to keep only the totals? Which clause can do it?
 3. Why does Section 3.3 sort by `GROUPING(City)` before `City`?
 
 <details>
 <summary>Show answers</summary>
 
-1. Both have `Country = 'Croatia'` and `City = NULL`. In one the city is really unknown; in the other `ROLLUP` removed the column to build the subtotal. The values are identical, so `IS NULL` treats them the same; only `GROUPING(City)` (`0` or `1`) differs.
-2. `0` — the row is still a genuine detail row, even though the column's value happens to be `NULL`.
+1. The new sale and the Croatia subtotal both have `City = NULL`, and `IS NULL` sees only that value. `GROUPING(City)` tells how the row was made: `0` for the sale, whose city is really unknown, and `1` for the subtotal, where `ROLLUP` removed the column.
+2. `WHERE` runs before `GROUP BY`, when the totals do not exist yet. `HAVING` runs after it, so `HAVING GROUPING(City) = 1` works.
 3. Detail rows have `GROUPING(City) = 0`, the country subtotal has `1`. Sorting by the flag first puts the subtotal after the cities of its country, whatever its label is. Sorting by `City` alone sorts the labels as text.
 
 </details>
@@ -680,7 +652,26 @@ Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the
 | `CUBE` | Every possible subtotal |
 | `GROUPING SETS` | Exactly the levels you list |
 
-## 5.3 Check your understanding
+## 5.3 A closer look at ()
+
+The level `()` groups by nothing: the whole table is one group. It can also stand alone, as `GROUP BY ()`:
+
+```sql
+-- The bare aggregate
+SELECT SUM(Amount) AS GrandTotal FROM Sale;
+
+-- Group by nothing
+SELECT SUM(Amount) AS GrandTotal FROM Sale GROUP BY ();
+```
+
+Both return `1500`. They differ only on an empty input:
+
+| Form | Over 0 rows |
+|---|---|
+| Bare aggregate | 1 result row, value `NULL` |
+| `GROUP BY ()` | 0 result rows |
+
+## 5.4 Check your understanding
 
 Questions 2 to 4 are about choosing the tool. Decide which rows the result must contain before you think about the syntax.
 
@@ -688,6 +679,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 2. You need revenue for every country and city, a subtotal for every country, and a grand total. Which tool do you choose, and why?
 3. You need only the totals: one row per country, one row per year, and the grand total — without the rows per country and year. Which tool do you choose?
 4. You need every combination: rows per country and year, totals per country, totals per year, and the grand total. Which tool do you choose?
+5. What does `SELECT SUM(Amount) FROM Sale WHERE 1 = 0 GROUP BY ()` return?
 
 <details>
 <summary>Show answers</summary>
@@ -696,6 +688,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
 3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.2).
 4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
+5. No rows. `WHERE 1 = 0` leaves an empty input, and `GROUP BY ()` returns one row per group — there are no rows, so there is no group. Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
 
@@ -804,7 +797,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 ## 6.3 Where it runs in the query
 
-Window functions run in `SELECT` — in the same logical order as in the picture in Section 3.4: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.
+Window functions run in `SELECT` — in the same logical order as in the picture in Section 3.5: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.
 
 If a query has a `GROUP BY`, the window function sees the **aggregated** rows, not the original table. When you need the individual rows, leave the `GROUP BY` out — most window-function queries have none. When you want to rank or compare the groups themselves, the `GROUP BY` is exactly right (Section 7.4).
 
@@ -1530,11 +1523,11 @@ DROP DATABASE Lab11;
 
 # Key takeaways
 
-- **`GROUP BY ()` is the grand-total idiom.** Identical to a bare aggregate except on an empty table.
 - **`ROLLUP(a, b, c)` walks up the hierarchy.** Four grouping levels for three columns.
 - **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
+- **`GROUP BY ()` is the grand-total idiom.** Identical to a bare aggregate except on an empty table.
 - **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood. Before writing a query, ask: every source row, or one row per group?
 - **The shape is always `func(...) OVER (PARTITION BY ... ORDER BY ... frame)`.** Three optional pieces, each with a specific job.
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).

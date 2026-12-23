@@ -174,7 +174,7 @@ Result:
 
 The numbers are right, but **the query** is not good:
 
-- every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 3.6 shows the real report);
+- every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Exercise 6 asks for this report on `AdventureWorksENG`, where country and city come from four joined tables);
 - every level needs its own `SELECT`, so a report with four levels needs four queries.
 
 And **the result** is not yet the report management asked for:
@@ -438,49 +438,7 @@ DELETE FROM Sale WHERE City IS NULL;
 
 ![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
 
-## 3.6 On the real data
-
-The same report on `AdventureWorksENG`. The query is the one from Section 3.3; only the `FROM` is longer, because country and city come from four joined tables. Written with `UNION ALL`, each of the three levels would repeat all four `JOIN`s.
-
-```sql
-USE AdventureWorksENG;
-GO
-
-SELECT
-    CASE WHEN GROUPING(s.Name) = 1 THEN 'Grand total'
-         ELSE s.Name
-    END AS Country,
-    CASE WHEN GROUPING(c.Name) = 1 THEN 'Total'
-         ELSE c.Name
-    END AS City,
-    SUM(ii.TotalPrice) AS Revenue
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY ROLLUP (s.Name, c.Name)
-ORDER BY GROUPING(s.Name), s.Name, GROUPING(c.Name), c.Name;
-```
-
-The `CASE` needs no `(unknown)` branch: every customer in `AdventureWorksENG` has a city.
-
-Result (the first 6 and the last of 17 rows):
-
-> The result tables show amounts rounded to two decimal places. SSMS shows six, because `TotalPrice` has six decimal places.
-
-| Country | City | Revenue |
-|---|---|---:|
-| Croatia | Osijek | 8033930.58 |
-| Croatia | Pula | 7959271.67 |
-| Croatia | Rijeka | 8808797.44 |
-| Croatia | Split | 11539959.82 |
-| Croatia | Zagreb | 9310550.36 |
-| Croatia | Total | 45652509.87 |
-| ... | ... | ... |
-| Grand total | Total | 109846381.40 |
-
-## 3.7 Check your understanding
+## 3.6 Check your understanding
 
 1. In Section 3.4, why does `CASE WHEN City IS NULL` label the new sale as *Total*, while `GROUPING()` does not?
 2. Why can't you use `WHERE GROUPING(City) = 1` to keep only the totals? Which clause can do it?
@@ -524,13 +482,6 @@ Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. W
 ![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
 
 ## 4.2 Demo: country and year
-
-This demo uses the `Sale` table again, so go back to the `Lab11` database:
-
-```sql
-USE Lab11;
-GO
-```
 
 ```sql
 SELECT
@@ -1441,6 +1392,8 @@ ORDER BY Country, RankInCountry;
 ```
 
 Result (Croatia and the first row of Germany, out of 13 rows):
+
+> The result tables show amounts rounded to two decimal places. SSMS shows six, because `TotalPrice` has six decimal places.
 
 | Country | City | Revenue | RankInCountry |
 |---|---|---:|---:|

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" role="img" aria-labelledby="svgTitle svgDesc">
-  <title id="svgTitle">The report management asks for</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Revenue by country and city</title>
   <desc id="svgDesc">The report management asks for, with the columns Country, City and Revenue. Croatia: Split 400, Zagreb 300, Total 700. Germany: Berlin 600, Munich 200, Total 800. Grand total: 1500.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
@@ -7,44 +7,59 @@
     </filter>
     <style>
       .t { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 22px; fill: #334155; }
-      .b { font-weight: 700; fill: #172554; }
-      .h { font-size: 18px; font-weight: 700; fill: #64748b; }
+      .b { font-weight: 700; }
+      .h { font-size: 20px; font-weight: 700; fill: #475569; }
       .title { font-size: 30px; font-weight: 750; fill: #172554; }
-      .w { font-weight: 700; fill: #ffffff; }
+      .l { font-size: 17px; font-weight: 650; }
       .num { font-variant-numeric: tabular-nums; }
     </style>
   </defs>
-  <rect width="900" height="640" fill="#ffffff"/>
-  <rect x="50" y="35" width="800" height="565" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
-  <text class="t title" x="110" y="98">Revenue by Country and City</text>
-  <text class="t h" x="110" y="148" text-anchor="start">Country</text>
-  <text class="t h" x="400" y="148" text-anchor="start">City</text>
-  <text class="t h num" x="790" y="148" text-anchor="end">Revenue</text>
-  <line x1="90" y1="164" x2="810" y2="164" stroke="#94a3b8" stroke-width="2"/>
-  <text class="t " x="110" y="201" text-anchor="start">Croatia</text>
-  <text class="t " x="400" y="201" text-anchor="start">Split</text>
-  <text class="t  num" x="790" y="201" text-anchor="end">400</text>
-  <line x1="90" y1="218" x2="810" y2="218" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text class="t " x="110" y="251" text-anchor="start">Croatia</text>
-  <text class="t " x="400" y="251" text-anchor="start">Zagreb</text>
-  <text class="t  num" x="790" y="251" text-anchor="end">300</text>
-  <rect x="90" y="268" width="720" height="50" rx="6" fill="#e0e7ff"/>
-  <text class="t b" x="110" y="301" text-anchor="start">Croatia</text>
-  <text class="t b" x="400" y="301" text-anchor="start">Total</text>
-  <text class="t b num" x="790" y="301" text-anchor="end">700</text>
-  <text class="t " x="110" y="357" text-anchor="start">Germany</text>
-  <text class="t " x="400" y="357" text-anchor="start">Berlin</text>
-  <text class="t  num" x="790" y="357" text-anchor="end">600</text>
-  <line x1="90" y1="374" x2="810" y2="374" stroke="#e2e8f0" stroke-width="1.5"/>
-  <text class="t " x="110" y="407" text-anchor="start">Germany</text>
-  <text class="t " x="400" y="407" text-anchor="start">Munich</text>
-  <text class="t  num" x="790" y="407" text-anchor="end">200</text>
-  <rect x="90" y="424" width="720" height="50" rx="6" fill="#e0e7ff"/>
-  <text class="t b" x="110" y="457" text-anchor="start">Germany</text>
-  <text class="t b" x="400" y="457" text-anchor="start">Total</text>
-  <text class="t b num" x="790" y="457" text-anchor="end">800</text>
-  <rect x="90" y="492" width="720" height="54" rx="6" fill="#172554"/>
-  <text class="t w" x="110" y="527" text-anchor="start">Grand total</text>
-  <text class="t w" x="400" y="527" text-anchor="start">Total</text>
-  <text class="t w num" x="790" y="527" text-anchor="end">1500</text>
+  <rect width="900" height="650" fill="#ffffff"/>
+  <rect x="50" y="35" width="800" height="580" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  <text class="t title" x="90" y="98">Revenue by Country and City</text>
+  <text class="t h" x="110" y="150" text-anchor="start">Country</text>
+  <text class="t h" x="370" y="150" text-anchor="start">City</text>
+  <text class="t h" x="790" y="150" text-anchor="end">Revenue</text>
+  <rect x="90" y="166" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="198" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="350" y="166" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="198" text-anchor="start" style="fill:#334155">Split</text>
+  <rect x="610" y="166" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="198" text-anchor="end" style="fill:#334155">400</text>
+  <rect x="90" y="222" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="254" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="350" y="222" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="254" text-anchor="start" style="fill:#334155">Zagreb</text>
+  <rect x="610" y="222" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="254" text-anchor="end" style="fill:#334155">300</text>
+  <rect x="90" y="278" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="110" y="310" text-anchor="start" style="fill:#0369a1">Croatia</text>
+  <rect x="350" y="278" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="370" y="310" text-anchor="start" style="fill:#0369a1">Total</text>
+  <rect x="610" y="278" width="200" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="790" y="310" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="346" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="378" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="350" y="346" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="378" text-anchor="start" style="fill:#334155">Berlin</text>
+  <rect x="610" y="346" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="378" text-anchor="end" style="fill:#334155">600</text>
+  <rect x="90" y="402" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="434" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="350" y="402" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="434" text-anchor="start" style="fill:#334155">Munich</text>
+  <rect x="610" y="402" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="434" text-anchor="end" style="fill:#334155">200</text>
+  <rect x="90" y="458" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="110" y="490" text-anchor="start" style="fill:#0369a1">Germany</text>
+  <rect x="350" y="458" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="370" y="490" text-anchor="start" style="fill:#0369a1">Total</text>
+  <rect x="610" y="458" width="200" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="790" y="490" text-anchor="end" style="fill:#0369a1">800</text>
+  <rect x="90" y="526" width="250" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b" x="110" y="558" text-anchor="start" style="fill:#6d28d9">Grand total</text>
+  <rect x="350" y="526" width="250" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b" x="370" y="558" text-anchor="start" style="fill:#6d28d9">Total</text>
+  <rect x="610" y="526" width="200" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b num" x="790" y="558" text-anchor="end" style="fill:#6d28d9">1500</text>
 </svg>

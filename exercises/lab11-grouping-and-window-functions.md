@@ -137,7 +137,7 @@ List exactly the three levels you want inside `GROUPING SETS`; the empty set `()
 <details>
 <summary>Hint for the optional step</summary>
 
-Add `GROUPING(p.Color)` as a column (Lab 11, Section 3). To see fewer rows, leave out the rows per product name: `HAVING GROUPING(p.Name) = 1`.
+Add `GROUPING(p.Color)` as a column (Lab 11, Section 3.5). To see fewer rows, leave out the rows per product name: `HAVING GROUPING(p.Name) = 1`.
 
 </details>
 

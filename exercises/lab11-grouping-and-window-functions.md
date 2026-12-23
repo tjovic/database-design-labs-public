@@ -2,7 +2,7 @@
 
 **Database:** `AdventureWorksENG`
 
-These exercises build on [Lab 11 – Advanced Grouping and Window Functions](../labs/lab11-grouping-and-window-functions.md) and use `AdventureWorksENG`. They are grouped like the lab: Part A practises `ROLLUP`, `CUBE`, `GROUPING SETS`, and `GROUPING()`; Parts B–D practise ranking functions, aggregate window functions with running totals and frames, and the analytical functions `LAG`, `LEAD`, and `FIRST_VALUE`. Exercise 22 adds a function the lab does not cover, the median. The last exercise combines several of them.
+These exercises build on [Lab 11 – Advanced Grouping and Window Functions](../labs/lab11-grouping-and-window-functions.md) and use `AdventureWorksENG`. They are grouped like the lab: Part A practises `ROLLUP`, `CUBE`, and `GROUPING SETS`, with optional steps that use `GROUPING()`; Parts B–D practise ranking functions, aggregate window functions with running totals and frames, and the analytical functions `LAG`, `LEAD`, and `FIRST_VALUE`. Exercise 22 adds a function the lab does not cover, the median. The last exercise combines several of them.
 
 All exercises are plain `SELECT` statements, except Exercise 19, which creates a small table.
 
@@ -204,19 +204,48 @@ Expected result: both queries return the same 9 rows — 8 colors and a grand to
 
 ---
 
-## Exercise 6 — Revenue by country and city, labeled [ADVANCED]
+## Exercise 6 — Revenue by country and city [INTERMEDIATE]
 
-Report revenue by `(Country, City)`, then by `Country`, then a grand total — the classic `ROLLUP` shape. Use `GROUPING()` to label the subtotal rows cleanly.
+With one query, report the revenue for every city in every country, the total for every country, and the grand total.
+
+**Optional:** label the total rows `ALL CITIES` and `ALL COUNTRIES` instead of `NULL`, and place every total after the rows it summarizes.
 
 <details>
 <summary>Hint</summary>
 
-`GROUPING(col)` returns `1` on rows where that column was rolled away. Use it in a `CASE` for the label and in `ORDER BY` to place subtotals after their details. In this database, a country is a row of `State`.
+Country and city form a hierarchy. Which tool gives subtotals up a hierarchy? In this database, a country is a row of `State`.
+
+</details>
+
+<details>
+<summary>Hint for the optional step</summary>
+
+`GROUPING(col)` returns `1` on rows where that column was rolled away. Use it in a `CASE` for the label and in `ORDER BY` for the order (Lab 11, Section 3).
 
 </details>
 
 <details>
 <summary>Solution</summary>
+
+```sql
+SELECT
+    s.Name AS Country,
+    c.Name AS City,
+    SUM(ii.TotalPrice) AS Revenue
+FROM InvoiceItem ii
+JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
+JOIN Customer cu ON cu.IDCustomer = i.CustomerID
+JOIN City c ON c.IDCity = cu.CityID
+JOIN State s ON s.IDState = c.StateID
+GROUP BY ROLLUP (s.Name, c.Name);
+```
+
+Expected result: 17 rows — 13 cities, 3 country totals (`City` is `NULL`), and the grand total (both columns are `NULL`). Croatia has the highest revenue, about `45.7` million.
+
+</details>
+
+<details>
+<summary>Solution for the optional step</summary>
 
 ```sql
 SELECT
@@ -232,9 +261,7 @@ GROUP BY ROLLUP (s.Name, c.Name)
 ORDER BY GROUPING(s.Name), s.Name, GROUPING(c.Name), c.Name;
 ```
 
-This is the kind of query that ends up wrapped in a stored procedure and called directly by a dashboard — with the `GROUPING()` labels in place, the result is renderable with no post-processing needed in the application.
-
-Expected result: 16 rows — the cities of Croatia, Germany, and Italy, an `ALL CITIES` row after each country, and `ALL COUNTRIES` / `ALL CITIES` at the end. Croatia has the highest revenue, about `45.7` million.
+The same 17 rows, now with an `ALL CITIES` row after the cities of each country and `ALL COUNTRIES` / `ALL CITIES` at the end. The result can go straight into a report, with no more work in the application.
 
 </details>
 
@@ -248,7 +275,7 @@ For the sales meeting, management wants one table of revenue (`SUM(InvoiceItem.T
 - each year's total for all categories;
 - the grand total.
 
-Rows that are totals must be labeled (`ALL CATEGORIES`, `ALL YEARS`) instead of showing `NULL`, and they must come after the rows they summarize.
+**Optional:** label the total rows (`ALL CATEGORIES`, `ALL YEARS`) instead of showing `NULL`, and place them after the rows they summarize.
 
 <details>
 <summary>Hint 1</summary>
@@ -260,12 +287,41 @@ List the grouping levels the meeting needs: (category, year), (category), (year)
 <details>
 <summary>Hint 2</summary>
 
-`CUBE (c.Name, YEAR(i.InvoiceDate))`. The year is a number, so convert it to text before putting `'ALL YEARS'` in the same column. `GROUPING()` takes the same expression as the `GROUP BY`.
+`CUBE (c.Name, YEAR(i.InvoiceDate))`. The category of a product is two joins away: `Product` → `Subcategory` → `Category`.
+
+</details>
+
+<details>
+<summary>Hint for the optional step</summary>
+
+`GROUPING()` takes the same expression as the `GROUP BY`. The year is a number, so convert it to text before putting `'ALL YEARS'` in the same column.
 
 </details>
 
 <details>
 <summary>Solution</summary>
+
+```sql
+SELECT
+    c.Name AS Category,
+    YEAR(i.InvoiceDate) AS InvoiceYear,
+    SUM(ii.TotalPrice) AS Revenue
+FROM InvoiceItem ii
+JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
+JOIN Product p ON p.IDProduct = ii.ProductID
+JOIN Subcategory s ON s.IDSubcategory = p.SubcategoryID
+JOIN Category c ON c.IDCategory = s.CategoryID
+GROUP BY CUBE (c.Name, YEAR(i.InvoiceDate));
+```
+
+Expected result: 25 rows — 4 categories × 4 years, a total for each category (`InvoiceYear` is `NULL`), a total for each year (`Category` is `NULL`), and the grand total of about `109,846,381.40`. `Bicycles` brings in about `94.7` million of that.
+
+`ROLLUP (c.Name, YEAR(...))` would miss the four "all categories in one year" rows: it only rolls up from right to left. `GROUPING SETS ((c.Name, YEAR(...)), (c.Name), (YEAR(...)), ())` gives the same result as `CUBE`, just longer.
+
+</details>
+
+<details>
+<summary>Solution for the optional step</summary>
 
 ```sql
 SELECT
@@ -285,9 +341,7 @@ ORDER BY
     GROUPING(YEAR(i.InvoiceDate)), InvoiceYear;
 ```
 
-Expected result: 25 rows — 4 categories × 4 years, an `ALL YEARS` row for each category, an `ALL CATEGORIES` row for each year, and the grand total of about `109,846,381.40`. `Bicycles` brings in about `94.7` million of that.
-
-`ROLLUP (c.Name, YEAR(...))` would miss the four "all categories in one year" rows: it only rolls up from right to left. `GROUPING SETS ((c.Name, YEAR(...)), (c.Name), (YEAR(...)), ())` gives the same result as `CUBE`, just longer.
+The same 25 rows, labeled and in report order.
 
 </details>
 
@@ -344,11 +398,10 @@ For each request, write down the grouping levels it needs, for example `(Country
     (
         (YEAR(i.InvoiceDate), MONTH(i.InvoiceDate)),
         (YEAR(i.InvoiceDate))
-    )
-    ORDER BY InvoiceYear, GROUPING(MONTH(i.InvoiceDate)), InvoiceMonth;
+    );
     ```
 
-    Expected result: 41 rows — 37 months from July 2001 to July 2004 and one total for each of the four years. 2003 has the most invoices, `12,443`.
+    Expected result: 41 rows — 37 months from July 2001 to July 2004 and one total for each of the four years. 2004 has the most invoices, `13,951`, although its data ends in July.
 
 </details>
 

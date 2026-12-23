@@ -38,7 +38,7 @@ After completing this lab, you should be able to:
 
 # Setup: the Lab11 database
 
-Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. At the end of each part, the same tools run on `AdventureWorksENG`.
+Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. Then the same tools run on `AdventureWorksENG`.
 
 ```sql
 CREATE DATABASE Lab11;
@@ -266,7 +266,7 @@ These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from 
 
 ![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
 
-`ROLLUP` fixes the query, not the result: the totals still show `NULL` and still come out above their details, exactly as in Section 1.1. Section 3 adds the labels (3.3) and puts the totals at the bottom (3.4).
+`ROLLUP` fixes the query, not the result: the totals still show `NULL` and still come out above their details, exactly as in Section 1.1. Section 3 adds the labels (3.2) and puts the totals at the bottom (3.3).
 
 ## 2.3 The NULL warning
 
@@ -275,7 +275,7 @@ These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from 
 1. This column was rolled away at this level (a subtotal or grand-total row), **or**
 2. the underlying data in this row genuinely is `NULL`.
 
-You cannot tell these apart from the value alone. Section 3 shows the problem and the fix.
+You cannot tell these apart from the value alone. Section 3 introduces the function that can, and Section 3.4 shows what goes wrong without it.
 
 ## 2.4 Check your understanding
 
@@ -296,40 +296,9 @@ You cannot tell these apart from the value alone. Section 3 shows the problem an
 
 # Section 3 – Reading Multi-Level NULLs with GROUPING()
 
-## 3.1 The trap
+The report from Section 2.2 has the right numbers, but two problems from Section 1.1 are still open: the totals show `NULL` instead of a label, and they stand above their details. Both need the answer to the same question: **which rows are totals?**
 
-A new sale arrives, and nobody recorded the city:
-
-```sql
-INSERT INTO Sale (Country, City, SaleDate, Amount)
-VALUES ('Croatia', NULL, '2025-11-03', 50);
-```
-
-Run the report from Section 2.2 again:
-
-```sql
-SELECT Country, City, SUM(Amount) AS Revenue
-FROM Sale
-GROUP BY ROLLUP (Country, City)
-ORDER BY Country, City;
-```
-
-Result:
-
-| Country | City | Revenue |
-|---|---|---:|
-| NULL | NULL | 1550 |
-| Croatia | NULL | 50 |
-| Croatia | NULL | 750 |
-| Croatia | Split | 400 |
-| Croatia | Zagreb | 300 |
-| Germany | NULL | 800 |
-| Germany | Berlin | 600 |
-| Germany | Munich | 200 |
-
-Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). Same values, two different meanings, and nothing in the result tells them apart. The two rows can even come out in the opposite order, because `ORDER BY` sees them as equal.
-
-## 3.2 The fix: GROUPING()
+## 3.1 GROUPING(): which rows are totals?
 
 `GROUPING(col)` returns `1` if `col` was rolled away to produce the current row, and `0` otherwise:
 
@@ -337,9 +306,9 @@ Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city
 SELECT
     Country,
     City,
+    SUM(Amount) AS Revenue,
     GROUPING(Country) AS CountryRolledUp, -- NEW
-    GROUPING(City) AS CityRolledUp,       -- NEW
-    SUM(Amount) AS Revenue
+    GROUPING(City) AS CityRolledUp        -- NEW
 FROM Sale
 GROUP BY ROLLUP (Country, City)
 ORDER BY Country, City;
@@ -347,24 +316,19 @@ ORDER BY Country, City;
 
 Result:
 
-| Country | City | CountryRolledUp | CityRolledUp | Revenue |
+| Country | City | Revenue | CountryRolledUp | CityRolledUp |
 |---|---|---:|---:|---:|
-| NULL | NULL | 1 | 1 | 1550 |
-| Croatia | NULL | 0 | 0 | 50 |
-| Croatia | NULL | 0 | 1 | 750 |
-| Croatia | Split | 0 | 0 | 400 |
-| Croatia | Zagreb | 0 | 0 | 300 |
-| Germany | NULL | 0 | 1 | 800 |
-| Germany | Berlin | 0 | 0 | 600 |
-| Germany | Munich | 0 | 0 | 200 |
+| NULL | NULL | 1500 | 1 | 1 |
+| Croatia | NULL | 700 | 0 | 1 |
+| Croatia | Split | 400 | 0 | 0 |
+| Croatia | Zagreb | 300 | 0 | 0 |
+| Germany | NULL | 800 | 0 | 1 |
+| Germany | Berlin | 600 | 0 | 0 |
+| Germany | Munich | 200 | 0 | 0 |
 
-Now the two `Croatia` rows differ: `CityRolledUp = 0` is the real sale with no city, `CityRolledUp = 1` is the subtotal. The grand-total row has `1` in both columns.
+The two flags name the level of every row: `0, 0` is a city, `0, 1` is a country subtotal, and `1, 1` is the grand total.
 
-`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist:
-
-![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
-
-## 3.3 Readable labels
+## 3.2 Readable labels
 
 A report should not show `0` and `1` columns. `CASE` turns the flags into labels:
 
@@ -374,7 +338,6 @@ SELECT
          ELSE Country
     END AS Country,
     CASE WHEN GROUPING(City) = 1 THEN 'Total'          -- NEW
-         WHEN City IS NULL       THEN '(unknown)'
          ELSE City
     END AS City,
     SUM(Amount) AS Revenue
@@ -387,20 +350,19 @@ Result:
 
 | Country | City | Revenue |
 |---|---|---:|
-| Croatia | (unknown) | 50 |
 | Croatia | Split | 400 |
-| Croatia | Total | 750 |
+| Croatia | Total | 700 |
 | Croatia | Zagreb | 300 |
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 | Germany | Total | 800 |
-| Grand total | Total | 1550 |
+| Grand total | Total | 1500 |
 
 The labels are right, but the order is not. `ORDER BY Country, City` now sorts the labels as text, so `Total` lands between `Split` and `Zagreb`.
 
-## 3.4 The report order
+## 3.3 The report order
 
-Sort by the `GROUPING()` flag before each column. Detail rows have `0`, so they come first; the total of the group has `1`, so it comes after them:
+`GROUPING()` also works in `ORDER BY`. Sort by the flag before each column: detail rows have `0`, so they come first; the total of the group has `1`, so it comes after them:
 
 ```sql
 SELECT
@@ -408,7 +370,6 @@ SELECT
          ELSE Country
     END AS Country,
     CASE WHEN GROUPING(City) = 1 THEN 'Total'
-         WHEN City IS NULL       THEN '(unknown)'
          ELSE City
     END AS City,
     SUM(Amount) AS Revenue
@@ -421,6 +382,75 @@ Result:
 
 | Country | City | Revenue |
 |---|---|---:|
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+| Croatia | Total | 700 |
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+| Germany | Total | 800 |
+| Grand total | Total | 1500 |
+
+This is exactly the report management asked for in Section 1.1, from one short query.
+
+## 3.4 Why not just IS NULL?
+
+In this data, every `NULL` city is a total, so `CASE WHEN City IS NULL THEN 'Total'` would give the same labels. Then a new sale arrives, and nobody recorded the city:
+
+```sql
+INSERT INTO Sale (Country, City, SaleDate, Amount)
+VALUES ('Croatia', NULL, '2025-11-03', 50);
+```
+
+Compare the two ways of labeling side by side:
+
+```sql
+SELECT
+    Country,
+    City,
+    CASE WHEN City IS NULL THEN 'Total' ELSE City END AS WithIsNull, -- NEW
+    CASE WHEN GROUPING(City) = 1 THEN 'Total' ELSE City END AS WithGrouping,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY GROUPING(Country), Country, GROUPING(City), City;
+```
+
+Result (the four rows of Croatia):
+
+| Country | City | WithIsNull | WithGrouping | Revenue |
+|---|---|---|---|---:|
+| Croatia | NULL | **Total** | NULL | 50 |
+| Croatia | Split | Split | Split | 400 |
+| Croatia | Zagreb | Zagreb | Zagreb | 300 |
+| Croatia | NULL | Total | Total | 750 |
+
+Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). This is the trap from Section 2.3: `IS NULL` looks only at the value, so it calls both of them *Total*. `GROUPING()` knows which one is the total.
+
+`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist:
+
+![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
+
+Only one thing is left: the new sale shows `NULL` as its city. Once `GROUPING()` has taken care of the totals, any `NULL` that remains is real data, so it can get its own label:
+
+```sql
+SELECT
+    CASE WHEN GROUPING(Country) = 1 THEN 'Grand total'
+         ELSE Country
+    END AS Country,
+    CASE WHEN GROUPING(City) = 1 THEN 'Total'
+         WHEN City IS NULL       THEN '(unknown)' -- NEW: a real NULL
+         ELSE City
+    END AS City,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY ROLLUP (Country, City)
+ORDER BY GROUPING(Country), Country, GROUPING(City), City;
+```
+
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
 | Croatia | (unknown) | 50 |
 | Croatia | Split | 400 |
 | Croatia | Zagreb | 300 |
@@ -430,29 +460,15 @@ Result:
 | Germany | Total | 800 |
 | Grand total | Total | 1550 |
 
-The totals are now below their details, and the sale with the unknown city is clearly labeled.
-
 That sale was only a test, and the following sections do not need it. Remove it:
 
 ```sql
 DELETE FROM Sale WHERE City IS NULL;
 ```
 
-Run the report query again. The `(unknown)` row is gone, and the result is exactly the table management asked for in Section 1.1:
-
-| Country | City | Revenue |
-|---|---|---:|
-| Croatia | Split | 400 |
-| Croatia | Zagreb | 300 |
-| Croatia | Total | 700 |
-| Germany | Berlin | 600 |
-| Germany | Munich | 200 |
-| Germany | Total | 800 |
-| Grand total | Total | 1500 |
-
 ## 3.5 On the real data
 
-The same report on `AdventureWorksENG`. The query is the one from Section 3.4; only the `FROM` is longer, because country and city come from four joined tables. Written with `UNION ALL`, each of the three levels would repeat all four `JOIN`s.
+The same report on `AdventureWorksENG`. The query is the one from Section 3.3; only the `FROM` is longer, because country and city come from four joined tables. Written with `UNION ALL`, each of the three levels would repeat all four `JOIN`s.
 
 ```sql
 USE AdventureWorksENG;
@@ -475,7 +491,7 @@ GROUP BY ROLLUP (s.Name, c.Name)
 ORDER BY GROUPING(s.Name), s.Name, GROUPING(c.Name), c.Name;
 ```
 
-The `CASE` has no `(unknown)` branch: every customer in `AdventureWorksENG` has a city.
+The `CASE` needs no `(unknown)` branch: every customer in `AdventureWorksENG` has a city.
 
 Result (the first 6 and the last of 17 rows):
 
@@ -494,14 +510,14 @@ Result (the first 6 and the last of 17 rows):
 
 ## 3.6 Check your understanding
 
-1. In Section 3.1, why can't you tell the two `Croatia` rows apart without `GROUPING()`?
+1. In Section 3.4, why does `CASE WHEN City IS NULL` label the new sale as *Total*, while `GROUPING()` does not?
 2. What does `GROUPING(City)` return for a detail row where `City` genuinely is `NULL`?
-3. Why does Section 3.4 sort by `GROUPING(City)` before `City`?
+3. Why does Section 3.3 sort by `GROUPING(City)` before `City`?
 
 <details>
 <summary>Show answers</summary>
 
-1. Both have `Country = 'Croatia'` and `City = NULL`. In one the city is really unknown; in the other `ROLLUP` removed the column to build the subtotal. The values are identical; only `GROUPING(City)` (`0` or `1`) differs.
+1. Both have `Country = 'Croatia'` and `City = NULL`. In one the city is really unknown; in the other `ROLLUP` removed the column to build the subtotal. The values are identical, so `IS NULL` treats them the same; only `GROUPING(City)` (`0` or `1`) differs.
 2. `0` — the row is still a genuine detail row, even though the column's value happens to be `NULL`.
 3. Detail rows have `GROUPING(City) = 0`, the country subtotal has `1`. Sorting by the flag first puts the subtotal after the cities of its country, whatever its label is. Sorting by `City` alone sorts the labels as text.
 
@@ -788,7 +804,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 ## 6.3 Where it runs in the query
 
-Window functions run in `SELECT` — in the same logical order as in the picture in Section 3.2: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.
+Window functions run in `SELECT` — in the same logical order as in the picture in Section 3.4: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.
 
 If a query has a `GROUP BY`, the window function sees the **aggregated** rows, not the original table. When you need the individual rows, leave the `GROUP BY` out — most window-function queries have none. When you want to rank or compare the groups themselves, the `GROUP BY` is exactly right (Section 7.4).
 

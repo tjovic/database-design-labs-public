@@ -317,12 +317,12 @@ Result:
 | Country | City | Revenue |
 |---|---|---:|
 | Croatia | Split | 400 |
-| Croatia | Total | 700 |
+| **Croatia** | **Total** | **700** |
 | Croatia | Zagreb | 300 |
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
-| Germany | Total | 800 |
-| Grand total | Total | 1500 |
+| **Germany** | **Total** | **800** |
+| **Grand total** | **Total** | **1500** |
 
 The labels are right, but the order is not. `ORDER BY Country, City` now sorts the labels as text, so `Total` lands between `Split` and `Zagreb`.
 
@@ -350,11 +350,11 @@ Result:
 |---|---|---:|
 | Croatia | Split | 400 |
 | Croatia | Zagreb | 300 |
-| Croatia | Total | 700 |
+| **Croatia** | **Total** | **700** |
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
-| Germany | Total | 800 |
-| Grand total | Total | 1500 |
+| **Germany** | **Total** | **800** |
+| **Grand total** | **Total** | **1500** |
 
 This is exactly the report management asked for in Section 1.1, from one short query.
 

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="svgTitle svgDesc">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="750" viewBox="0 0 900 750" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">Revenue by country and year</title>
-  <desc id="svgDesc">A report with countries in rows and years in columns. Croatia: 400 in 2024, 300 in 2025, total 700. Germany: 200 in 2024, 600 in 2025, total 800. Year totals in the bottom row: 600 and 900. Grand total in the corner: 1500.</desc>
+  <desc id="svgDesc">The report management asks for, with the columns Country, SaleYear and Revenue. Croatia: 2024 400, 2025 300, Total 700. Germany: 2024 200, 2025 600, Total 800. Total over both countries: 2024 600, 2025 900. Grand total: 1500.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
       <feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.13"/>
@@ -14,39 +14,64 @@
       .num { font-variant-numeric: tabular-nums; }
     </style>
   </defs>
-  <rect width="900" height="500" fill="#ffffff"/>
-  <rect x="50" y="35" width="800" height="425" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  <rect width="900" height="750" fill="#ffffff"/>
+  <rect x="50" y="35" width="800" height="680" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
   <text class="t title" x="90" y="98">Revenue by Country and Year</text>
-  <text class="t h" x="420" y="150" text-anchor="end">2024</text>
-  <text class="t h" x="600" y="150" text-anchor="end">2025</text>
-  <text class="t h" x="790" y="150" text-anchor="end">Total</text>
-  <text class="t b" x="90" y="201">Croatia</text>
-  <rect x="270" y="166" width="170" height="54" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
-  <text class="t num" x="420" y="201" text-anchor="end">400</text>
-  <rect x="450" y="166" width="170" height="54" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
-  <text class="t num" x="600" y="201" text-anchor="end">300</text>
-  <rect x="650" y="166" width="160" height="54" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
-  <text class="t num b" x="790" y="201" text-anchor="end" style="fill:#0369a1">700</text>
-  <text class="t b" x="90" y="263">Germany</text>
-  <rect x="270" y="228" width="170" height="54" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
-  <text class="t num" x="420" y="263" text-anchor="end">200</text>
-  <rect x="450" y="228" width="170" height="54" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
-  <text class="t num" x="600" y="263" text-anchor="end">600</text>
-  <rect x="650" y="228" width="160" height="54" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
-  <text class="t num b" x="790" y="263" text-anchor="end" style="fill:#0369a1">800</text>
-  <text class="t b" x="90" y="339">Total</text>
-  <rect x="270" y="304" width="170" height="54" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
-  <text class="t num b" x="420" y="339" text-anchor="end" style="fill:#b45309">600</text>
-  <rect x="450" y="304" width="170" height="54" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
-  <text class="t num b" x="600" y="339" text-anchor="end" style="fill:#b45309">900</text>
-  <rect x="650" y="304" width="160" height="54" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
-  <text class="t num b" x="790" y="339" text-anchor="end" style="fill:#6d28d9">1500</text>
-  <rect x="90" y="402" width="20" height="20" rx="5" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
-  <text class="t l" x="120" y="418" style="fill:#15803d">country and year</text>
-  <rect x="290" y="402" width="20" height="20" rx="5" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
-  <text class="t l" x="320" y="418" style="fill:#0369a1">country total</text>
-  <rect x="470" y="402" width="20" height="20" rx="5" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
-  <text class="t l" x="500" y="418" style="fill:#b45309">year total</text>
-  <rect x="630" y="402" width="20" height="20" rx="5" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
-  <text class="t l" x="660" y="418" style="fill:#6d28d9">grand total</text>
+  <text class="t h" x="110" y="150" text-anchor="start">Country</text>
+  <text class="t h" x="370" y="150" text-anchor="start">SaleYear</text>
+  <text class="t h" x="790" y="150" text-anchor="end">Revenue</text>
+  <rect x="90" y="166" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="198" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="350" y="166" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="198" text-anchor="start" style="fill:#334155">2024</text>
+  <rect x="610" y="166" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="198" text-anchor="end" style="fill:#334155">400</text>
+  <rect x="90" y="222" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="254" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="350" y="222" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="254" text-anchor="start" style="fill:#334155">2025</text>
+  <rect x="610" y="222" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="254" text-anchor="end" style="fill:#334155">300</text>
+  <rect x="90" y="278" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="110" y="310" text-anchor="start" style="fill:#0369a1">Croatia</text>
+  <rect x="350" y="278" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="370" y="310" text-anchor="start" style="fill:#0369a1">Total</text>
+  <rect x="610" y="278" width="200" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="790" y="310" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="346" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="378" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="350" y="346" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="378" text-anchor="start" style="fill:#334155">2024</text>
+  <rect x="610" y="346" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="378" text-anchor="end" style="fill:#334155">200</text>
+  <rect x="90" y="402" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="110" y="434" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="350" y="402" width="250" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="370" y="434" text-anchor="start" style="fill:#334155">2025</text>
+  <rect x="610" y="402" width="200" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="434" text-anchor="end" style="fill:#334155">600</text>
+  <rect x="90" y="458" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="110" y="490" text-anchor="start" style="fill:#0369a1">Germany</text>
+  <rect x="350" y="458" width="250" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b" x="370" y="490" text-anchor="start" style="fill:#0369a1">Total</text>
+  <rect x="610" y="458" width="200" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="790" y="490" text-anchor="end" style="fill:#0369a1">800</text>
+  <rect x="90" y="526" width="250" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b" x="110" y="558" text-anchor="start" style="fill:#b45309">Total</text>
+  <rect x="350" y="526" width="250" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b" x="370" y="558" text-anchor="start" style="fill:#b45309">2024</text>
+  <rect x="610" y="526" width="200" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b num" x="790" y="558" text-anchor="end" style="fill:#b45309">600</text>
+  <rect x="90" y="582" width="250" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b" x="110" y="614" text-anchor="start" style="fill:#b45309">Total</text>
+  <rect x="350" y="582" width="250" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b" x="370" y="614" text-anchor="start" style="fill:#b45309">2025</text>
+  <rect x="610" y="582" width="200" height="48" rx="6" fill="#fef3c7" stroke="#fde68a" stroke-width="2"/>
+  <text class="t b num" x="790" y="614" text-anchor="end" style="fill:#b45309">900</text>
+  <rect x="90" y="638" width="250" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b" x="110" y="670" text-anchor="start" style="fill:#6d28d9">Total</text>
+  <rect x="350" y="638" width="250" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b" x="370" y="670" text-anchor="start" style="fill:#6d28d9">Total</text>
+  <rect x="610" y="638" width="200" height="48" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
+  <text class="t b num" x="790" y="670" text-anchor="end" style="fill:#6d28d9">1500</text>
 </svg>

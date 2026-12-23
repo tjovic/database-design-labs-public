@@ -7,7 +7,7 @@ Every lab so far has been about building a database — tables, procedures, inde
 This lab answers two kinds of questions:
 
 - **Part A – Advanced grouping.** A report with subtotals for every country and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
-- **Part B – Window functions.** Every product **and** its subcategory's total on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
+- **Part B – Window functions.** Every product **and** its category's total on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
 
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
@@ -68,20 +68,20 @@ VALUES
 
 CREATE TABLE Product
 (
-    IDProduct   int IDENTITY PRIMARY KEY,
-    Name        nvarchar(50) NOT NULL,
-    Subcategory nvarchar(50) NOT NULL,
-    Price       decimal(10, 2) NOT NULL
+    IDProduct int IDENTITY PRIMARY KEY,
+    Name      nvarchar(50) NOT NULL,
+    Category  nvarchar(50) NOT NULL,
+    Price     int NOT NULL
 );
 
-INSERT INTO Product (Name, Subcategory, Price)
+INSERT INTO Product (Name, Category, Price)
 VALUES
-    ('Sport-100 Helmet, Red',        'Helmets', 34.99),
-    ('Sport-100 Helmet, Black',      'Helmets', 34.99),
-    ('Sport-100 Helmet, Blue',       'Helmets', 34.99),
-    ('Taillights - Battery-Powered', 'Lights',  13.99),
-    ('Headlights - Dual-Beam',       'Lights',  34.99),
-    ('Headlights - Weatherproof',    'Lights',  44.99);
+    ('Helmet Red',   'Helmets', 30),
+    ('Helmet Black', 'Helmets', 30),
+    ('Helmet Blue',  'Helmets', 30),
+    ('Light Small',  'Lights',  10),
+    ('Light Medium', 'Lights',  30),
+    ('Light Large',  'Lights',  40);
 ```
 
 `Sale` holds seven sales in two countries, three cities and two years. Part A builds reports from it.
@@ -96,16 +96,16 @@ VALUES
 | 6 | Croatia | Split | 2025-05-18 | 100 |
 | 7 | Germany | Munich | 2025-09-30 | 200 |
 
-`Product` holds six products from `AdventureWorksENG`, with their prices. Part B uses it. Four of the six cost `34.99`; that tie matters in Sections 7 and 10.
+`Product` holds six products in two categories, with their prices. Part B uses it. Four of the six cost `30`; that tie matters in Sections 7 and 10.
 
-| IDProduct | Name | Subcategory | Price |
+| IDProduct | Name | Category | Price |
 |---:|---|---|---:|
-| 1 | Sport-100 Helmet, Red | Helmets | 34.99 |
-| 2 | Sport-100 Helmet, Black | Helmets | 34.99 |
-| 3 | Sport-100 Helmet, Blue | Helmets | 34.99 |
-| 4 | Taillights - Battery-Powered | Lights | 13.99 |
-| 5 | Headlights - Dual-Beam | Lights | 34.99 |
-| 6 | Headlights - Weatherproof | Lights | 44.99 |
+| 1 | Helmet Red | Helmets | 30 |
+| 2 | Helmet Black | Helmets | 30 |
+| 3 | Helmet Blue | Helmets | 30 |
+| 4 | Light Small | Lights | 10 |
+| 5 | Light Medium | Lights | 30 |
+| 6 | Light Large | Lights | 40 |
 
 ---
 
@@ -667,37 +667,37 @@ GO
 > **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 10). That is where the term *sliding window* comes from.
 
 ```sql
--- Grouped: one row per subcategory, detail gone
-SELECT Subcategory, SUM(Price) AS SubcategoryTotal
+-- Grouped: one row per category, detail gone
+SELECT Category, SUM(Price) AS CategoryTotal
 FROM Product
-GROUP BY Subcategory;
+GROUP BY Category;
 ```
 
-`GROUP BY` returns 2 rows, one per subcategory, and the products are gone. With the tools you already know, the way to keep every product **and** show its subcategory's total is a correlated subquery in `SELECT`:
+`GROUP BY` returns 2 rows, one per category, and the products are gone. With the tools you already know, the way to keep every product **and** show its category's total is a correlated subquery in `SELECT`:
 
 ```sql
--- With a subquery: every product, plus its subcategory's total
-SELECT p.Name, p.Subcategory, p.Price,
+-- With a subquery: every product, plus its category's total
+SELECT p.Name, p.Category, p.Price,
        (SELECT SUM(p2.Price)
         FROM Product p2
-        WHERE p2.Subcategory = p.Subcategory) AS SubcategoryTotal
+        WHERE p2.Category = p.Category) AS CategoryTotal
 FROM Product p;
 ```
 
-The result is right: all 6 products, each with the total of its subcategory. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
+The result is right: all 6 products, each with the total of its category. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
 
 ```sql
--- Windowed: every product, plus its subcategory's total
-SELECT Name, Subcategory, Price,
-       SUM(Price) OVER (PARTITION BY Subcategory) AS SubcategoryTotal
+-- Windowed: every product, plus its category's total
+SELECT Name, Category, Price,
+       SUM(Price) OVER (PARTITION BY Category) AS CategoryTotal
 FROM Product;
 ```
 
 The windowed query returns the same 6 rows as the subquery. Side by side with the grouped query:
 
-![Six products of two subcategories. GROUP BY Subcategory collapses them into two rows, one per subcategory. SUM(Price) OVER (PARTITION BY Subcategory) keeps all six rows and adds the subcategory total, 104.97 or 93.97, to each](../images/lab11/grouped-vs-windowed.svg)
+![Six products of two categories. GROUP BY Category collapses them into two rows, one per category. SUM(Price) OVER (PARTITION BY Category) keeps all six rows and adds the category total, 90 or 80, to each](../images/lab11/grouped-vs-windowed.svg)
 
-Same aggregate, same partitioning by subcategory. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in Part B is a variation on that one pattern.
+Same aggregate, same partitioning by category. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in Part B is a variation on that one pattern.
 
 > [!IMPORTANT]
 > Before you write the query, ask: **do I keep every source row, or do I want one row per group?**
@@ -718,7 +718,7 @@ OVER
 
 A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame (Section 10) defines a sliding window inside the ordered strip.
 
-![The three pieces of OVER on six products: PARTITION BY Subcategory splits them into Helmets and Lights; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Headlights - Dual-Beam the sum 13.99 + 34.99 = 48.98](../images/lab11/window-anatomy.svg)
+![The three pieces of OVER on six products: PARTITION BY Category splits them into Helmets and Lights; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Light Medium the sum 10 + 30 = 40](../images/lab11/window-anatomy.svg)
 
 Which pieces you need depends on the function:
 
@@ -761,7 +761,7 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 
 ## 7.1 Numbering rows in order
 
-A ranking function gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and they differ in one thing: what they do when two rows tie on the `ORDER BY` value. The six products have such a tie — four of them cost `34.99` — so the section introduces the functions one question at a time.
+A ranking function gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and they differ in one thing: what they do when two rows tie on the `ORDER BY` value. The six products have such a tie — four of them cost `30` — so the section introduces the functions one question at a time.
 
 ## 7.2 Demo: from ROW_NUMBER to RANK and DENSE_RANK
 
@@ -780,12 +780,12 @@ Result:
 
 | Name | Price | RN |
 |---|---:|---:|
-| Headlights - Weatherproof | 44.99 | 1 |
-| Headlights - Dual-Beam | 34.99 | 2 |
-| Sport-100 Helmet, Red | 34.99 | 3 |
-| Sport-100 Helmet, Black | 34.99 | 4 |
-| Sport-100 Helmet, Blue | 34.99 | 5 |
-| Taillights - Battery-Powered | 13.99 | 6 |
+| Light Large | 40 | 1 |
+| Light Medium | 30 | 2 |
+| Helmet Red | 30 | 3 |
+| Helmet Black | 30 | 4 |
+| Helmet Blue | 30 | 5 |
+| Light Small | 10 | 6 |
 
 Every row gets a different number, even the four products that cost the same. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
 
@@ -806,14 +806,14 @@ Result:
 
 | Name | Price | RN | RK | DR |
 |---|---:|---:|---:|---:|
-| Headlights - Weatherproof | 44.99 | 1 | 1 | 1 |
-| Headlights - Dual-Beam | 34.99 | 2 | 2 | 2 |
-| Sport-100 Helmet, Red | 34.99 | 3 | 2 | 2 |
-| Sport-100 Helmet, Black | 34.99 | 4 | 2 | 2 |
-| Sport-100 Helmet, Blue | 34.99 | 5 | 2 | 2 |
-| Taillights - Battery-Powered | 13.99 | 6 | 6 | 3 |
+| Light Large | 40 | 1 | 1 | 1 |
+| Light Medium | 30 | 2 | 2 | 2 |
+| Helmet Red | 30 | 3 | 2 | 2 |
+| Helmet Black | 30 | 4 | 2 | 2 |
+| Helmet Blue | 30 | 5 | 2 | 2 |
+| Light Small | 10 | 6 | 6 | 3 |
 
-`RANK` and `DENSE_RANK` both give the four tied products the same rank, `2`. They differ in the row after the tie, `13.99`:
+`RANK` and `DENSE_RANK` both give the four tied products the same rank, `2`. They differ in the row after the tie, the product that costs `10`:
 
 - `RANK` continues with `6`: five rows were ahead of it, as in a race where four runners share second place and the next one is sixth.
 - `DENSE_RANK` continues with `3`: two distinct prices were ahead of it. The ranks have no gaps.
@@ -835,14 +835,14 @@ Result:
 
 | Name | Price | Third |
 |---|---:|---:|
-| Headlights - Weatherproof | 44.99 | 1 |
-| Headlights - Dual-Beam | 34.99 | 1 |
-| Sport-100 Helmet, Red | 34.99 | 2 |
-| Sport-100 Helmet, Black | 34.99 | 2 |
-| Sport-100 Helmet, Blue | 34.99 | 3 |
-| Taillights - Battery-Powered | 13.99 | 3 |
+| Light Large | 40 | 1 |
+| Light Medium | 30 | 1 |
+| Helmet Red | 30 | 2 |
+| Helmet Black | 30 | 2 |
+| Helmet Blue | 30 | 3 |
+| Light Small | 10 | 3 |
 
-Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the `34.99` products lands in bucket 1, 2 or 3 can differ on your computer.
+Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the products that cost `30` lands in bucket 1, 2 or 3 can differ on your computer.
 
 In short:
 
@@ -858,26 +858,26 @@ NTILE(n)        n buckets of (nearly) equal size
 ```sql
 SELECT
     Name,
-    Subcategory,
+    Category,
     Price,
-    RANK() OVER (PARTITION BY Subcategory -- NEW: restart per subcategory
-                 ORDER BY Price DESC) AS RankInSubcategory
+    RANK() OVER (PARTITION BY Category -- NEW: restart per category
+                 ORDER BY Price DESC) AS RankInCategory
 FROM Product
-ORDER BY Subcategory, RankInSubcategory;
+ORDER BY Category, RankInCategory;
 ```
 
 Result:
 
-| Name | Subcategory | Price | RankInSubcategory |
+| Name | Category | Price | RankInCategory |
 |---|---|---:|---:|
-| Sport-100 Helmet, Red | Helmets | 34.99 | 1 |
-| Sport-100 Helmet, Black | Helmets | 34.99 | 1 |
-| Sport-100 Helmet, Blue | Helmets | 34.99 | 1 |
-| Headlights - Weatherproof | Lights | 44.99 | 1 |
-| Headlights - Dual-Beam | Lights | 34.99 | 2 |
-| Taillights - Battery-Powered | Lights | 13.99 | 3 |
+| Helmet Red | Helmets | 30 | 1 |
+| Helmet Black | Helmets | 30 | 1 |
+| Helmet Blue | Helmets | 30 | 1 |
+| Light Large | Lights | 40 | 1 |
+| Light Medium | Lights | 30 | 2 |
+| Light Small | Lights | 10 | 3 |
 
-Adding `PARTITION BY Subcategory` makes the ranking restart at `1` for every subcategory — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern applies to `ROW_NUMBER`, `DENSE_RANK`, and `NTILE`.
+Adding `PARTITION BY Category` makes the ranking restart at `1` for every category — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern applies to `ROW_NUMBER`, `DENSE_RANK`, and `NTILE`.
 
 ## 7.4 Ranking the result of a GROUP BY
 
@@ -942,7 +942,7 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 
 ## 8.1 Aggregates with OVER
 
-The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the subcategory total in Section 6.1 is one example.
+The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the category total in Section 6.1 is one example.
 
 ## 8.2 Demo: a grand total on every row
 
@@ -959,12 +959,12 @@ Result:
 
 | Name | Price | TotalOfAllPrices |
 |---|---:|---:|
-| Headlights - Dual-Beam | 34.99 | 198.94 |
-| Headlights - Weatherproof | 44.99 | 198.94 |
-| Sport-100 Helmet, Black | 34.99 | 198.94 |
-| Sport-100 Helmet, Blue | 34.99 | 198.94 |
-| Sport-100 Helmet, Red | 34.99 | 198.94 |
-| Taillights - Battery-Powered | 13.99 | 198.94 |
+| Helmet Black | 30 | 170 |
+| Helmet Blue | 30 | 170 |
+| Helmet Red | 30 | 170 |
+| Light Large | 40 | 170 |
+| Light Medium | 30 | 170 |
+| Light Small | 10 | 170 |
 
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
@@ -1140,18 +1140,18 @@ FROM Product
 ORDER BY Price, Name;
 ```
 
-`Name` in `ORDER BY` breaks the tie between the four `34.99` products, so the order of the rows is unique.
+`Name` in `ORDER BY` breaks the tie between the four products that cost `30`, so the order of the rows is unique.
 
 Result:
 
 | Name | Price | CheapestProduct |
 |---|---:|---|
-| Taillights - Battery-Powered | 13.99 | Taillights - Battery-Powered |
-| Headlights - Dual-Beam | 34.99 | Taillights - Battery-Powered |
-| Sport-100 Helmet, Black | 34.99 | Taillights - Battery-Powered |
-| Sport-100 Helmet, Blue | 34.99 | Taillights - Battery-Powered |
-| Sport-100 Helmet, Red | 34.99 | Taillights - Battery-Powered |
-| Headlights - Weatherproof | 44.99 | Taillights - Battery-Powered |
+| Light Small | 10 | Light Small |
+| Helmet Black | 30 | Light Small |
+| Helmet Blue | 30 | Light Small |
+| Helmet Red | 30 | Light Small |
+| Light Medium | 30 | Light Small |
+| Light Large | 40 | Light Small |
 
 Every row shows the name of the cheapest product — the first row of the ordered window. `LAST_VALUE` looks symmetric, but is not, with default settings:
 
@@ -1168,12 +1168,12 @@ Result:
 
 | Name | Price | LastValueDefault |
 |---|---:|---|
-| Taillights - Battery-Powered | 13.99 | Taillights - Battery-Powered |
-| Headlights - Dual-Beam | 34.99 | Headlights - Dual-Beam |
-| Sport-100 Helmet, Black | 34.99 | Sport-100 Helmet, Black |
-| Sport-100 Helmet, Blue | 34.99 | Sport-100 Helmet, Blue |
-| Sport-100 Helmet, Red | 34.99 | Sport-100 Helmet, Red |
-| Headlights - Weatherproof | 44.99 | Headlights - Weatherproof |
+| Light Small | 10 | Light Small |
+| Helmet Black | 30 | Helmet Black |
+| Helmet Blue | 30 | Helmet Blue |
+| Helmet Red | 30 | Helmet Red |
+| Light Medium | 30 | Light Medium |
+| Light Large | 40 | Light Large |
 
 `LastValueDefault` is not the most expensive product. It is the row's own `Name`, on every row. The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4): the window ends at the current row, so "the last row of the window" is the current row.
 
@@ -1196,12 +1196,12 @@ Result:
 
 | Name | Price | MostExpensiveProduct |
 |---|---:|---|
-| Taillights - Battery-Powered | 13.99 | Headlights - Weatherproof |
-| Headlights - Dual-Beam | 34.99 | Headlights - Weatherproof |
-| Sport-100 Helmet, Black | 34.99 | Headlights - Weatherproof |
-| Sport-100 Helmet, Blue | 34.99 | Headlights - Weatherproof |
-| Sport-100 Helmet, Red | 34.99 | Headlights - Weatherproof |
-| Headlights - Weatherproof | 44.99 | Headlights - Weatherproof |
+| Light Small | 10 | Light Large |
+| Helmet Black | 30 | Light Large |
+| Helmet Blue | 30 | Light Large |
+| Helmet Red | 30 | Light Large |
+| Light Medium | 30 | Light Large |
+| Light Large | 40 | Light Large |
 
 Now the window covers the whole partition, and every row shows the most expensive product.
 
@@ -1263,9 +1263,9 @@ Endpoints:
 
 Together these four cover most of what you'll write in real code.
 
-The picture shows them for one current row — `Sport-100 Helmet, Blue` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price. Section 10.4 shows what that does to a sum.
+The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price. Section 10.4 shows what that does to a sum.
 
-![Six products ordered by price; the current row is Sport-100 Helmet, Blue. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 34.99](../images/lab11/window-frames.svg)
+![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
 
 ## 10.3 Demo: a moving window of three sales
 
@@ -1316,14 +1316,14 @@ Result:
 
 | Name | Price | RangeTotal | RowsTotal |
 |---|---:|---:|---:|
-| Taillights - Battery-Powered | 13.99 | 13.99 | 13.99 |
-| Headlights - Dual-Beam | 34.99 | 153.95 | 48.98 |
-| Sport-100 Helmet, Red | 34.99 | 153.95 | 83.97 |
-| Sport-100 Helmet, Black | 34.99 | 153.95 | 118.96 |
-| Sport-100 Helmet, Blue | 34.99 | 153.95 | 153.95 |
-| Headlights - Weatherproof | 44.99 | 198.94 | 198.94 |
+| Light Small | 10 | 10 | 10 |
+| Light Medium | 30 | 130 | 40 |
+| Helmet Red | 30 | 130 | 70 |
+| Helmet Black | 30 | 130 | 100 |
+| Helmet Blue | 30 | 130 | 130 |
+| Light Large | 40 | 170 | 170 |
 
-The four `34.99` products tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `153.95` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `48.98`, `83.97` and `118.96` to different helmets on your computer.
+Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `130` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `40`, `70` and `100` to different products on your computer.
 
 That is why Section 9.4 orders by `Price, Name`: with a unique order there are no ties, and `RANGE` behaves like `ROWS`. The safe habit is the same as for `LAST_VALUE` — write the frame explicitly.
 
@@ -1444,7 +1444,7 @@ DROP DATABASE Lab11;
 ## 11.3 Final questions
 
 1. What does a window function do that `GROUP BY` — including `ROLLUP`, `CUBE`, and `GROUPING SETS` — cannot?
-2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every product with its subcategory's total price on the same row. Which tool do you use for each?
+2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every product with its category's total price on the same row. Which tool do you use for each?
 3. Why can't a plain `WHERE City IS NOT NULL` filter out a `ROLLUP` subtotal row?
 4. What is the practical rule of thumb for choosing between `ROLLUP`, `CUBE`, and `GROUPING SETS`?
 5. Name the three families of window functions.
@@ -1453,7 +1453,7 @@ DROP DATABASE Lab11;
 <summary>Show answers</summary>
 
 1. It aggregates across a set of rows without collapsing those rows — every input row survives, with an extra column summarizing its neighborhood. `GROUP BY` and its extensions always turn each group into one output row.
-2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Subcategory)` — every product must stay in the result.
+2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Category)` — every product must stay in the result.
 3. The subtotal row's `City` is `NULL` because the column was rolled away, not because of the data. `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward. It would only remove sales whose city really is `NULL`.
 4. `ROLLUP` for subtotals up a real hierarchy (most reports); `CUBE` only when you genuinely need every combination; `GROUPING SETS` when you want an exact, explicit list that neither of the other two can produce alone.
 5. Ranking, aggregate, analytical.
@@ -1476,7 +1476,7 @@ DROP DATABASE Lab11;
 - **`LAG`/`LEAD` reach back and forward** — the two most-used analytical functions in real code.
 - **`LAST_VALUE` needs an explicit frame.** Always write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
-Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Subcategory` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Subcategory)` keeps every row and adds it.
+Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Category` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Category)` keeps every row and adds it.
 
 **Looking ahead:** Between advanced grouping and window functions, you now have the two tools that cover almost every analytical query written outside specialized BI tools.
 

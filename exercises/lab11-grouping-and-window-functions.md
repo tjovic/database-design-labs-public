@@ -125,10 +125,19 @@ Expected result: 10 rows for three salespeople — Santi Ajello (`450`), Romano 
 
 One query: revenue by product name, revenue by product color, and a grand total. Do **not** include the `(Name, Color)` detail rows. Exclude products with a `NULL` color.
 
+**Optional:** why does the task exclude products without a color? Remove that condition and find the rows with `NULL` in both columns. How many are there, and which one is the grand total?
+
 <details>
 <summary>Hint</summary>
 
 List exactly the three levels you want inside `GROUPING SETS`; the empty set `()` is the grand total.
+
+</details>
+
+<details>
+<summary>Hint for the optional step</summary>
+
+Add `GROUPING(p.Color)` as a column (Lab 11, Section 3). To see fewer rows, leave out the rows per product name: `HAVING GROUPING(p.Name) = 1`.
 
 </details>
 
@@ -155,6 +164,37 @@ ORDER BY p.Color, p.Name;
 `(p.Name, p.Color)` is deliberately absent from the grouping sets list. Neither `ROLLUP` nor `CUBE` could produce this shape without also giving you the detail rows — `GROUPING SETS` is the only tool that cleanly cuts them out.
 
 Expected result: one row per product name, one row per color, and a grand total of about `108,747,062.49`. On name rows the color is `NULL`, on color rows the name is `NULL`.
+
+</details>
+
+<details>
+<summary>Solution for the optional step</summary>
+
+```sql
+SELECT
+    p.Name,
+    p.Color,
+    SUM(ii.TotalPrice) AS Revenue,
+    GROUPING(p.Color) AS ColorRolledUp
+FROM Product p
+JOIN InvoiceItem ii ON ii.ProductID = p.IDProduct
+GROUP BY GROUPING SETS
+(
+    (p.Name),
+    (p.Color),
+    ()
+)
+HAVING GROUPING(p.Name) = 1; -- leave out the rows per product name
+```
+
+There are 10 rows, and two of them have `NULL` in both columns:
+
+| Name | Color | Revenue | ColorRolledUp | Meaning |
+|---|---|---:|---:|---|
+| NULL | NULL | about 1.1 million | 0 | products without a color |
+| NULL | NULL | about 109.8 million | 1 | the grand total |
+
+Without `GROUPING()`, the two rows look the same. The condition `p.Color IS NOT NULL` avoids the problem by removing the first one — but then the grand total does not include those products.
 
 </details>
 

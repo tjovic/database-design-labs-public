@@ -117,15 +117,7 @@ VALUES
 
 Management asks for a revenue report: revenue for every city, a subtotal for every country, and a grand total. They want it to look like this:
 
-| Country | City | Revenue |
-|---|---|---:|
-| Croatia | Split | 400 |
-| Croatia | Zagreb | 300 |
-| **Croatia** | **Total** | **700** |
-| Germany | Berlin | 600 |
-| Germany | Munich | 200 |
-| **Germany** | **Total** | **800** |
-| **Grand total** | **Total** | **1500** |
+<img src="../images/lab11/requested-report.svg" width="600" alt="The requested report, Revenue by Country and City, with the columns Country, City and Revenue. Croatia, Split, 400; Croatia, Zagreb, 300; Croatia, Total, 700; Germany, Berlin, 600; Germany, Munich, 200; Germany, Total, 800; Grand total, Total, 1500">
 
 If you have used a pivot table in Excel, this is its familiar shape: detail rows, a subtotal under each group, and a grand total at the bottom.
 

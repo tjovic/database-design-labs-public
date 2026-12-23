@@ -170,12 +170,15 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
-The numbers are right, but the query is not good:
+The numbers are right, but **the query** is not good:
 
 - every level is a separate query over the same table. On a real database each part repeats the whole `FROM` with all its `JOIN`s (Section 5.5 shows the real report);
-- every level needs its own `SELECT`, so a report with four levels needs four queries;
-- `NULL` fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
-- the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities. Section 5.4 puts the totals at the bottom.
+- every level needs its own `SELECT`, so a report with four levels needs four queries.
+
+And **the result** is not yet the report management asked for:
+
+- `NULL` stands where the report should say *Total* or *Grand total*. It fills the columns that a level does not group by, because all parts of a `UNION ALL` must have the same columns;
+- the order is wrong: `ORDER BY` puts `NULL` first, so the grand total comes out at the top and each country's subtotal above its cities.
 
 Each part is the same aggregate at a different **grouping level**: `(Country, City)`, `(Country)`, and no grouping columns at all.
 
@@ -262,6 +265,8 @@ Result:
 These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. How the server computes the levels, and how many times it reads the table, is up to the query optimizer. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
 
 ![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
+
+`ROLLUP` fixes the query, not the result: the totals still show `NULL` and still come out above their details, exactly as in Section 1.1. Section 5 adds the labels (5.3) and puts the totals at the bottom (5.4).
 
 ## 2.3 The NULL warning
 

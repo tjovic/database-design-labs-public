@@ -535,7 +535,7 @@ The same numbers, two shapes. **`GROUP BY` collapses rows into groups; a window 
 |---|---|---|
 | One row per group | `GROUP BY` | — |
 | Subtotals up a hierarchy, plus a grand total | `GROUP BY ROLLUP` | [11, Section 2](lab11-grouping-and-window-functions.md#section-2--rollup-walking-up-the-hierarchy) |
-| A readable label instead of `NULL` in a subtotal row | `GROUPING()` with `CASE` | [11, Section 3](lab11-grouping-and-window-functions.md#section-3--reading-multi-level-nulls-with-grouping) |
+| A readable label instead of `NULL` in a subtotal row | `GROUPING()` with `CASE` | [11, Section 3](lab11-grouping-and-window-functions.md#section-3--grouping-finishing-the-report) |
 | Totals for every combination of columns | `GROUP BY CUBE` | [11, Section 4](lab11-grouping-and-window-functions.md#section-4--cube-every-combination) |
 | An exact list of grouping levels | `GROUPING SETS` | [11, Section 5](lab11-grouping-and-window-functions.md#section-5--grouping-sets-pick-your-own) |
 | Every row plus its group's total or average | Aggregate `OVER (PARTITION BY ...)` | [11, Section 8](lab11-grouping-and-window-functions.md#section-8--aggregate-window-functions-and-running-totals) |
@@ -629,7 +629,7 @@ What carries over between the two worlds — and what does not:
 | A `CATCH` that rolls back and stays silent | The caller believes it worked | `ROLLBACK`, then `THROW` | [Lab 9, Section 3](lab09-transactions.md#section-3--handling-errors-inside-a-transaction) |
 | Checking first, changing later | Another session changes the data in between | Put the condition into the `UPDATE` | [Lab 9, Section 4](lab09-transactions.md#section-4--when-sql-succeeds-but-the-business-operation-fails) |
 | Using `SERIALIZABLE` "to be safe" | Blocking and deadlocks | The lowest level that prevents the actual problem | [Lab 10, Section 5](lab10-concurrency.md#section-5--the-four-isolation-levels) |
-| Filtering a `ROLLUP` total with `WHERE` | `WHERE` runs before the total exists | Use `GROUPING()` | [Lab 11, Section 3](lab11-grouping-and-window-functions.md#section-3--reading-multi-level-nulls-with-grouping) |
+| Filtering a `ROLLUP` total with `WHERE` | `WHERE` runs before the total exists | Use `GROUPING()` | [Lab 11, Section 3](lab11-grouping-and-window-functions.md#section-3--grouping-finishing-the-report) |
 | `LAST_VALUE` without a frame | Returns the current row | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | [Lab 11, Section 10](lab11-grouping-and-window-functions.md#section-10--frames) |
 | Expecting MongoDB to report a wrong field name | No documents, no error | Check names, letter case and types | [Lab 12, Section 6](lab12-mongodb.md#section-6--reading-documents) |
 

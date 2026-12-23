@@ -439,11 +439,11 @@ DELETE FROM Sale WHERE City IS NULL;
 
 ## 4.1 The next request
 
-Management now wants to compare the countries **and** the years: revenue for every country in every year, with totals in both directions.
+Management now wants to compare the countries **and** the years: revenue for every country in every year, a total for every country, a total for every year, and a grand total:
 
-<img src="../images/lab11/country-year-report.svg" width="600" alt="The requested report, Revenue by Country and Year, with countries in rows and years in columns. Croatia: 400 in 2024, 300 in 2025, total 700. Germany: 200 in 2024, 600 in 2025, total 800. The bottom row holds the year totals, 600 and 900, and the corner holds the grand total, 1500">
+<img src="../images/lab11/country-year-report.svg" width="600" alt="The requested report, Revenue by Country and Year, with the columns Country, SaleYear and Revenue. Croatia, 2024, 400; Croatia, 2025, 300; Croatia, Total, 700; Germany, 2024, 200; Germany, 2025, 600; Germany, Total, 800; Total, 2024, 600; Total, 2025, 900; Total, Total, 1500">
 
-The country totals are on the right, the year totals at the bottom, and the grand total in the corner. Try it with the tool you already know:
+The totals now go in two directions: `Croatia, Total` adds up the years of one country, and `Total, 2024` adds up the countries of one year. Try it with the tool you already know:
 
 ```sql
 SELECT
@@ -467,20 +467,20 @@ Result:
 | Germany | 2024 | 200 |
 | Germany | 2025 | 600 |
 
-The country totals and the grand total are here, but the bottom row of the report is missing: no row says `600` for 2024 or `900` for 2025.
+The country totals and the grand total are here, but two rows of the report are missing: the totals per year, `600` for 2024 and `900` for 2025.
 
 Changing the order of the columns does not help. `ROLLUP (YEAR(SaleDate), Country)` returns the year totals, but loses the country totals. `ROLLUP` goes up **one** path and always removes the column on the right first. That was right for country and city, where one is above the other. Country and year are **independent**: neither is above the other, so the report needs the totals on both paths.
 
 ## 4.2 The algorithm
 
-`CUBE` has the same syntax as `ROLLUP`, but it groups by **every combination** of the columns. `CUBE (Country, YEAR(SaleDate))` gives four grouping levels, exactly the four parts of the report:
+`CUBE` has the same syntax as `ROLLUP`, but it groups by **every combination** of the columns. `CUBE (Country, YEAR(SaleDate))` gives four grouping levels, exactly the ones the report needs:
 
-| Level | The same as | Part of the report |
+| Level | The same as | Rows of the report |
 |---|---|---|
-| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | the cells in the middle |
-| `(Country)` | `GROUP BY Country` | the totals on the right |
-| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the totals at the bottom |
-| `()` | no `GROUP BY` | the corner |
+| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
+| `(Country)` | `GROUP BY Country` | the total of each country |
+| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the total of each year |
+| `()` | no `GROUP BY` | the grand total |
 
 Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
 
@@ -521,9 +521,37 @@ Each row comes from one of the four grouping levels:
 
 ![The nine rows of the CUBE result, colored by grouping level. Four detail rows come from GROUP BY Country, YEAR(SaleDate). Two country totals come from GROUP BY Country; their SaleYear is NULL. Two year totals, 600 for 2024 and 900 for 2025, come from GROUP BY YEAR(SaleDate); their Country is NULL. ROLLUP does not produce these two rows. The grand total comes from no GROUP BY](../images/lab11/cube-result-levels.svg)
 
-The two year totals, `600` and `900`, are the rows that were missing in Section 4.1. Now all nine numbers of the report are in the result, one per row. The query calculates them; Excel or a reporting tool turns the years into columns.
+The two year totals, `600` and `900`, are the rows that were missing in Section 4.1. All nine rows of the report are here; only the labels and the order are left. Both work as in Section 3:
 
-The labels and the order from Section 3 work with `CUBE` and `GROUPING SETS` in the same way. This section and the next leave them out, to keep the queries short.
+```sql
+SELECT
+    CASE WHEN GROUPING(Country) = 1 THEN 'Total'
+         ELSE Country
+    END AS Country,
+    CASE WHEN GROUPING(YEAR(SaleDate)) = 1 THEN 'Total'
+         ELSE CAST(YEAR(SaleDate) AS varchar(4)) -- NEW: 'Total' is text, so the year must be text too
+    END AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY CUBE (Country, YEAR(SaleDate))
+ORDER BY GROUPING(Country), Country, GROUPING(YEAR(SaleDate)), YEAR(SaleDate);
+```
+
+Result:
+
+| Country | SaleYear | Revenue |
+|---|---|---:|
+| Croatia | 2024 | 400 |
+| Croatia | 2025 | 300 |
+| **Croatia** | **Total** | **700** |
+| Germany | 2024 | 200 |
+| Germany | 2025 | 600 |
+| **Germany** | **Total** | **800** |
+| **Total** | **2024** | **600** |
+| **Total** | **2025** | **900** |
+| **Total** | **Total** | **1500** |
+
+This is exactly the report management asked for in Section 4.1.
 
 ## 4.4 When to use CUBE — and when not
 
@@ -611,7 +639,7 @@ Result:
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
 
-These are the rows of the `CUBE` result in Section 4.3 without the four green detail rows: the totals per year, per country and the grand total.
+These are the rows of the `CUBE` result in Section 4.3 without the four green detail rows: the totals per year, per country and the grand total. The labels and the order are left out here to keep the query short; they work in the same way.
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 

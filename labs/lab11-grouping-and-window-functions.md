@@ -278,15 +278,21 @@ Result:
 
 | Country | City | Revenue | CountryRolledUp | CityRolledUp |
 |---|---|---:|---:|---:|
-| NULL | NULL | 1500 | 1 | 1 |
-| Croatia | NULL | 700 | 0 | 1 |
+| NULL | NULL | 1500 | **1** | **1** |
+| Croatia | NULL | 700 | 0 | **1** |
 | Croatia | Split | 400 | 0 | 0 |
 | Croatia | Zagreb | 300 | 0 | 0 |
-| Germany | NULL | 800 | 0 | 1 |
+| Germany | NULL | 800 | 0 | **1** |
 | Germany | Berlin | 600 | 0 | 0 |
 | Germany | Munich | 200 | 0 | 0 |
 
-The two flags name the level of every row: `0, 0` is a city, `0, 1` is a country subtotal, and `1, 1` is the grand total.
+Together, the two flags name the level of every row:
+
+| CountryRolledUp | CityRolledUp | The row is |
+|:---:|:---:|---|
+| 0 | 0 | a city |
+| 0 | **1** | a country subtotal |
+| **1** | **1** | the grand total |
 
 ## 3.2 Readable labels
 

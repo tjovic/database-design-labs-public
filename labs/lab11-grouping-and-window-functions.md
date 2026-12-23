@@ -21,7 +21,7 @@ Both tools are part of the SQL standard, so the same ideas work in Oracle, Postg
 After completing this lab, you should be able to:
 
 - use `ROLLUP` to produce subtotals up a hierarchy in one query;
-- use `GROUPING()` to tell a "this column was rolled away" `NULL` apart from a real data `NULL`, and build a readable report label from it;
+- use `GROUPING()` to recognize the total rows, label them, and place them after the rows they summarize;
 - use `CUBE` to produce every combination of subtotals, and explain why it grows as `2^n`;
 - use `GROUPING SETS` to choose exactly which grouping levels appear, including levels neither `ROLLUP` nor `CUBE` can produce alone;
 - rewrite any `ROLLUP` or `CUBE` as an equivalent `GROUPING SETS` list;
@@ -360,9 +360,29 @@ Result:
 
 This is exactly the report management asked for in Section 1.1, from one short query.
 
-## 3.4 Why not just IS NULL?
+> [!NOTE]
+> **Where can `GROUPING()` be used?** In `SELECT`, `HAVING` and `ORDER BY`, but not in `WHERE`: `WHERE` runs before `GROUP BY`, when the totals do not exist yet.
 
-In this data, every `NULL` city is a total, so `CASE WHEN City IS NULL THEN 'Total'` would give the same labels. Then a new sale arrives, and nobody recorded the city:
+The condition `City IS NULL` would give the same labels here, but only because no sale has an empty city. Section 3.5 (optional) shows what happens when one does.
+
+## 3.4 Check your understanding
+
+1. Why can't you use `WHERE GROUPING(City) = 1` to keep only the totals? Which clause can do it?
+2. Why does Section 3.3 sort by `GROUPING(City)` before `City`?
+
+<details>
+<summary>Show answers</summary>
+
+1. `WHERE` runs before `GROUP BY`, when the totals do not exist yet. `HAVING` runs after it, so `HAVING GROUPING(City) = 1` works.
+2. Detail rows have `GROUPING(City) = 0`, the country subtotal has `1`. Sorting by the flag first puts the subtotal after the cities of its country, whatever its label is. Sorting by `City` alone sorts the labels as text.
+
+</details>
+
+## 3.5 Optional: Why not just IS NULL?
+
+The report is finished; the next sections do not need this one. It shows what happens when the data itself contains `NULL`.
+
+So far every `NULL` city was a total, so `CASE WHEN City IS NULL THEN 'Total'` would give the same labels as `GROUPING()`. Then a new sale arrives, and nobody recorded the city:
 
 ```sql
 INSERT INTO Sale (Country, City, SaleDate, Amount)
@@ -394,64 +414,26 @@ Result (the four rows of Croatia):
 | Croatia | Zagreb | Zagreb | Zagreb | 300 |
 | Croatia | NULL | Total | Total | 750 |
 
-Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). `IS NULL` looks only at the value, so it calls both of them *Total*. `GROUPING()` knows which one is the total.
+Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). `IS NULL` looks only at the value, so it calls both of them *Total*.
 
-Only one thing is left: the new sale shows `NULL` as its city. Once `GROUPING()` has taken care of the totals, any `NULL` that remains is real data, so it can get its own label:
+`GROUPING()` tells them apart because it does not look at the value. `GROUP BY` **makes** the rows, one per group on every level; `GROUPING()` **reads** how each finished row was made:
+
+![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
+
+Once `GROUPING()` has taken care of the totals, any `NULL` that remains is real data, so it can get its own label:
 
 ```sql
-SELECT
-    CASE WHEN GROUPING(Country) = 1 THEN 'Grand total'
-         ELSE Country
-    END AS Country,
-    CASE WHEN GROUPING(City) = 1 THEN 'Total'
-         WHEN City IS NULL       THEN '(unknown)' -- NEW: a real NULL
-         ELSE City
-    END AS City,
-    SUM(Amount) AS Revenue
-FROM Sale
-GROUP BY ROLLUP (Country, City)
-ORDER BY GROUPING(Country), Country, GROUPING(City), City;
+CASE WHEN GROUPING(City) = 1 THEN 'Total'
+     WHEN City IS NULL       THEN '(unknown)' -- NEW: a real NULL
+     ELSE City
+END AS City
 ```
 
-Result:
-
-| Country | City | Revenue |
-|---|---|---:|
-| Croatia | (unknown) | 50 |
-| Croatia | Split | 400 |
-| Croatia | Zagreb | 300 |
-| Croatia | Total | 750 |
-| Germany | Berlin | 600 |
-| Germany | Munich | 200 |
-| Germany | Total | 800 |
-| Grand total | Total | 1550 |
-
-That sale was only a test, and the following sections do not need it. Remove it:
+Remove the test sale, because the following sections do not need it:
 
 ```sql
 DELETE FROM Sale WHERE City IS NULL;
 ```
-
-## 3.5 When does GROUPING() run?
-
-`ROLLUP` and `GROUPING()` work at different moments of the query. `GROUP BY` **makes** the rows, one per group on every level you asked for. `GROUPING()` **reads** each finished row and tells whether a column was rolled away. That is why `GROUPING()` can appear wherever an aggregate can — in `SELECT`, `HAVING` and `ORDER BY` — but not in `WHERE`, which runs before the levels exist. The picture shows the two `NULL` rows of Croatia from Section 3.4:
-
-![The logical order of the query: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY ROLLUP (Country, City) makes the rows on three levels: (Country, City), (Country) and (). SELECT reads each finished row: for Croatia, NULL, 50 GROUPING(City) is 0, a real sale with an unknown city; for Croatia, NULL, 750 GROUPING(City) is 1, the subtotal. GROUPING() is not available in WHERE, which runs before GROUP BY; it is allowed in HAVING, SELECT and ORDER BY](../images/lab11/grouping-mental-model.svg)
-
-## 3.6 Check your understanding
-
-1. In Section 3.4, why does `CASE WHEN City IS NULL` label the new sale as *Total*, while `GROUPING()` does not?
-2. Why can't you use `WHERE GROUPING(City) = 1` to keep only the totals? Which clause can do it?
-3. Why does Section 3.3 sort by `GROUPING(City)` before `City`?
-
-<details>
-<summary>Show answers</summary>
-
-1. The new sale and the Croatia subtotal both have `City = NULL`, and `IS NULL` sees only that value. `GROUPING(City)` tells how the row was made: `0` for the sale, whose city is really unknown, and `1` for the subtotal, where `ROLLUP` removed the column.
-2. `WHERE` runs before `GROUP BY`, when the totals do not exist yet. `HAVING` runs after it, so `HAVING GROUPING(City) = 1` works.
-3. Detail rows have `GROUPING(City) = 0`, the country subtotal has `1`. Sorting by the flag first puts the subtotal after the cities of its country, whatever its label is. Sorting by `City` alone sorts the labels as text.
-
-</details>
 
 ---
 

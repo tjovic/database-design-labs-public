@@ -58,7 +58,7 @@
   <text class="font" x="560" y="516" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">allowed: keep or remove whole levels, e.g. HAVING GROUPING(City) = 1</text>
   <rect x="400" y="776" width="840" height="40" rx="20" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
   <text class="mono" x="420" y="802" text-anchor="start" xml:space="preserve" style="fill:#15803d;font-weight:800;font-size:16px">✓ GROUPING()</text>
-  <text class="font" x="560" y="802" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">allowed: put each total after its rows (Section 5.4)</text>
+  <text class="font" x="560" y="802" text-anchor="start" style="fill:#15803d;font-weight:650;font-size:15px">allowed: put each total after its rows (Section 3.4)</text>
   <rect x="400" y="282" width="840" height="170" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
   <text class="font" x="420" y="314" text-anchor="start" style="fill:#3730a3;font-weight:800;font-size:17px">The order form: which levels do you want?</text>
   <text class="mono" x="420" y="344" text-anchor="start" xml:space="preserve" style="fill:#1e293b;font-weight:700;font-size:16px">GROUP BY ROLLUP (Country, City)</text>

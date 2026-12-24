@@ -1124,6 +1124,14 @@ Where you meet them in practice:
 
 Management has a sales plan for every year and wants to follow how fast the revenue grows towards it: **a list of all sales by date, and next to each sale the total revenue from the start of that year up to and including that sale.** On the first sale of a new year, the total starts again from zero.
 
+| SaleDate | City | Amount | Revenue so far this year |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | ? |
+| 2024-03-15 | Berlin | 200 | ? |
+| 2024-06-20 | Split | 300 | ? |
+| 2025-01-12 | Zagreb | 200 | ? |
+| ... | ... | ... | ... |
+
 Such a "so far" number is called a *running total*.
 
 ## 8.2 First try: a total on every row
@@ -1158,7 +1166,7 @@ An empty `OVER ()` means no partition and no order — the window is the entire 
 
 Two pieces of `OVER` are missing: `ORDER BY SaleDate`, so that the sales come one after another, and `PARTITION BY YEAR(SaleDate)`, so that every year starts from zero.
 
-**Predict first.** Before you run the query below, use the list of sales in Section 8.2 and write down the total you expect next to each of the first four sales. Then run the query and compare.
+**Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down a number for each of the four question marks. Then run the query and compare.
 
 ```sql
 SELECT

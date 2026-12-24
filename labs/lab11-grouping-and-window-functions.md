@@ -782,9 +782,11 @@ OVER
 )
 ```
 
-A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame (Section 10) defines a sliding window inside the ordered strip.
+A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame decides which rows of the ordered strip are used for the current row.
 
-![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; a frame from the first row to the current row gives the Berlin sale on 2025-04-05 the sum 200 + 400 = 600](../images/lab11/window-anatomy.svg)
+![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; the frame from the first row to the current row is shown for each of the three German sales. It covers one row, then two, then three, so the sums are 200, then 200 + 400 = 600, then 200 + 400 + 200 = 800](../images/lab11/window-anatomy.svg)
+
+The third panel shows the **same** three rows three times, once for every current row. The function runs once per row, and each time only the green rows, the frame, go into the sum. `UNBOUNDED PRECEDING` means "from the first row of the strip", so here the frame starts at the first row and ends at the current one. Section 10 shows other frames.
 
 Which pieces you need depends on the function:
 

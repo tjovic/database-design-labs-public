@@ -1136,35 +1136,40 @@ Such a "so far" number is called a *running total*.
 
 ## 8.2 First try: a total on every row
 
-The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the country total in Section 6.1 is one example. For a total over all sales, leave the round brackets of `OVER` empty:
+You already know how to put a total next to every row: `SUM` with `PARTITION BY`, as in Section 6.1. There, the groups were countries; here, they are years:
 
 ```sql
 SELECT
     SaleDate,
     City,
     Amount,
-    SUM(Amount) OVER () AS TotalRevenue -- NEW: an empty OVER
+    SUM(Amount) OVER (PARTITION BY YEAR(SaleDate)) AS TotalThisYear
 FROM Sale
 ORDER BY SaleDate;
 ```
 
 Result:
 
-| SaleDate | City | Amount | TotalRevenue |
+| SaleDate | City | Amount | TotalThisYear |
 |---|---|---:|---:|
-| 2024-02-10 | Zagreb | 100 | 1500 |
-| 2024-03-15 | Berlin | 200 | 1500 |
-| 2024-06-20 | Split | 300 | 1500 |
-| 2025-01-12 | Zagreb | 200 | 1500 |
-| 2025-04-05 | Berlin | 400 | 1500 |
-| 2025-05-18 | Split | 100 | 1500 |
-| 2025-09-30 | Munich | 200 | 1500 |
+| 2024-02-10 | Zagreb | 100 | 600 |
+| 2024-03-15 | Berlin | 200 | 600 |
+| 2024-06-20 | Split | 300 | 600 |
+| 2025-01-12 | Zagreb | 200 | 900 |
+| 2025-04-05 | Berlin | 400 | 900 |
+| 2025-05-18 | Split | 100 | 900 |
+| 2025-09-30 | Munich | 200 | 900 |
 
-An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row. The total is next to every sale, but it does not grow: every row sees **all** the sales, also the ones that come after it. For the request, a row should see only the sales up to its own date.
+Every sale has the total of its own year, but the total does not grow: every row uses **all** the sales of the year, also the ones that come after it. On 2024-02-10, the year had earned `100`, not `600`.
+
+> [!NOTE]
+> **An empty `OVER ()`.** `SUM(Amount) OVER ()` has no `PARTITION BY`, so all the rows are one group and every row would show `1500`. That is useful for a share: `100.0 * Amount / SUM(Amount) OVER ()` is the percentage of the total revenue that one sale brings.
+
+The other aggregate functions, `AVG`, `COUNT`, `MIN` and `MAX`, work with `OVER` in the same way.
 
 ## 8.3 The solution: a running total per year
 
-Two pieces of `OVER` are missing: `ORDER BY SaleDate`, so that the sales come one after another, and `PARTITION BY YEAR(SaleDate)`, so that every year starts from zero.
+One piece of `OVER` is missing: `ORDER BY SaleDate`, so that the sales of a year come one after another.
 
 **Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down a number for each of the four question marks. Then run the query and compare.
 
@@ -1175,8 +1180,8 @@ SELECT
     Amount,
     SUM(Amount) OVER
     (
-        PARTITION BY YEAR(SaleDate) -- NEW: every year on its own
-        ORDER BY SaleDate           -- NEW: one sale after another
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate -- NEW: one sale after another
     ) AS RunningTotalThisYear
 FROM Sale
 ORDER BY SaleDate;
@@ -1223,7 +1228,7 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-Read the query again: it says "by year" and "in date order", but nowhere "up to this sale". So why does the sum grow? The next section answers that.
+The subquery says "up to this row" itself. The window function does not: it says "by year" and "in date order", but nowhere "up to this sale". So why does the sum grow? The next section answers that.
 
 ## 8.4 Check your understanding
 
@@ -1267,7 +1272,7 @@ Every row is the current row once, and each has its own frame. For the sales of 
 | 2025-05-18 | 200 + 400 + 100 | 700 |
 | 2025-09-30 | 200 + 400 + 100 + 200 | 900 |
 
-Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `1500` on every row.
+Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `900` on every sale of 2025.
 
 ## 9.2 Writing your own frame
 

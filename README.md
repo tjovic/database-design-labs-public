@@ -136,7 +136,7 @@ Lab 09 creates and uses its own small dedicated database, `TransactionsLab`, wit
 
 Lab 10 continues to use `TransactionsLab` — its own *Before you start* section recreates the database fresh, so Lab 10 can be run on its own without requiring Lab 09 to have been run first. Lab 10 is also the first lab that needs **two** SSMS query windows connected at once, to demonstrate how two sessions interact.
 
-Lab 11 shows every new tool first on `Lab11`, a small practice database with two tables (seven sales and six products) whose results you can check by hand. The setup script is at the start of the lab, and the lab drops the database at the end. Each part of the lab then runs the same tools on `AdventureWorksENG`, and the exercises use `AdventureWorksENG` only.
+Lab 11 shows every new tool first on `SalesLab`, a small practice database with two tables (seven sales and six products) whose results you can check by hand. The setup script is at the start of the lab, and the lab drops the database at the end. Each part of the lab then runs the same tools on `AdventureWorksENG`, and the exercises use `AdventureWorksENG` only.
 
 Lab 12 does not use SQL Server. It builds a small MongoDB database, also called `AdventureWorksENG`, with an excerpt of the same data (states, cities, and the first customers; the exercises add part of the product catalog), with the same IDs and values as in SQL Server. The lab and its exercises create all of it themselves.
 

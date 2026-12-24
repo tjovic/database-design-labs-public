@@ -1,6 +1,6 @@
 # Lab 11 – Advanced Grouping and Window Functions
 
-**Database:** `Lab11`, a small practice database you create in the setup below, and `AdventureWorksENG` for the exercises
+**Database:** `SalesLab`, a small practice database you create in the setup below, and `AdventureWorksENG` for the exercises
 
 Every lab so far has been about building a database — tables, procedures, indexes, transactions. The database is now built. It holds data. The question changes: not "how do I put data in", but "how do I ask hard questions of it"?
 
@@ -37,15 +37,15 @@ After completing this lab, you should be able to:
 
 ---
 
-# Setup: the Lab11 database
+# Setup: the SalesLab database
 
 Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. In the exercises, you use the same tools on `AdventureWorksENG`.
 
 ```sql
-CREATE DATABASE Lab11;
+CREATE DATABASE SalesLab;
 GO
 
-USE Lab11;
+USE SalesLab;
 GO
 
 CREATE TABLE Sale
@@ -714,10 +714,10 @@ Part A produced subtotals and grand totals in one query — but every one of `RO
 
 The tool built for exactly that is the window function. It aggregates across a set of rows **without collapsing them**.
 
-Part B works in the `Lab11` database again. The requests are about the sales; the products help where ties matter:
+Part B works in the `SalesLab` database again. The requests are about the sales; the products help where ties matter:
 
 ```sql
-USE Lab11;
+USE SalesLab;
 GO
 ```
 
@@ -1772,13 +1772,13 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 ## 11.3 Remove the practice database
 
-When you are done with the lab, remove `Lab11`. `DROP DATABASE` deletes the database with all its tables and data; skip this step if you want to keep it for practice:
+When you are done with the lab, remove `SalesLab`. `DROP DATABASE` deletes the database with all its tables and data; skip this step if you want to keep it for practice:
 
 ```sql
 USE master;
 GO
 
-DROP DATABASE Lab11;
+DROP DATABASE SalesLab;
 ```
 
 ---
@@ -1813,7 +1813,7 @@ Exercises for this lab are in [Advanced Grouping and Window Function Exercises](
 
 # Additional Reading
 
-The following topics extend the lab. They are not required for the exercises. The examples use the `Lab11` database, so run them before you remove it (Section 11.3).
+The following topics extend the lab. They are not required for the exercises. The examples use the `SalesLab` database, so run them before you remove it (Section 11.3).
 
 ## A. GROUPING_ID(): one number for the level
 

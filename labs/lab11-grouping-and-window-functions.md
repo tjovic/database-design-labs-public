@@ -1796,12 +1796,89 @@ Exercises for this lab are in [Advanced Grouping and Window Function Exercises](
 
 # Additional Reading
 
-The following topics extend the lab. They are not required for the exercises.
+The following topics extend the lab. They are not required for the exercises. The examples use the `Lab11` database, so run them before you remove it (Section 11.3).
 
-## A. GROUPING_ID()
+## A. GROUPING_ID(): one number for the level
 
-`GROUPING(col)` reports whether one column was rolled away. `GROUPING_ID(col1, col2, ...)` packs the same information for *several* columns into a single integer bitmask — useful for filtering a multi-column `ROLLUP`/`CUBE` result down to one specific grouping level (e.g. "only the rows where exactly columns 1 and 3 were rolled away") without writing a `GROUPING()` call per column.
+`GROUPING(col)` says whether **one** column was rolled away. `GROUPING_ID(col1, col2)` puts the answers for several columns into one number, so every grouping level gets its own:
 
-## B. Statistical Window Functions
+```sql
+SELECT
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue,
+    GROUPING_ID(Country, YEAR(SaleDate)) AS LevelID -- NEW
+FROM Sale
+GROUP BY CUBE (Country, YEAR(SaleDate))
+ORDER BY LevelID, Country, SaleYear;
+```
+
+Result:
+
+| Country | SaleYear | Revenue | LevelID |
+|---|---|---:|---:|
+| Croatia | 2024 | 400 | 0 |
+| Croatia | 2025 | 300 | 0 |
+| Germany | 2024 | 200 | 0 |
+| Germany | 2025 | 600 | 0 |
+| Croatia | NULL | 700 | 1 |
+| Germany | NULL | 800 | 1 |
+| NULL | 2024 | 600 | 2 |
+| NULL | 2025 | 900 | 2 |
+| NULL | NULL | 1500 | 3 |
+
+Read the two `GROUPING()` flags as one binary number, `Country` first: `00` is 0, `01` is 1, `10` is 2, `11` is 3. This is useful when you want only one level of a larger report: `HAVING GROUPING_ID(Country, YEAR(SaleDate)) = 2` keeps only the totals per year.
+
+## B. Percent of the total
+
+How much of the total revenue does each sale bring? The empty `OVER ()` from Section 6.2 puts the total next to every sale, so you can divide by it:
+
+```sql
+SELECT
+    City,
+    SaleDate,
+    Amount,
+    CAST(100.0 * Amount / SUM(Amount) OVER () AS decimal(5, 1)) AS PercentOfTotal -- NEW
+FROM Sale
+ORDER BY SaleDate;
+```
+
+Result:
+
+| City | SaleDate | Amount | PercentOfTotal |
+|---|---|---:|---:|
+| Zagreb | 2024-02-10 | 100 | 6.7 |
+| Berlin | 2024-03-15 | 200 | 13.3 |
+| Split | 2024-06-20 | 300 | 20.0 |
+| Zagreb | 2025-01-12 | 200 | 13.3 |
+| Berlin | 2025-04-05 | 400 | 26.7 |
+| Split | 2025-05-18 | 100 | 6.7 |
+| Munich | 2025-09-30 | 200 | 13.3 |
+
+Write `100.0`, not `100`. `Amount` is an `int`, and SQL Server cuts off the decimals when it divides two whole numbers: with `100`, the first sale would show `6`. `CAST` rounds the result to one decimal place.
+
+For the share within a country, use `SUM(Amount) OVER (PARTITION BY Country)` instead.
+
+## C. The WINDOW clause: write the window once
+
+In Section 10.2, the same `OVER (PARTITION BY City ORDER BY SaleDate)` is written twice. Since SQL Server 2022, you can give the window a name and use the name instead:
+
+```sql
+SELECT
+    City,
+    SaleDate,
+    Amount,
+    LAG(Amount, 1) OVER CitySales AS PrevAmount,
+    Amount - LAG(Amount, 1) OVER CitySales AS Change
+FROM Sale
+WINDOW CitySales AS (PARTITION BY City ORDER BY SaleDate) -- NEW
+ORDER BY City, SaleDate;
+```
+
+The result is the same as in Section 10.2. If the window changes, you change it in one place.
+
+The clause does not work in SQL Server 2019 and older, and the database must have compatibility level 160 or higher. A database restored from an older server can have a lower level even on a new server.
+
+## D. Statistical window functions
 
 `PERCENT_RANK()` and `CUME_DIST()` compute a row's relative standing in its partition (for example, "this product is more expensive than 80 % of the others") — useful once `NTILE` stops being precise enough. `PERCENTILE_CONT()` and `PERCENTILE_DISC()` return the value at a given percentile; `PERCENTILE_CONT(0.5)` is the median, which SQL Server has no separate function for. Exercise 22 uses it.

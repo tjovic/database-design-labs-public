@@ -1,6 +1,6 @@
 # Lab 11 – Advanced Grouping and Window Functions
 
-**Database:** `Lab11`, a small practice database you create in the setup below, and `AdventureWorksENG`
+**Database:** `Lab11`, a small practice database you create in the setup below, and `AdventureWorksENG` for the exercises
 
 Every lab so far has been about building a database — tables, procedures, indexes, transactions. The database is now built. It holds data. The question changes: not "how do I put data in", but "how do I ask hard questions of it"?
 
@@ -38,7 +38,7 @@ After completing this lab, you should be able to:
 
 # Setup: the Lab11 database
 
-Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. Then the same tools run on `AdventureWorksENG`.
+Every new tool in this lab is shown first on a small database: two tables, a few rows, round numbers. You can check every result in your head and see what the tool does, not only what it returns. In the exercises, you use the same tools on `AdventureWorksENG`.
 
 ```sql
 CREATE DATABASE Lab11;
@@ -1469,7 +1469,9 @@ Result:
 
 Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `130` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `40`, `70` and `100` to different products on your computer.
 
-There are two ways to avoid the surprise: make the order unique, for example `ORDER BY Price, Name`, or write the frame explicitly with `ROWS`.
+The safe way is to make the order unique: add a column that has no ties, for example `ORDER BY Price, Name`. Then `RANGE` and `ROWS` give the same result, and it is the same on every computer. Writing `ROWS` alone is not enough: the total then grows row by row, but the server still chooses the order of the tied rows.
+
+On real data, ties are common. Many invoices can have the same date, so a running total over invoices needs `ORDER BY InvoiceDate, IDInvoice`, and one over invoice items also needs `IDInvoiceItem`.
 
 ## 9.7 Check your understanding
 
@@ -1544,7 +1546,7 @@ Result:
 
 This answers the request: Berlin sold `200` more than the last time, Zagreb `100` more, and Split `200` less. Munich has only one sale, so there is nothing to compare.
 
-The sales of each city have different dates, so "the previous sale" is well defined. On real data, where several rows can share a date, add a unique column to the `ORDER BY` — as the running total in Section 11.1 does with `IDInvoice` and `IDInvoiceItem`. Otherwise the server picks the previous row arbitrarily.
+The sales of each city have different dates, so "the previous sale" is well defined. If two sales can have the same date, add a unique column to the `ORDER BY`, for example `ORDER BY SaleDate, IDSale`. Otherwise the server picks the previous row arbitrarily.
 
 ## 10.3 LEAD: the next row
 
@@ -1688,104 +1690,20 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 ---
 
-# Section 11 – On the Real Data, Common Mistakes and Final Review
+# Section 11 – Common Mistakes and Final Questions
 
-## 11.1 On the real data
-
-Two queries from Part B on `AdventureWorksENG`. Nothing in them is new; only the `FROM` is longer.
-
-All cities with their revenue and their place in the country (Section 7.4):
-
-```sql
-USE AdventureWorksENG;
-GO
-
-SELECT
-    s.Name AS Country,
-    c.Name AS City,
-    SUM(ii.TotalPrice) AS Revenue,
-    RANK() OVER (PARTITION BY s.Name
-                 ORDER BY SUM(ii.TotalPrice) DESC) AS RankInCountry
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-JOIN Customer cu ON cu.IDCustomer = i.CustomerID
-JOIN City c ON c.IDCity = cu.CityID
-JOIN State s ON s.IDState = c.StateID
-GROUP BY s.Name, c.Name
-ORDER BY Country, RankInCountry;
-```
-
-Result (Croatia and the first row of Germany, out of 13 rows):
-
-> The result tables show amounts rounded to two decimal places. SSMS shows six, because `TotalPrice` has six decimal places.
-
-| Country | City | Revenue | RankInCountry |
-|---|---|---:|---:|
-| Croatia | Split | 11539959.82 | 1 |
-| Croatia | Zagreb | 9310550.36 | 2 |
-| Croatia | Rijeka | 8808797.44 | 3 |
-| Croatia | Osijek | 8033930.58 | 4 |
-| Croatia | Pula | 7959271.67 | 5 |
-| Germany | Frankfurt | 8557701.41 | 1 |
-| ... | ... | ... | ... |
-
-A running total per year over all 121317 invoice items (Section 8.3):
-
-```sql
-SELECT
-    i.InvoiceDate,
-    i.IDInvoice,
-    ii.IDInvoiceItem,
-    ii.TotalPrice,
-    SUM(ii.TotalPrice) OVER
-    (
-        PARTITION BY YEAR(i.InvoiceDate)
-        ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem
-    ) AS RunningTotalThisYear
-FROM InvoiceItem ii
-JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
-ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem;
-```
-
-Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 9.6).
-
-Result (the last rows of 2001 and the first rows of 2002):
-
-| InvoiceDate | IDInvoice | IDInvoiceItem | TotalPrice | RunningTotalThisYear |
-|---|---:|---:|---:|---:|
-| 2001-12-31 | 45035 | 5149 | 3578.27 | 11327531.59 |
-| 2001-12-31 | 45036 | 5150 | 3578.27 | 11331109.86 |
-| 2001-12-31 | 45037 | 5151 | 699.10 | 11331808.96 |
-| 2002-01-01 | 45038 | 5152 | 11.40 | 11.40 |
-| 2002-01-01 | 45038 | 5153 | 115.36 | 126.76 |
-| 2002-01-01 | 45038 | 5154 | 1429.41 | 1556.17 |
-
-When you are done with the lab, remove the practice database. `DROP DATABASE` deletes the database with all its tables and data; skip this step if you want to keep `Lab11` for practice:
-
-```sql
-USE master;
-GO
-
-DROP DATABASE Lab11;
-```
-
-## 11.2 Common mistakes
+## 11.1 Common mistakes
 
 | Mistake | Why it matters | Better approach |
 |---|---|---|
 | Treating a `ROLLUP` `NULL` as always meaning "no data" | It can also mean "this column was rolled away" | Use `GROUPING(col)` to tell the two apart |
 | Sorting a labeled report by the label columns | `Total` and `Grand total` are sorted as text, between the other values | `ORDER BY GROUPING(col), col` for each grouping column |
-| Reaching for `CUBE` by default | Grows as `2^n`; most reports only need a hierarchy | Start with `ROLLUP`; escalate only if you need sideways combinations |
-| Assuming `GROUPING SETS` always needs `ROLLUP` or `CUBE` first | `GROUPING SETS` is the general form, not an extension | List exactly the levels you want directly |
 | Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | List the columns from the top of the hierarchy down: the most detailed column goes last, on the right |
-| Filtering rows after grouping instead of before | Subtotals then include rows you didn't mean to report on | Filter first, then apply `ROLLUP`/`CUBE`/`GROUPING SETS` |
 | Using `LAST_VALUE` without an explicit frame | Default frame ends at the current row — you get the row itself, not the true last value | Always add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
-| Forgetting `ORDER BY` on a ranking or analytical function | The function has nothing to rank or reach relative to — syntax error or meaningless result | Treat `ORDER BY` as mandatory for ranking and analytical functions |
-| Mixing a `GROUP BY` into a window-function query without meaning to | The window function sees aggregated rows, not the originals | Drop the `GROUP BY` unless you want to rank or compare the groups themselves (Section 7.4) |
 | Expecting `RANK` to give exactly `N` rows per partition when filtering top-`N` | Ties can produce more than `N` | Use `ROW_NUMBER` when you need exactly `N`, `RANK`/`DENSE_RANK` when ties should matter |
-| Assuming `RANGE` and `ROWS` always behave the same | They agree only when there are no ties on the `ORDER BY` column | Default to `ROWS` unless you have a specific reason for value-based framing |
+| Assuming `RANGE` and `ROWS` always behave the same | They agree only when there are no ties on the `ORDER BY` column | Make the order unique: add a column without ties, for example the primary key |
 
-## 11.3 Final questions
+## 11.2 Final questions
 
 1. What does a window function do that `GROUP BY` — including `ROLLUP`, `CUBE`, and `GROUPING SETS` — cannot?
 2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every sale with the total revenue of its country on the same row. Which tool do you use for each?
@@ -1803,6 +1721,17 @@ DROP DATABASE Lab11;
 5. Ranking, aggregate, analytical.
 
 </details>
+
+## 11.3 Remove the practice database
+
+When you are done with the lab, remove `Lab11`. `DROP DATABASE` deletes the database with all its tables and data; skip this step if you want to keep it for practice:
+
+```sql
+USE master;
+GO
+
+DROP DATABASE Lab11;
+```
 
 ---
 

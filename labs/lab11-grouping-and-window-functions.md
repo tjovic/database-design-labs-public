@@ -1277,6 +1277,42 @@ Every row is the current row once, and each has its own frame. For the sales of 
 
 Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `900` on every sale of 2025.
 
+So the frame makes the total grow, and `ORDER BY` only brings the default frame with it. You can check that: write the frame yourself, keep the `ORDER BY`, and change only where the frame **ends**:
+
+```sql
+SELECT
+    SaleDate,
+    Amount,
+    SUM(Amount) OVER
+    (
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW         -- the default frame, written out
+    ) AS UpToThisSale,
+    SUM(Amount) OVER
+    (
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate
+        RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: to the last row of the group
+    ) AS WholeYear
+FROM Sale
+ORDER BY SaleDate;
+```
+
+Result:
+
+| SaleDate | Amount | UpToThisSale | WholeYear |
+|---|---:|---:|---:|
+| 2024-02-10 | 100 | 100 | 600 |
+| 2024-03-15 | 200 | 300 | 600 |
+| 2024-06-20 | 300 | 600 | 600 |
+| 2025-01-12 | 200 | 200 | 900 |
+| 2025-04-05 | 400 | 600 | 900 |
+| 2025-05-18 | 100 | 700 | 900 |
+| 2025-09-30 | 200 | 900 | 900 |
+
+Both columns have the same `ORDER BY`, but only the first one grows. `ORDER BY` says in **which order** the rows come; the frame says **how far** the sum goes.
+
 ## 9.2 Writing your own frame
 
 The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.4 answers the request; first, the choices you have.

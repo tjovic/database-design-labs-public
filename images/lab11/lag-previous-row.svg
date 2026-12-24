@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="552" viewBox="0 0 900 552" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">LAG reads the previous row</title>
+  <desc id="svgDesc">Seven sales grouped by city and ordered by date. An arrow leads from the amount of every sale to PrevAmount in the row below, inside the same city: Berlin 200, Split 300, Zagreb 100. The first sale of every city has NULL.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="900" height="552" fill="#ffffff"/>
+  <rect x="30" y="30" width="840" height="492" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="80" y="55" width="150" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="155.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">City</text>
+  <rect x="234" y="55" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="319.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">SaleDate</text>
+  <rect x="408" y="55" width="120" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="468.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">Amount</text>
+  <rect x="642" y="55" width="170" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="727.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">PrevAmount</text>
+  <rect x="80" y="106" width="150" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="131.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="234" y="106" width="170" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="244" y="131.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-03-15</text>
+  <rect x="408" y="106" width="120" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="518" y="131.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">200</text>
+  <rect x="642" y="106" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="727.0" y="131.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="152" width="150" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="177.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="234" y="152" width="170" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="244" y="177.0" text-anchor="start" style="fill:#334155;font-size:16px;">2025-04-05</text>
+  <rect x="408" y="152" width="120" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="518" y="177.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">400</text>
+  <rect x="642" y="152" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="802" y="177.0" text-anchor="end" style="fill:#0369a1;font-size:16px;font-weight:700;">200</text>
+  <path d="M532 126 C587 126 576 172 630 172" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M627 166 L636 172 L627 178 z" fill="#0369a1"/>
+  <rect x="80" y="212" width="150" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="237.0" text-anchor="start" style="fill:#334155;font-size:16px;">Munich</text>
+  <rect x="234" y="212" width="170" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="244" y="237.0" text-anchor="start" style="fill:#334155;font-size:16px;">2025-09-30</text>
+  <rect x="408" y="212" width="120" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="518" y="237.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">200</text>
+  <rect x="642" y="212" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="727.0" y="237.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="272" width="150" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="297.0" text-anchor="start" style="fill:#334155;font-size:16px;">Split</text>
+  <rect x="234" y="272" width="170" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="244" y="297.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-06-20</text>
+  <rect x="408" y="272" width="120" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="518" y="297.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">300</text>
+  <rect x="642" y="272" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="727.0" y="297.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="318" width="150" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="343.0" text-anchor="start" style="fill:#334155;font-size:16px;">Split</text>
+  <rect x="234" y="318" width="170" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="244" y="343.0" text-anchor="start" style="fill:#334155;font-size:16px;">2025-05-18</text>
+  <rect x="408" y="318" width="120" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="518" y="343.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">100</text>
+  <rect x="642" y="318" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="802" y="343.0" text-anchor="end" style="fill:#0369a1;font-size:16px;font-weight:700;">300</text>
+  <path d="M532 292 C587 292 576 338 630 338" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M627 332 L636 338 L627 344 z" fill="#0369a1"/>
+  <rect x="80" y="378" width="150" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="403.0" text-anchor="start" style="fill:#334155;font-size:16px;">Zagreb</text>
+  <rect x="234" y="378" width="170" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="244" y="403.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-02-10</text>
+  <rect x="408" y="378" width="120" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="518" y="403.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">100</text>
+  <rect x="642" y="378" width="170" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="727.0" y="403.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="424" width="150" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="449.0" text-anchor="start" style="fill:#334155;font-size:16px;">Zagreb</text>
+  <rect x="234" y="424" width="170" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="244" y="449.0" text-anchor="start" style="fill:#334155;font-size:16px;">2025-01-12</text>
+  <rect x="408" y="424" width="120" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="518" y="449.0" text-anchor="end" style="fill:#334155;font-size:16px;font-weight:700;">200</text>
+  <rect x="642" y="424" width="170" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="802" y="449.0" text-anchor="end" style="fill:#0369a1;font-size:16px;font-weight:700;">100</text>
+  <path d="M532 398 C587 398 576 444 630 444" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M627 438 L636 444 L627 450 z" fill="#0369a1"/>
+  <text class="font body" x="450.0" y="500" text-anchor="middle" style="font-weight:600;font-size:16px;fill:#334155;">LAG takes the value from the row above, in the same city. No row above: NULL.</text>
+</svg>

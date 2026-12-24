@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="552" viewBox="0 0 900 552" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">LEAD reads the next row</title>
+  <desc id="svgDesc">Seven sales grouped by city and ordered by date. An arrow leads from the date of every sale to NextSaleDate in the row above, inside the same city: Berlin 2025-04-05, Split 2025-05-18, Zagreb 2025-01-12. The last sale of every city has NULL.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="900" height="552" fill="#ffffff"/>
+  <rect x="30" y="30" width="840" height="492" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="80" y="55" width="200" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="180.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">City</text>
+  <rect x="284" y="55" width="220" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="394.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">SaleDate</text>
+  <rect x="618" y="55" width="220" height="40" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="728.0" y="80.0" text-anchor="middle" style="fill:#1e293b;font-size:16px;font-weight:700;">NextSaleDate</text>
+  <rect x="80" y="106" width="200" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="131.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="284" y="106" width="220" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="294" y="131.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2024-03-15</text>
+  <rect x="618" y="106" width="220" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="628" y="131.0" text-anchor="start" style="fill:#0369a1;font-size:16px;font-weight:700;">2025-04-05</text>
+  <path d="M508 172 C563 172 552 126 606 126" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M603 120 L612 126 L603 132 z" fill="#0369a1"/>
+  <rect x="80" y="152" width="200" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="177.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="284" y="152" width="220" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="294" y="177.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2025-04-05</text>
+  <rect x="618" y="152" width="220" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="728.0" y="177.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="212" width="200" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="237.0" text-anchor="start" style="fill:#334155;font-size:16px;">Munich</text>
+  <rect x="284" y="212" width="220" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="294" y="237.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2025-09-30</text>
+  <rect x="618" y="212" width="220" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="728.0" y="237.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="272" width="200" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="297.0" text-anchor="start" style="fill:#334155;font-size:16px;">Split</text>
+  <rect x="284" y="272" width="220" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="294" y="297.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2024-06-20</text>
+  <rect x="618" y="272" width="220" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="628" y="297.0" text-anchor="start" style="fill:#0369a1;font-size:16px;font-weight:700;">2025-05-18</text>
+  <path d="M508 338 C563 338 552 292 606 292" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M603 286 L612 292 L603 298 z" fill="#0369a1"/>
+  <rect x="80" y="318" width="200" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="90" y="343.0" text-anchor="start" style="fill:#334155;font-size:16px;">Split</text>
+  <rect x="284" y="318" width="220" height="40" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="294" y="343.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2025-05-18</text>
+  <rect x="618" y="318" width="220" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="728.0" y="343.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <rect x="80" y="378" width="200" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="403.0" text-anchor="start" style="fill:#334155;font-size:16px;">Zagreb</text>
+  <rect x="284" y="378" width="220" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="294" y="403.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2024-02-10</text>
+  <rect x="618" y="378" width="220" height="40" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="font body" x="628" y="403.0" text-anchor="start" style="fill:#0369a1;font-size:16px;font-weight:700;">2025-01-12</text>
+  <path d="M508 444 C563 444 552 398 606 398" stroke="#0369a1" stroke-width="2.5" fill="none"/><path d="M603 392 L612 398 L603 404 z" fill="#0369a1"/>
+  <rect x="80" y="424" width="200" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="90" y="449.0" text-anchor="start" style="fill:#334155;font-size:16px;">Zagreb</text>
+  <rect x="284" y="424" width="220" height="40" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="294" y="449.0" text-anchor="start" style="fill:#334155;font-size:16px;font-weight:700;">2025-01-12</text>
+  <rect x="618" y="424" width="220" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text class="mono body" x="728.0" y="449.0" text-anchor="middle" style="font-size:14px;fill:#64748b;">NULL</text>
+  <text class="font body" x="450.0" y="500" text-anchor="middle" style="font-weight:600;font-size:16px;fill:#334155;">LEAD takes the value from the row below, in the same city. No row below: NULL.</text>
+</svg>

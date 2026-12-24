@@ -1169,27 +1169,31 @@ Section 10 shows how to write a frame yourself, and what `RANGE` does when rows 
 
 # Section 9 – Analytical Functions: LAG, LEAD, FIRST_VALUE, LAST_VALUE
 
-## 9.1 The four functions
+## 9.1 The request: better or worse than last time?
 
-The next request: **did each city sell more or less than the last time?** To answer it, a row has to see the row before it. Four functions read a value from another row of the window:
+Management asks: **did each city sell more or less than the last time?** Next to every sale, show the change from the previous sale of the same city.
 
+A row has to read a value from **another** row. The functions of this section do that. All of them need `ORDER BY` in `OVER`: without an order there is no "previous", "next", "first" or "last".
+
+## 9.2 LAG: the previous row
+
+`LAG(col, 1)` returns the value of `col` from the previous row of the group:
+
+```sql
+SELECT
+    City,
+    SaleDate,
+    Amount,
+    LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS PrevAmount -- NEW
+FROM Sale
+ORDER BY City, SaleDate;
 ```
-FIRST_VALUE(col)   value of col in the FIRST row of the window
-LAST_VALUE(col)    value of col in the LAST row of the window    *
-LAG(col, n)        value of col from n rows BEFORE the current row
-LEAD(col, n)       value of col from n rows AFTER the current row
 
-ORDER BY       mandatory — "first"/"last"/"previous"/"next" need an order
-PARTITION BY   optional — restarts per partition
+![Seven sales grouped by city and ordered by date. LAG copies the amount of every sale to PrevAmount in the row below, inside the same city. Berlin: NULL, then 200. Munich: NULL. Split: NULL, then 300. Zagreb: NULL, then 100](../images/lab11/lag-previous-row.svg)
 
-* LAST_VALUE has a default-frame trap. See 9.4.
-```
+The first sale of every city has `NULL`, because no row comes before it in its group. The first sale in Split does not read the row of Munich above it: that is another group.
 
-`LAG` and `LEAD` are the two you will reach for most often: `LAG(col, 1)` is the value of `col` in the previous row; `LEAD(col, 1)` is the value in the next row.
-
-## 9.2 Demo: LAG — compare with the previous sale
-
-This is the request from Section 9.1: compare every sale with the previous sale of the same city.
+Now the change is a subtraction:
 
 ```sql
 SELECT
@@ -1198,7 +1202,7 @@ SELECT
     Amount,
     LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS PrevAmount,
     Amount
-      - LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS Change
+      - LAG(Amount, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS Change -- NEW
 FROM Sale
 ORDER BY City, SaleDate;
 ```
@@ -1215,17 +1219,19 @@ Result:
 | Zagreb | 2024-02-10 | 100 | NULL | NULL |
 | Zagreb | 2025-01-12 | 200 | 100 | 100 |
 
-`PrevAmount` is the amount of the city's previous sale. The first sale of every city has `NULL`, because nothing precedes it in its partition — that's `LAG`'s default at the edge of a partition. `Change` is the difference: Berlin doubled, Split fell by `200`. "Compare each row to the one before it" is one of the most common analytical patterns in real code.
+This answers the request: Berlin sold `200` more than the last time, Zagreb `100` more, and Split `200` less. Munich has only one sale, so there is nothing to compare.
 
 The sales of each city have different dates, so "the previous sale" is well defined. On real data, where several rows can share a date, add a unique column to the `ORDER BY` — as the running total in Section 11.1 does with `IDInvoice` and `IDInvoiceItem`. Otherwise the server picks the previous row arbitrarily.
 
-## 9.3 LEAD: the mirror
+## 9.3 LEAD: the next row
+
+The next request: **when did the city sell again?** Next to every sale, show the date of the city's next sale. `LEAD(col, 1)` works like `LAG`, but reads the row after the current one:
 
 ```sql
 SELECT
     City,
     SaleDate,
-    LEAD(SaleDate, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS NextSaleDate
+    LEAD(SaleDate, 1) OVER (PARTITION BY City ORDER BY SaleDate) AS NextSaleDate -- NEW
 FROM Sale
 ORDER BY City, SaleDate;
 ```
@@ -1242,15 +1248,22 @@ Result:
 | Zagreb | 2024-02-10 | 2025-01-12 |
 | Zagreb | 2025-01-12 | NULL |
 
-Same idea, mirrored: the last sale of every city has `NextSaleDate = NULL`, since nothing follows it. Common use: "when does the next event happen after this one" — timestamps, schedules, version history.
+![Seven sales grouped by city and ordered by date. LEAD copies the date of every sale to NextSaleDate in the row above, inside the same city. Berlin: 2025-04-05, then NULL. Munich: NULL. Split: 2025-05-18, then NULL. Zagreb: 2025-01-12, then NULL](../images/lab11/lead-next-row.svg)
+
+Now the **last** sale of every city has `NULL`, because no row comes after it.
 
 ## 9.4 FIRST_VALUE and the LAST_VALUE trap
+
+The last request of this section is about the price list: **next to every product, show the cheapest and the most expensive product.**
+
+If the products are ordered by price, the cheapest is the first row and the most expensive is the last one. `FIRST_VALUE` and `LAST_VALUE` read exactly these rows:
 
 ```sql
 SELECT
     Name,
     Price,
-    FIRST_VALUE(Name) OVER (ORDER BY Price, Name) AS CheapestProduct
+    FIRST_VALUE(Name) OVER (ORDER BY Price, Name) AS CheapestProduct,     -- NEW
+    LAST_VALUE(Name)  OVER (ORDER BY Price, Name) AS MostExpensiveProduct -- NEW
 FROM Product
 ORDER BY Price, Name;
 ```
@@ -1259,49 +1272,30 @@ ORDER BY Price, Name;
 
 Result:
 
-| Name | Price | CheapestProduct |
-|---|---:|---|
-| Light Small | 10 | Light Small |
-| Helmet Black | 30 | Light Small |
-| Helmet Blue | 30 | Light Small |
-| Helmet Red | 30 | Light Small |
-| Light Medium | 30 | Light Small |
-| Light Large | 40 | Light Small |
+| Name | Price | CheapestProduct | MostExpensiveProduct |
+|---|---:|---|---|
+| Light Small | 10 | Light Small | **Light Small** |
+| Helmet Black | 30 | Light Small | **Helmet Black** |
+| Helmet Blue | 30 | Light Small | **Helmet Blue** |
+| Helmet Red | 30 | Light Small | **Helmet Red** |
+| Light Medium | 30 | Light Small | **Light Medium** |
+| Light Large | 40 | Light Small | Light Large |
 
-Every row shows the name of the cheapest product — the first row of the ordered window. `LAST_VALUE` looks symmetric, but is not, with default settings:
+`CheapestProduct` is right on every row. `MostExpensiveProduct` is wrong: every row shows its own name. The reason is the default frame from Section 8.4, which ends at the current row. The last row of that frame is always the current row itself:
 
-```sql
-SELECT
-    Name,
-    Price,
-    LAST_VALUE(Name) OVER (ORDER BY Price, Name) AS LastValueDefault
-FROM Product
-ORDER BY Price, Name;
-```
+![The same current row, Helmet Red, with two frames. The default frame, RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, ends at Helmet Red, so LAST_VALUE returns Helmet Red. The frame ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING holds all six products, so LAST_VALUE returns Light Large, the most expensive product](../images/lab11/last-value-frame.svg)
 
-Result:
-
-| Name | Price | LastValueDefault |
-|---|---:|---|
-| Light Small | 10 | Light Small |
-| Helmet Black | 30 | Helmet Black |
-| Helmet Blue | 30 | Helmet Blue |
-| Helmet Red | 30 | Helmet Red |
-| Light Medium | 30 | Light Medium |
-| Light Large | 40 | Light Large |
-
-`LastValueDefault` is not the most expensive product. It is the row's own `Name`, on every row. The default frame when `ORDER BY` is present is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4): the window ends at the current row, so "the last row of the window" is the current row.
-
-The fix is an explicit frame covering the whole partition:
+The solution is a frame that covers the whole group. `UNBOUNDED FOLLOWING` means "to the last row of the group":
 
 ```sql
 SELECT
     Name,
     Price,
+    FIRST_VALUE(Name) OVER (ORDER BY Price, Name) AS CheapestProduct,
     LAST_VALUE(Name) OVER
     (
         ORDER BY Price, Name
-        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: the whole partition
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: the whole group
     ) AS MostExpensiveProduct
 FROM Product
 ORDER BY Price, Name;
@@ -1309,21 +1303,39 @@ ORDER BY Price, Name;
 
 Result:
 
-| Name | Price | MostExpensiveProduct |
-|---|---:|---|
-| Light Small | 10 | Light Large |
-| Helmet Black | 30 | Light Large |
-| Helmet Blue | 30 | Light Large |
-| Helmet Red | 30 | Light Large |
-| Light Medium | 30 | Light Large |
-| Light Large | 40 | Light Large |
+| Name | Price | CheapestProduct | MostExpensiveProduct |
+|---|---:|---|---|
+| Light Small | 10 | Light Small | Light Large |
+| Helmet Black | 30 | Light Small | Light Large |
+| Helmet Blue | 30 | Light Small | Light Large |
+| Helmet Red | 30 | Light Small | Light Large |
+| Light Medium | 30 | Light Small | Light Large |
+| Light Large | 40 | Light Small | Light Large |
 
-Now the window covers the whole partition, and every row shows the most expensive product.
+Now every row shows both products management asked for. `FIRST_VALUE` does not need the longer frame, because the default frame already starts at the first row.
 
 > [!IMPORTANT]
 > Whenever you use `LAST_VALUE`, add the explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` frame. Always.
 
-## 9.5 Check your understanding
+## 9.5 The four functions in short
+
+```
+LAG(col, n)        value of col from n rows BEFORE the current row
+LEAD(col, n)       value of col from n rows AFTER the current row
+FIRST_VALUE(col)   value of col in the FIRST row of the frame
+LAST_VALUE(col)    value of col in the LAST row of the frame (write the frame!)
+
+ORDER BY       mandatory
+PARTITION BY   optional — restarts per group
+```
+
+| Function | Use for |
+|---|---|
+| `LAG` | Change from the previous month, order or measurement |
+| `LEAD` | Time until the next event, end date of a version |
+| `FIRST_VALUE`, `LAST_VALUE` | Comparing every row with the first or last one, e.g. the opening price of the day |
+
+## 9.6 Check your understanding
 
 1. What does `LAG(col, 1)` return in the first row of a partition?
 2. Give one real-world use for `LEAD`.

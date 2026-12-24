@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="626" viewBox="0 0 960 626" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Every sale with the total of its country</title>
+  <desc id="svgDesc">Seven sales, each on its own row. The last column repeats the total revenue of the country: 700 on the four sales in Croatia, 800 on the three sales in Germany.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .t { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 22px; fill: #334155; }
+      .b { font-weight: 700; }
+      .h { font-size: 20px; font-weight: 700; fill: #475569; }
+      .title { font-size: 30px; font-weight: 750; fill: #172554; }
+      .l { font-size: 17px; font-weight: 650; }
+      .num { font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+  <rect width="960" height="626" fill="#ffffff"/>
+  <rect x="50" y="35" width="862" height="556" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  <text class="t title" x="90" y="98">Sales and Country Totals</text>
+  <text class="t h" x="108" y="150" text-anchor="start">Country</text>
+  <text class="t h" x="266" y="150" text-anchor="start">City</text>
+  <text class="t h" x="424" y="150" text-anchor="start">SaleDate</text>
+  <text class="t h" x="676" y="150" text-anchor="end">Amount</text>
+  <text class="t h" x="854" y="150" text-anchor="end">CountryTotal</text>
+  <rect x="90" y="166" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="198" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="248" y="166" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="198" text-anchor="start" style="fill:#334155">Zagreb</text>
+  <rect x="406" y="166" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="198" text-anchor="start" style="fill:#334155">2024-02-10</text>
+  <rect x="584" y="166" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="198" text-anchor="end" style="fill:#334155">100</text>
+  <rect x="702" y="166" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="198" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="222" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="254" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="248" y="222" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="254" text-anchor="start" style="fill:#334155">Split</text>
+  <rect x="406" y="222" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="254" text-anchor="start" style="fill:#334155">2024-06-20</text>
+  <rect x="584" y="222" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="254" text-anchor="end" style="fill:#334155">300</text>
+  <rect x="702" y="222" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="254" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="278" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="310" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="248" y="278" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="310" text-anchor="start" style="fill:#334155">Zagreb</text>
+  <rect x="406" y="278" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="310" text-anchor="start" style="fill:#334155">2025-01-12</text>
+  <rect x="584" y="278" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="310" text-anchor="end" style="fill:#334155">200</text>
+  <rect x="702" y="278" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="310" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="334" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="366" text-anchor="start" style="fill:#334155">Croatia</text>
+  <rect x="248" y="334" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="366" text-anchor="start" style="fill:#334155">Split</text>
+  <rect x="406" y="334" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="366" text-anchor="start" style="fill:#334155">2025-05-18</text>
+  <rect x="584" y="334" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="366" text-anchor="end" style="fill:#334155">100</text>
+  <rect x="702" y="334" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="366" text-anchor="end" style="fill:#0369a1">700</text>
+  <rect x="90" y="402" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="434" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="248" y="402" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="434" text-anchor="start" style="fill:#334155">Berlin</text>
+  <rect x="406" y="402" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="434" text-anchor="start" style="fill:#334155">2024-03-15</text>
+  <rect x="584" y="402" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="434" text-anchor="end" style="fill:#334155">200</text>
+  <rect x="702" y="402" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="434" text-anchor="end" style="fill:#0369a1">800</text>
+  <rect x="90" y="458" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="490" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="248" y="458" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="490" text-anchor="start" style="fill:#334155">Berlin</text>
+  <rect x="406" y="458" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="490" text-anchor="start" style="fill:#334155">2025-04-05</text>
+  <rect x="584" y="458" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="490" text-anchor="end" style="fill:#334155">400</text>
+  <rect x="702" y="458" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="490" text-anchor="end" style="fill:#0369a1">800</text>
+  <rect x="90" y="514" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="108" y="546" text-anchor="start" style="fill:#334155">Germany</text>
+  <rect x="248" y="514" width="150" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="266" y="546" text-anchor="start" style="fill:#334155">Munich</text>
+  <rect x="406" y="514" width="170" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="424" y="546" text-anchor="start" style="fill:#334155">2025-09-30</text>
+  <rect x="584" y="514" width="110" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="676" y="546" text-anchor="end" style="fill:#334155">200</text>
+  <rect x="702" y="514" width="170" height="48" rx="6" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
+  <text class="t b num" x="854" y="546" text-anchor="end" style="fill:#0369a1">800</text>
+</svg>

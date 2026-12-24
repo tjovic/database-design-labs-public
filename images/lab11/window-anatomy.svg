@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640" role="img" aria-labelledby="svgTitle svgDesc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">The three pieces of OVER</title>
-  <desc id="svgDesc">PARTITION BY splits the rows into independent groups, ORDER BY orders the rows inside each group, and the frame decides which rows the current row sees. For Light Medium, a running-total frame covers the first two rows of Lights, so the sum is 40.</desc>
+  <desc id="svgDesc">PARTITION BY splits the rows into independent groups, ORDER BY orders the rows inside each group, and the frame decides which rows the current row sees. For the Berlin sale on 2025-04-05, a running-total frame covers the first two rows of Germany, so the sum is 600.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
       <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
@@ -23,137 +23,191 @@
       .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
     </style>
   </defs>
-  <rect width="1400" height="640" fill="#ffffff"/>
-  <rect x="30" y="30" width="430" height="580" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect width="1400" height="680" fill="#ffffff"/>
+  <rect x="30" y="30" width="430" height="620" rx="22" fill="#faf5ff" stroke="#ddd6fe" stroke-width="2.5"/>
   <rect x="95.0" y="52" width="300" height="42" rx="21" fill="#ede9fe"/>
-  <text class="font section" x="245.0" y="80" text-anchor="middle" fill="#6d28d9">1 · PARTITION BY</text>
-  <text class="mono body" x="245.0" y="110" text-anchor="middle" fill="#6d28d9" style="font-weight:700;font-size:16px;" xml:space="preserve">PARTITION BY Category</text>
-  <text class="font small" x="245.0" y="138" text-anchor="middle" style="font-weight:600;font-size:15px;">splits the rows into independent groups</text>
-  <text class="font subheading" x="60" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Helmets</text>
-  <rect x="60" y="192" width="250" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="185.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
-  <rect x="313" y="192" width="110" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="368.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
-  <rect x="60" y="228" width="250" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="70" y="249.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Red</text>
-  <rect x="313" y="228" width="110" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="413" y="249.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="60" y="264" width="250" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="70" y="285.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Black</text>
-  <rect x="313" y="264" width="110" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="413" y="285.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="60" y="300" width="250" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="70" y="321.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Blue</text>
-  <rect x="313" y="300" width="110" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="413" y="321.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <text class="font subheading" x="60" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
-  <rect x="60" y="390" width="250" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="185.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
-  <rect x="313" y="390" width="110" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="368.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
-  <rect x="60" y="426" width="250" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="70" y="447.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Small</text>
-  <rect x="313" y="426" width="110" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="413" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">10</text>
-  <rect x="60" y="462" width="250" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="70" y="483.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Large</text>
-  <rect x="313" y="462" width="110" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="413" y="483.0" text-anchor="end" fill="#334155" style="font-size:14px;">40</text>
-  <rect x="60" y="498" width="250" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="70" y="519.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Medium</text>
-  <rect x="313" y="498" width="110" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="413" y="519.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="485" y="30" width="430" height="580" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <text class="font section" x="245.0" y="80" text-anchor="middle" style="fill:#6d28d9">1 · PARTITION BY</text>
+  <rect x="485" y="30" width="430" height="620" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
   <rect x="570.0" y="52" width="260" height="42" rx="21" fill="#e0f2fe"/>
-  <text class="font section" x="700.0" y="80" text-anchor="middle" fill="#0369a1">2 · ORDER BY</text>
-  <text class="mono body" x="700.0" y="110" text-anchor="middle" fill="#0369a1" style="font-weight:700;font-size:16px;" xml:space="preserve">ORDER BY Price</text>
-  <text class="font small" x="700.0" y="138" text-anchor="middle" style="font-weight:600;font-size:15px;">orders the rows inside each group</text>
-  <text class="font subheading" x="515" y="182" text-anchor="start" fill="#6d28d9" style="font-weight:700;font-size:16px;">Helmets</text>
-  <rect x="515" y="192" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="535.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
-  <rect x="558" y="192" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="673.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
-  <rect x="791" y="192" width="90" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="836.0" y="213.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
-  <rect x="515" y="228" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="535.0" y="249.0" text-anchor="middle" fill="#334155" style="font-size:14px;">1</text>
-  <rect x="558" y="228" width="230" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="568" y="249.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Red</text>
-  <rect x="791" y="228" width="90" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="871" y="249.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="515" y="264" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="535.0" y="285.0" text-anchor="middle" fill="#334155" style="font-size:14px;">2</text>
-  <rect x="558" y="264" width="230" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="568" y="285.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Black</text>
-  <rect x="791" y="264" width="90" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="871" y="285.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="515" y="300" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="535.0" y="321.0" text-anchor="middle" fill="#334155" style="font-size:14px;">3</text>
-  <rect x="558" y="300" width="230" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="568" y="321.0" text-anchor="start" fill="#334155" style="font-size:14px;">Helmet Blue</text>
-  <rect x="791" y="300" width="90" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
-  <text class="font body" x="871" y="321.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <text class="font subheading" x="515" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
-  <rect x="515" y="390" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="535.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
-  <rect x="558" y="390" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="673.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
-  <rect x="791" y="390" width="90" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="836.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
-  <rect x="515" y="426" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="535.0" y="447.0" text-anchor="middle" fill="#334155" style="font-size:14px;">1</text>
-  <rect x="558" y="426" width="230" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="568" y="447.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Small</text>
-  <rect x="791" y="426" width="90" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="871" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">10</text>
-  <rect x="515" y="462" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="535.0" y="483.0" text-anchor="middle" fill="#334155" style="font-size:14px;">2</text>
-  <rect x="558" y="462" width="230" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="568" y="483.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Medium</text>
-  <rect x="791" y="462" width="90" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="871" y="483.0" text-anchor="end" fill="#334155" style="font-size:14px;">30</text>
-  <rect x="515" y="498" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="535.0" y="519.0" text-anchor="middle" fill="#334155" style="font-size:14px;">3</text>
-  <rect x="558" y="498" width="230" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="568" y="519.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Large</text>
-  <rect x="791" y="498" width="90" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
-  <text class="font body" x="871" y="519.0" text-anchor="end" fill="#334155" style="font-size:14px;">40</text>
-  <text class="font small" x="700.0" y="560" text-anchor="middle" fill="#0369a1" style="font-weight:650;font-size:15px;">numbering restarts in every group</text>
-  <rect x="940" y="30" width="430" height="580" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <text class="font section" x="700.0" y="80" text-anchor="middle" style="fill:#0369a1">2 · ORDER BY</text>
+  <rect x="940" y="30" width="430" height="620" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
   <rect x="1045.0" y="52" width="220" height="42" rx="21" fill="#dcfce7"/>
-  <text class="font section" x="1155.0" y="80" text-anchor="middle" fill="#15803d">3 · FRAME</text>
-  <text class="mono body" x="1155.0" y="104" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:14.5px;" xml:space="preserve">ROWS BETWEEN UNBOUNDED PRECEDING</text>
-  <text class="mono body" x="1155.0" y="124" text-anchor="middle" fill="#15803d" style="font-weight:700;font-size:14.5px;" xml:space="preserve">AND CURRENT ROW</text>
-  <text class="font small" x="1155.0" y="150" text-anchor="middle" style="font-weight:600;font-size:15px;">decides which rows the current row sees</text>
-  <text class="font subheading" x="970" y="380" text-anchor="start" fill="#b45309" style="font-weight:700;font-size:16px;">Lights</text>
-  <rect x="970" y="390" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="990.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">#</text>
-  <rect x="1013" y="390" width="230" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="1128.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Name</text>
-  <rect x="1246" y="390" width="90" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
-  <text class="font body" x="1291.0" y="411.0" text-anchor="middle" fill="#1e293b" style="font-weight:700;font-size:13px;">Price</text>
-  <rect x="970" y="426" width="40" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="990.0" y="447.0" text-anchor="middle" fill="#334155" style="font-size:14px;">1</text>
-  <rect x="1013" y="426" width="230" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="1023" y="447.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Small</text>
-  <rect x="1246" y="426" width="90" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="1326" y="447.0" text-anchor="end" fill="#334155" style="font-size:14px;">10</text>
-  <rect x="970" y="462" width="40" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="990.0" y="483.0" text-anchor="middle" fill="#334155" style="font-weight:700;font-size:14px;">2</text>
-  <rect x="1013" y="462" width="230" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="1023" y="483.0" text-anchor="start" fill="#334155" style="font-weight:700;font-size:14px;">Light Medium</text>
-  <rect x="1246" y="462" width="90" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
-  <text class="font body" x="1326" y="483.0" text-anchor="end" fill="#334155" style="font-weight:700;font-size:14px;">30</text>
-  <rect x="970" y="498" width="40" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="990.0" y="519.0" text-anchor="middle" fill="#334155" style="font-size:14px;">3</text>
-  <rect x="1013" y="498" width="230" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="1023" y="519.0" text-anchor="start" fill="#334155" style="font-size:14px;">Light Large</text>
-  <rect x="1246" y="498" width="90" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text class="font body" x="1326" y="519.0" text-anchor="end" fill="#334155" style="font-size:14px;">40</text>
-  <path d="M962 468 L962 504" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/>
-  <text class="font body" x="970" y="200" text-anchor="start" fill="#15803d" style="font-weight:700;font-size:15px;">current row: Light Medium</text>
-  <text class="font body" x="970" y="228" text-anchor="start" fill="#334155" style="font-size:15px;">frame: rows 1 and 2 of Lights</text>
-  <text class="font body" x="970" y="262" text-anchor="start" fill="#334155" style="font-size:15px;">SUM(Price) = 10 + 30</text>
-  <text class="font heading" x="970" y="296" text-anchor="start" fill="#15803d" style="font-weight:700;font-size:24px;">= 40</text>
-  <text class="font small" x="1155.0" y="560" text-anchor="middle" fill="#15803d" style="font-weight:650;font-size:15px;">the frame moves with the current row</text>
+  <text class="font section" x="1155.0" y="80" text-anchor="middle" style="fill:#15803d">3 · FRAME</text>
+  <text class="mono body" x="245" y="115" text-anchor="middle" style="font-weight:700;font-size:16px;fill:#6d28d9;">PARTITION BY Country</text>
+  <text class="font small" x="245" y="140" text-anchor="middle" style="font-weight:600;font-size:15px;">splits the rows into independent groups</text>
+  <text class="mono body" x="700" y="115" text-anchor="middle" style="font-weight:700;font-size:16px;fill:#0369a1;">ORDER BY SaleDate</text>
+  <text class="font small" x="700" y="140" text-anchor="middle" style="font-weight:600;font-size:15px;">orders the rows inside each group</text>
+  <text class="mono body" x="1155" y="111" text-anchor="middle" style="font-weight:700;font-size:14.5px;fill:#15803d;">ROWS BETWEEN UNBOUNDED PRECEDING</text>
+  <text class="mono body" x="1155" y="130" text-anchor="middle" style="font-weight:700;font-size:14.5px;fill:#15803d;">AND CURRENT ROW</text>
+  <text class="font small" x="1155" y="154" text-anchor="middle" style="font-weight:600;font-size:15px;">decides which rows the current row sees</text>
+  <text class="font subheading" x="60" y="186" text-anchor="start" style="font-weight:700;font-size:16px;fill:#6d28d9;">Croatia</text>
+  <rect x="60" y="196" width="130" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="125.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SaleDate</text>
+  <rect x="193" y="196" width="130" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="258.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="326" y="196" width="104" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="378.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="60" y="232" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="253.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-01-12</text>
+  <rect x="193" y="232" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="203" y="253.0" text-anchor="start" style="fill:#334155;font-size:14px;">Zagreb</text>
+  <rect x="326" y="232" width="104" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="420" y="253.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="60" y="268" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="289.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-06-20</text>
+  <rect x="193" y="268" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="203" y="289.0" text-anchor="start" style="fill:#334155;font-size:14px;">Split</text>
+  <rect x="326" y="268" width="104" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="420" y="289.0" text-anchor="end" style="fill:#334155;font-size:14px;">300</text>
+  <rect x="60" y="304" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="325.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-05-18</text>
+  <rect x="193" y="304" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="203" y="325.0" text-anchor="start" style="fill:#334155;font-size:14px;">Split</text>
+  <rect x="326" y="304" width="104" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="420" y="325.0" text-anchor="end" style="fill:#334155;font-size:14px;">100</text>
+  <rect x="60" y="340" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="361.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-02-10</text>
+  <rect x="193" y="340" width="130" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="203" y="361.0" text-anchor="start" style="fill:#334155;font-size:14px;">Zagreb</text>
+  <rect x="326" y="340" width="104" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="420" y="361.0" text-anchor="end" style="fill:#334155;font-size:14px;">100</text>
+  <text class="font subheading" x="60" y="420" text-anchor="start" style="font-weight:700;font-size:16px;fill:#b45309;">Germany</text>
+  <rect x="60" y="430" width="130" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="125.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SaleDate</text>
+  <rect x="193" y="430" width="130" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="258.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="326" y="430" width="104" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="378.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="60" y="466" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-09-30</text>
+  <rect x="193" y="466" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="203" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">Munich</text>
+  <rect x="326" y="466" width="104" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="420" y="487.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="60" y="502" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-03-15</text>
+  <rect x="193" y="502" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="203" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;">Berlin</text>
+  <rect x="326" y="502" width="104" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="420" y="523.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="60" y="538" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-04-05</text>
+  <rect x="193" y="538" width="130" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="203" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">Berlin</text>
+  <rect x="326" y="538" width="104" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="420" y="559.0" text-anchor="end" style="fill:#334155;font-size:14px;">400</text>
+  <text class="font subheading" x="515" y="186" text-anchor="start" style="font-weight:700;font-size:16px;fill:#6d28d9;">Croatia</text>
+  <rect x="515" y="196" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="535.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">#</text>
+  <rect x="558" y="196" width="120" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="618.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SaleDate</text>
+  <rect x="681" y="196" width="115" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="738.5" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="799" y="196" width="86" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="842.0" y="217.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="515" y="232" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="535.0" y="253.0" text-anchor="middle" style="fill:#334155;font-size:14px;">1</text>
+  <rect x="558" y="232" width="120" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="568" y="253.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-02-10</text>
+  <rect x="681" y="232" width="115" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="691" y="253.0" text-anchor="start" style="fill:#334155;font-size:14px;">Zagreb</text>
+  <rect x="799" y="232" width="86" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="875" y="253.0" text-anchor="end" style="fill:#334155;font-size:14px;">100</text>
+  <rect x="515" y="268" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="535.0" y="289.0" text-anchor="middle" style="fill:#334155;font-size:14px;">2</text>
+  <rect x="558" y="268" width="120" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="568" y="289.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-06-20</text>
+  <rect x="681" y="268" width="115" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="691" y="289.0" text-anchor="start" style="fill:#334155;font-size:14px;">Split</text>
+  <rect x="799" y="268" width="86" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="875" y="289.0" text-anchor="end" style="fill:#334155;font-size:14px;">300</text>
+  <rect x="515" y="304" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="535.0" y="325.0" text-anchor="middle" style="fill:#334155;font-size:14px;">3</text>
+  <rect x="558" y="304" width="120" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="568" y="325.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-01-12</text>
+  <rect x="681" y="304" width="115" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="691" y="325.0" text-anchor="start" style="fill:#334155;font-size:14px;">Zagreb</text>
+  <rect x="799" y="304" width="86" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="875" y="325.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="515" y="340" width="40" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="535.0" y="361.0" text-anchor="middle" style="fill:#334155;font-size:14px;">4</text>
+  <rect x="558" y="340" width="120" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="568" y="361.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-05-18</text>
+  <rect x="681" y="340" width="115" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="691" y="361.0" text-anchor="start" style="fill:#334155;font-size:14px;">Split</text>
+  <rect x="799" y="340" width="86" height="32" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="875" y="361.0" text-anchor="end" style="fill:#334155;font-size:14px;">100</text>
+  <text class="font subheading" x="515" y="420" text-anchor="start" style="font-weight:700;font-size:16px;fill:#b45309;">Germany</text>
+  <rect x="515" y="430" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="535.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">#</text>
+  <rect x="558" y="430" width="120" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="618.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SaleDate</text>
+  <rect x="681" y="430" width="115" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="738.5" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="799" y="430" width="86" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="842.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="515" y="466" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="535.0" y="487.0" text-anchor="middle" style="fill:#334155;font-size:14px;">1</text>
+  <rect x="558" y="466" width="120" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="568" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-03-15</text>
+  <rect x="681" y="466" width="115" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="691" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">Berlin</text>
+  <rect x="799" y="466" width="86" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="875" y="487.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="515" y="502" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="535.0" y="523.0" text-anchor="middle" style="fill:#334155;font-size:14px;">2</text>
+  <rect x="558" y="502" width="120" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="568" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-04-05</text>
+  <rect x="681" y="502" width="115" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="691" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;">Berlin</text>
+  <rect x="799" y="502" width="86" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="875" y="523.0" text-anchor="end" style="fill:#334155;font-size:14px;">400</text>
+  <rect x="515" y="538" width="40" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="535.0" y="559.0" text-anchor="middle" style="fill:#334155;font-size:14px;">3</text>
+  <rect x="558" y="538" width="120" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="568" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-09-30</text>
+  <rect x="681" y="538" width="115" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="691" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">Munich</text>
+  <rect x="799" y="538" width="86" height="32" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="875" y="559.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <text class="font small" x="700" y="616" text-anchor="middle" style="font-weight:650;font-size:15px;fill:#0369a1;">numbering restarts in every group</text>
+  <text class="font body" x="970" y="210" text-anchor="start" style="font-weight:700;font-size:15px;fill:#15803d;">current row: Berlin, 2025-04-05</text>
+  <text class="font body" x="970" y="238" text-anchor="start" style="font-size:15px;">frame: rows 1 and 2 of Germany</text>
+  <text class="font body" x="970" y="272" text-anchor="start" style="font-size:15px;">SUM(Amount) = 200 + 400</text>
+  <text class="font heading" x="970" y="306" text-anchor="start" style="font-weight:700;font-size:24px;fill:#15803d;">= 600</text>
+  <text class="font subheading" x="970" y="420" text-anchor="start" style="font-weight:700;font-size:16px;fill:#b45309;">Germany</text>
+  <rect x="970" y="430" width="40" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="990.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">#</text>
+  <rect x="1013" y="430" width="120" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1073.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SaleDate</text>
+  <rect x="1136" y="430" width="115" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1193.5" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="1254" y="430" width="86" height="32" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1297.0" y="451.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="970" y="466" width="40" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="990.0" y="487.0" text-anchor="middle" style="fill:#334155;font-size:14px;">1</text>
+  <rect x="1013" y="466" width="120" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1023" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">2024-03-15</text>
+  <rect x="1136" y="466" width="115" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1146" y="487.0" text-anchor="start" style="fill:#334155;font-size:14px;">Berlin</text>
+  <rect x="1254" y="466" width="86" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1330" y="487.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <rect x="970" y="502" width="40" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="990.0" y="523.0" text-anchor="middle" style="fill:#334155;font-size:14px;font-weight:700;">2</text>
+  <rect x="1013" y="502" width="120" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1023" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;font-weight:700;">2025-04-05</text>
+  <rect x="1136" y="502" width="115" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1146" y="523.0" text-anchor="start" style="fill:#334155;font-size:14px;font-weight:700;">Berlin</text>
+  <rect x="1254" y="502" width="86" height="32" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1330" y="523.0" text-anchor="end" style="fill:#334155;font-size:14px;font-weight:700;">400</text>
+  <rect x="970" y="538" width="40" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="990.0" y="559.0" text-anchor="middle" style="fill:#334155;font-size:14px;">3</text>
+  <rect x="1013" y="538" width="120" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1023" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">2025-09-30</text>
+  <rect x="1136" y="538" width="115" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1146" y="559.0" text-anchor="start" style="fill:#334155;font-size:14px;">Munich</text>
+  <rect x="1254" y="538" width="86" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1330" y="559.0" text-anchor="end" style="fill:#334155;font-size:14px;">200</text>
+  <path d="M960 506 L960 530" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/>
+  <text class="font small" x="1155" y="616" text-anchor="middle" style="font-weight:650;font-size:15px;fill:#15803d;">the frame moves with the current row</text>
 </svg>

@@ -7,7 +7,7 @@ Every lab so far has been about building a database — tables, procedures, inde
 This lab answers two kinds of questions:
 
 - **Part A – Advanced grouping.** A report with subtotals for every country and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
-- **Part B – Window functions.** Every product **and** its category's total on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
+- **Part B – Window functions.** Every sale **and** the total of its country on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
 
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
@@ -84,7 +84,7 @@ VALUES
     ('Light Large',  'Lights',  40);
 ```
 
-`Sale` holds seven sales in two countries, three cities and two years. Part A builds reports from it.
+`Sale` holds seven sales in two countries, three cities and two years. Both parts of the lab build reports from it.
 
 | IDSale | Country | City | SaleDate | Amount |
 |---:|---|---|---|---:|
@@ -96,7 +96,7 @@ VALUES
 | 6 | Croatia | Split | 2025-05-18 | 100 |
 | 7 | Germany | Munich | 2025-09-30 | 200 |
 
-`Product` holds six products in two categories, with their prices. Part B uses it. Four of the six cost `30`; that tie matters in Sections 7 and 10.
+`Product` holds six products in two categories, with their prices. Part B uses it to show what happens with ties. Four of the six cost `30`; that tie matters in Sections 7 and 10.
 
 | IDProduct | Name | Category | Price |
 |---:|---|---|---:|
@@ -706,11 +706,11 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 
 # 🟩 Part B – Window Functions
 
-Part A produced subtotals and grand totals in one query — but every one of `ROLLUP`, `CUBE`, and `GROUPING SETS` *collapses* rows. Each group becomes one output row; the detail is gone. That's fine for a report. It's no help when you want to see every product **and** its category's total on the same row, or rank rows without losing the rows themselves, or compute a running total that updates on every row.
+Part A produced subtotals and grand totals in one query — but every one of `ROLLUP`, `CUBE`, and `GROUPING SETS` *collapses* rows. Each group becomes one output row; the detail is gone. That's fine for a report. It's no help when you want to see every sale **and** the total of its country on the same row, or rank rows without losing the rows themselves, or compute a running total that updates on every row.
 
 The tool built for exactly that is the window function. It aggregates across a set of rows **without collapsing them**.
 
-Part B works in the `Lab11` database again, mostly on the six products of the `Product` table:
+Part B works in the `Lab11` database again. The requests are about the sales; the products help where ties matter:
 
 ```sql
 USE Lab11;
@@ -719,43 +719,51 @@ GO
 
 # Section 6 – The Anatomy of a Window Function
 
-## 6.1 Grouped versus windowed
+## 6.1 A request GROUP BY cannot answer
+
+Management now wants to see **every sale**, and next to it the total revenue of its country:
+
+<img src="../images/lab11/sales-with-country-total.svg" width="640" alt="The requested report, Sales and Country Totals, with the columns Country, City, SaleDate, Amount and CountryTotal. Croatia, total 700 on every row: Zagreb, 2024-02-10, 100; Split, 2024-06-20, 300; Zagreb, 2025-01-12, 200; Split, 2025-05-18, 100. Germany, total 800 on every row: Berlin, 2024-03-15, 200; Berlin, 2025-04-05, 400; Munich, 2025-09-30, 200">
+
+You know both totals from Part A. There, each total was a **row** of its own; here it is a **column** next to every sale. Start with what you know:
+
+```sql
+-- Grouped: one row per country
+SELECT Country, SUM(Amount) AS CountryTotal
+FROM Sale
+GROUP BY Country;
+```
+
+The totals are right, `700` and `800`, but the result has only 2 rows: the sales are gone. With the tools you already know, the way to keep every sale **and** show the total of its country is a correlated subquery in `SELECT`:
+
+```sql
+-- With a subquery: every sale, plus the total of its country
+SELECT s.Country, s.City, s.SaleDate, s.Amount,
+       (SELECT SUM(s2.Amount)
+        FROM Sale s2
+        WHERE s2.Country = s.Country) AS CountryTotal
+FROM Sale s
+ORDER BY s.Country, s.SaleDate;
+```
+
+The result is right: all 7 sales, each with the total of its country. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
+
+```sql
+-- Windowed: every sale, plus the total of its country
+SELECT Country, City, SaleDate, Amount,
+       SUM(Amount) OVER (PARTITION BY Country) AS CountryTotal -- NEW
+FROM Sale
+ORDER BY Country, SaleDate;
+```
+
+This is exactly the report management asked for. Side by side with the grouped query:
+
+![Seven sales in two countries. GROUP BY Country collapses them into two rows, one per country. SUM(Amount) OVER (PARTITION BY Country) keeps all seven rows and adds the country total, 700 or 800, to each](../images/lab11/grouped-vs-windowed.svg)
+
+Same aggregate, same division by country. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column. Everything in Part B is a variation on that one pattern.
 
 > [!NOTE]
 > **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 10). That is where the term *sliding window* comes from.
-
-```sql
--- Grouped: one row per category, detail gone
-SELECT Category, SUM(Price) AS CategoryTotal
-FROM Product
-GROUP BY Category;
-```
-
-`GROUP BY` returns 2 rows, one per category, and the products are gone. With the tools you already know, the way to keep every product **and** show its category's total is a correlated subquery in `SELECT`:
-
-```sql
--- With a subquery: every product, plus its category's total
-SELECT p.Name, p.Category, p.Price,
-       (SELECT SUM(p2.Price)
-        FROM Product p2
-        WHERE p2.Category = p.Category) AS CategoryTotal
-FROM Product p;
-```
-
-The result is right: all 6 products, each with the total of its category. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
-
-```sql
--- Windowed: every product, plus its category's total
-SELECT Name, Category, Price,
-       SUM(Price) OVER (PARTITION BY Category) AS CategoryTotal
-FROM Product;
-```
-
-The windowed query returns the same 6 rows as the subquery. Side by side with the grouped query:
-
-![Six products of two categories. GROUP BY Category collapses them into two rows, one per category. SUM(Price) OVER (PARTITION BY Category) keeps all six rows and adds the category total, 90 or 80, to each](../images/lab11/grouped-vs-windowed.svg)
-
-Same aggregate, same partitioning by category. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column, living on every row of the partition it applies to. Everything in Part B is a variation on that one pattern.
 
 > [!IMPORTANT]
 > Before you write the query, ask: **do I keep every source row, or do I want one row per group?**
@@ -776,7 +784,7 @@ OVER
 
 A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame (Section 10) defines a sliding window inside the ordered strip.
 
-![The three pieces of OVER on six products: PARTITION BY Category splits them into Helmets and Lights; ORDER BY Price orders the rows inside each group; a frame from the first row to the current row gives Light Medium the sum 10 + 30 = 40](../images/lab11/window-anatomy.svg)
+![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; a frame from the first row to the current row gives the Berlin sale on 2025-04-05 the sum 200 + 400 = 600](../images/lab11/window-anatomy.svg)
 
 Which pieces you need depends on the function:
 
@@ -790,7 +798,7 @@ Which pieces you need depends on the function:
 A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` means "across the whole partition, same value on every row"; Section 8 shows what `ORDER BY` changes.
 
 > [!IMPORTANT]
-> The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order — like the windowed query in Section 6.1.
+> The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order.
 
 ## 6.3 Where it runs in the query
 
@@ -818,6 +826,8 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 # Section 7 – Ranking Functions
 
 ## 7.1 Numbering rows in order
+
+The next request: **which city earns the most in each country?** To answer it, the query has to rank the cities, and Section 7.4 does that. First, meet the ranking functions on the products, because the products have something the cities do not: ties.
 
 A ranking function gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and they differ in one thing: what they do when two rows tie on the `ORDER BY` value. The six products have such a tie — four of them cost `30` — so the section introduces the functions one question at a time.
 
@@ -939,7 +949,7 @@ Adding `PARTITION BY Category` makes the ranking restart at `1` for every catego
 
 ## 7.4 Ranking the result of a GROUP BY
 
-Back to the sales from Part A: which city earns the most in each country? The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
+Back to the request from Section 7.1: which city earns the most in each country? The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
 
 ```sql
 SELECT
@@ -961,6 +971,8 @@ Result:
 | Croatia | Zagreb | 300 | 2 |
 | Germany | Berlin | 600 | 1 |
 | Germany | Munich | 200 | 2 |
+
+The answer for management is in the rows with rank `1`: Split in Croatia and Berlin in Germany.
 
 This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 4 rows. That is why its `ORDER BY` can use `SUM(Amount)` — the same aggregate as in the `SELECT` list.
 
@@ -1000,29 +1012,33 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 
 ## 8.1 Aggregates with OVER
 
-The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the category total in Section 6.1 is one example.
+The next request: **how does revenue grow through the year, sale by sale?** That is a running total, and Section 8.3 builds it. It takes one small step from what you already have.
+
+The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the country total in Section 6.1 is one example.
 
 ## 8.2 Demo: a grand total on every row
 
 ```sql
 SELECT
-    Name,
-    Price,
-    SUM(Price) OVER () AS TotalOfAllPrices
-FROM Product
-ORDER BY Name;
+    SaleDate,
+    City,
+    Amount,
+    SUM(Amount) OVER () AS TotalRevenue -- NEW: an empty OVER
+FROM Sale
+ORDER BY SaleDate;
 ```
 
 Result:
 
-| Name | Price | TotalOfAllPrices |
-|---|---:|---:|
-| Helmet Black | 30 | 170 |
-| Helmet Blue | 30 | 170 |
-| Helmet Red | 30 | 170 |
-| Light Large | 40 | 170 |
-| Light Medium | 30 | 170 |
-| Light Small | 10 | 170 |
+| SaleDate | City | Amount | TotalRevenue |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | 1500 |
+| 2024-03-15 | Berlin | 200 | 1500 |
+| 2024-06-20 | Split | 300 | 1500 |
+| 2025-01-12 | Zagreb | 200 | 1500 |
+| 2025-04-05 | Berlin | 400 | 1500 |
+| 2025-05-18 | Split | 100 | 1500 |
+| 2025-09-30 | Munich | 200 | 1500 |
 
 An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
 
@@ -1058,7 +1074,7 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 900 |
 
-The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. One query, no loop.
+The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. This is the answer to the request: every row shows what the year has earned so far.
 
 With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
 
@@ -1116,6 +1132,8 @@ RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 
 ## 9.1 The four functions
 
+The next request: **did each city sell more or less than the last time?** To answer it, a row has to see the row before it. Four functions read a value from another row of the window:
+
 ```
 FIRST_VALUE(col)   value of col in the FIRST row of the window
 LAST_VALUE(col)    value of col in the LAST row of the window    *
@@ -1132,7 +1150,7 @@ PARTITION BY   optional — restarts per partition
 
 ## 9.2 Demo: LAG — compare with the previous sale
 
-How did each city's sale change from its previous one?
+This is the request from Section 9.1: compare every sale with the previous sale of the same city.
 
 ```sql
 SELECT
@@ -1287,6 +1305,8 @@ Now the window covers the whole partition, and every row shows the most expensiv
 
 ## 10.1 The third piece of OVER
 
+The last request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. That is the job of the frame, and Section 10.3 uses it to answer the request.
+
 A frame is a sliding window inside the ordered partition. Aggregate functions and `FIRST_VALUE`/`LAST_VALUE` can use one; ranking functions and `LAG`/`LEAD` cannot (the table in Section 6.2).
 
 ```
@@ -1327,6 +1347,8 @@ The picture shows them for one current row — `Helmet Red` — in the six produ
 
 ## 10.3 Demo: a moving window of three sales
 
+The request from Section 10.1 needs the current sale and the two before it:
+
 ```sql
 SELECT
     SaleDate,
@@ -1335,7 +1357,7 @@ SELECT
     SUM(Amount) OVER
     (
         ORDER BY SaleDate
-        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: the current sale and the two before it
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: three rows
     ) AS LastThreeSales
 FROM Sale
 ORDER BY SaleDate;
@@ -1502,7 +1524,7 @@ DROP DATABASE Lab11;
 ## 11.3 Final questions
 
 1. What does a window function do that `GROUP BY` — including `ROLLUP`, `CUBE`, and `GROUPING SETS` — cannot?
-2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every product with its category's total price on the same row. Which tool do you use for each?
+2. You need (a) a revenue report with a subtotal per country and a grand total, and (b) a list of every sale with the total revenue of its country on the same row. Which tool do you use for each?
 3. Why can't a plain `WHERE City IS NOT NULL` filter out a `ROLLUP` subtotal row?
 4. What is the practical rule of thumb for choosing between `ROLLUP`, `CUBE`, and `GROUPING SETS`?
 5. Name the three families of window functions.
@@ -1511,7 +1533,7 @@ DROP DATABASE Lab11;
 <summary>Show answers</summary>
 
 1. It aggregates across a set of rows without collapsing those rows — every input row survives, with an extra column summarizing its neighborhood. `GROUP BY` and its extensions always turn each group into one output row.
-2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Category)` — every product must stay in the result.
+2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Country)` — every sale must stay in the result.
 3. The subtotal row's `City` is `NULL` because the column was rolled away, not because of the data. `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward. It would only remove sales whose city really is `NULL`.
 4. `ROLLUP` for subtotals up a real hierarchy (most reports); `CUBE` only when you genuinely need every combination; `GROUPING SETS` when you want an exact, explicit list that neither of the other two can produce alone.
 5. Ranking, aggregate, analytical.
@@ -1534,7 +1556,7 @@ DROP DATABASE Lab11;
 - **`LAG`/`LEAD` reach back and forward** — the two most-used analytical functions in real code.
 - **`LAST_VALUE` needs an explicit frame.** Always write `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 
-Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Category` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Category)` keeps every row and adds it.
+Back to the opening questions: a report with subtotals and a grand total is what `ROLLUP`, `CUBE`, and `GROUPING SETS` produce — natively, in one query, with no `UNION` in sight. A row that must keep its detail **and** see an aggregate is what a window function produces: `GROUP BY Country` loses every row but the aggregate, while `SUM(...) OVER (PARTITION BY Country)` keeps every row and adds it.
 
 **Looking ahead:** Between advanced grouping and window functions, you now have the two tools that cover almost every analytical query written outside specialized BI tools.
 

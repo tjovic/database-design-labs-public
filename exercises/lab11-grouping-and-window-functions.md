@@ -710,7 +710,7 @@ A chart of touring bike prices (`SubcategoryID = 3`, cheapest first) jumps sharp
 <details>
 <summary>Hint 1</summary>
 
-The third part of `OVER` is the frame (Lab 11, Section 10): `ROWS BETWEEN ... PRECEDING AND ... FOLLOWING`.
+The third part of `OVER` is the frame (Lab 11, Section 9): `ROWS BETWEEN ... PRECEDING AND ... FOLLOWING`.
 
 </details>
 
@@ -831,7 +831,7 @@ For customers `1` and `2`, show every invoice with its date, the date of that cu
 <details>
 <summary>Hint 1</summary>
 
-`FIRST_VALUE(column) OVER (PARTITION BY ... ORDER BY ...)` returns the value from the first row of each partition (Lab 11, Section 9.4).
+`FIRST_VALUE(column) OVER (PARTITION BY ... ORDER BY ...)` returns the value from the first row of each partition (Lab 11, Section 10.4).
 
 </details>
 
@@ -867,7 +867,7 @@ ORDER BY i.CustomerID, i.InvoiceDate, i.IDInvoice;
 
 Expected result: 11 rows, 7 for customer `1` and 4 for customer `2`. `DaysSinceFirst` starts at `0` again for customer `2`, because `PARTITION BY` restarts the window. Customer `1`'s last invoice is `638` days after the first one.
 
-`FIRST_VALUE` is safe with the default frame, because the first row is always inside it. `LAST_VALUE` is not (Lab 11, Section 9.4).
+`FIRST_VALUE` is safe with the default frame, because the first row is always inside it. `LAST_VALUE` is not (Lab 11, Section 10.4).
 
 </details>
 

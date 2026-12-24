@@ -30,9 +30,9 @@ After completing this lab, you should be able to:
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
 - use `SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`, and explain why adding `ORDER BY` turns a constant into a running total;
+- choose between `ROWS` and `RANGE` framing, and write the four most common frame idioms.
 - use `LAG` and `LEAD` to compare a row to its neighbors in an ordered partition;
 - explain why `LAST_VALUE` needs an explicit frame, and write that frame correctly;
-- choose between `ROWS` and `RANGE` framing, and write the four most common frame idioms.
 
 ---
 
@@ -96,7 +96,7 @@ VALUES
 | 6 | Croatia | Split | 2025-05-18 | 100 |
 | 7 | Germany | Munich | 2025-09-30 | 200 |
 
-`Product` holds six products in two categories, with their prices. Part B uses it to show what happens with ties. Four of the six cost `30`; that tie matters in Sections 7 and 10.
+`Product` holds six products in two categories, with their prices. Part B uses it to show what happens with ties. Four of the six cost `30`; that tie matters in Sections 7, 9 and 10.
 
 | IDProduct | Name | Category | Price |
 |---:|---|---|---:|
@@ -763,7 +763,7 @@ This is exactly the report management asked for. Side by side with the grouped q
 Same aggregate, same division by country. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column. Everything in Part B is a variation on that one pattern.
 
 > [!NOTE]
-> **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 8.4). That is where the term *sliding window* comes from.
+> **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 9). That is where the term *sliding window* comes from.
 
 > [!IMPORTANT]
 > Before you write the query, ask: **do I keep every source row, or do I want one row per group?**
@@ -787,7 +787,7 @@ A function, the keyword `OVER`, and up to three optional pieces inside the paren
 The other two pieces come when a request needs them:
 
 - `ORDER BY` puts the rows of each group in order — Section 7, to rank them;
-- the frame limits which rows of the ordered group are used — Section 8, to add up the sales "so far".
+- the frame limits which rows of the ordered group are used — Section 9, to add up only some of the sales.
 
 ## 6.3 Where it runs in the query
 
@@ -1123,7 +1123,28 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-## 8.4 Why the total grows: the frame
+Read the query again: it says "by year" and "in date order", but nowhere "up to this sale". So why does the sum grow? The next section answers that.
+
+## 8.4 Check your understanding
+
+1. What is the difference between `SUM(col) OVER ()` and `SUM(col) OVER (ORDER BY x)`?
+2. What does `PARTITION BY YEAR(date) ORDER BY date` give you inside an aggregate window?
+3. Why is a running total called "running"?
+
+<details>
+<summary>Show answers</summary>
+
+1. Without `ORDER BY`, the aggregate is computed across the whole window — every row sees the same value. With `ORDER BY`, it's computed from the start of the partition up to and including each row — a running total.
+2. A running total per calendar year, resetting every January 1st; each row shows the year-to-date total as of its own date.
+3. The value grows monotonically as you move down the ordered rows — each row is a snapshot of the total "so far", the same shape as adding numbers on a calculator without pressing equals.
+
+</details>
+
+---
+
+# Section 9 – Frames
+
+## 9.1 Why the total grows
 
 The query in Section 8.3 says "by year" and "in date order", but nowhere "up to this sale". That comes from the third piece of `OVER`, the **frame**: the part of the group that the current row uses. If you write `ORDER BY` without a frame, SQL Server uses this one:
 
@@ -1148,34 +1169,138 @@ Every row is the current row once, and each has its own frame. For the sales of 
 
 Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `1500` on every row.
 
-Section 10 shows how to write a frame yourself, and what `RANGE` does when rows tie on the `ORDER BY` value.
+## 9.2 Writing your own frame
 
-## 8.5 Check your understanding
+The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.4 answers the request; first, the choices you have.
 
-1. What is the difference between `SUM(col) OVER ()` and `SUM(col) OVER (ORDER BY x)`?
-2. What does `PARTITION BY YEAR(date) ORDER BY date` give you inside an aggregate window?
-3. Why is a running total called "running"?
+A frame is always `ROWS` or `RANGE`, with a start and an end:
+
+```
+ROWS  BETWEEN <start> AND <end>       -- row-count based
+RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
+
+Endpoints:
+    UNBOUNDED PRECEDING     from the start of the partition
+    N PRECEDING             N rows before the current one     (ROWS only)
+    CURRENT ROW             this row
+    N FOLLOWING             N rows after the current one      (ROWS only)
+    UNBOUNDED FOLLOWING     to the end of the partition
+```
+
+`ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW` as endpoints; `RANGE BETWEEN 1 PRECEDING AND CURRENT ROW` is an error. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
+
+## 9.3 Four idioms worth memorizing
+
+```
+"The whole partition":
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+
+"Moving window of size N+1 ending on this row":
+    ROWS BETWEEN N PRECEDING AND CURRENT ROW
+
+"Everything from here forward":
+    ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
+
+"Everything up to but not including this row":
+    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+```
+
+Together these four cover most of what you'll write in real code.
+
+The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 9.1): `RANGE` takes every row that ties with the current row on price. Section 9.5 shows what that does to a sum.
+
+![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
+
+## 9.4 Demo: a moving window of three sales
+
+The request from Section 9.2 needs the current sale and the two before it:
+
+```sql
+SELECT
+    SaleDate,
+    City,
+    Amount,
+    SUM(Amount) OVER
+    (
+        ORDER BY SaleDate
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: three rows
+    ) AS LastThreeSales
+FROM Sale
+ORDER BY SaleDate;
+```
+
+Result:
+
+| SaleDate | City | Amount | LastThreeSales |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | 100 |
+| 2024-03-15 | Berlin | 200 | 300 |
+| 2024-06-20 | Split | 300 | 600 |
+| 2025-01-12 | Zagreb | 200 | 700 |
+| 2025-04-05 | Berlin | 400 | 900 |
+| 2025-05-18 | Split | 100 | 700 |
+| 2025-09-30 | Munich | 200 | 700 |
+
+The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
+
+## 9.5 ROWS or RANGE: when rows tie
+
+When `ORDER BY` is present inside `OVER` with no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 9.1). Without ties, `RANGE` and `ROWS` give the same result. With ties, they don't:
+
+```sql
+SELECT
+    Name,
+    Price,
+    SUM(Price) OVER (ORDER BY Price) AS RangeTotal,
+    SUM(Price) OVER (ORDER BY Price
+                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RowsTotal
+FROM Product
+ORDER BY Price;
+```
+
+Result:
+
+| Name | Price | RangeTotal | RowsTotal |
+|---|---:|---:|---:|
+| Light Small | 10 | 10 | 10 |
+| Light Medium | 30 | 130 | 40 |
+| Helmet Red | 30 | 130 | 70 |
+| Helmet Black | 30 | 130 | 100 |
+| Helmet Blue | 30 | 130 | 130 |
+| Light Large | 40 | 170 | 170 |
+
+Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `130` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `40`, `70` and `100` to different products on your computer.
+
+There are two ways to avoid the surprise: make the order unique, for example `ORDER BY Price, Name`, or write the frame explicitly with `ROWS`.
+
+## 9.6 Check your understanding
+
+1. What is the difference between `ROWS` and `RANGE`?
+2. Write the frame that means "the whole partition".
+3. How do you turn a running average into a fixed-size moving average over the current row plus the previous four?
+4. What are the three pieces of `OVER`, and which one is mandatory for a ranking function?
 
 <details>
 <summary>Show answers</summary>
 
-1. Without `ORDER BY`, the aggregate is computed across the whole window — every row sees the same value. With `ORDER BY`, it's computed from the start of the partition up to and including each row — a running total.
-2. A running total per calendar year, resetting every January 1st; each row shows the year-to-date total as of its own date.
-3. The value grows monotonically as you move down the ordered rows — each row is a snapshot of the total "so far", the same shape as adding numbers on a calculator without pressing equals.
+1. `ROWS` counts physical rows — `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` is exactly 3 rows. `RANGE` uses the `ORDER BY` column's values, so tied rows are all included together, which can surprise you.
+2. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
+3. Specify the frame explicitly: `AVG(col) OVER (ORDER BY x ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)` — a moving 5-item average (the current row plus 4 preceding).
+4. `PARTITION BY` divides the rows into groups, `ORDER BY` orders the rows inside each group, and the frame chooses the part of the group that the current row uses. A ranking function needs `ORDER BY`.
 
 </details>
 
 ---
 
-# Section 9 – Analytical Functions: LAG, LEAD, FIRST_VALUE, LAST_VALUE
+# Section 10 – Analytical Functions: LAG, LEAD, FIRST_VALUE, LAST_VALUE
 
-## 9.1 The request: better or worse than last time?
+## 10.1 The request: better or worse than last time?
 
 Management asks: **did each city sell more or less than the last time?** Next to every sale, show the change from the previous sale of the same city.
 
 A row has to read a value from **another** row. The functions of this section do that. All of them need `ORDER BY` in `OVER`: without an order there is no "previous", "next", "first" or "last".
 
-## 9.2 LAG: the previous row
+## 10.2 LAG: the previous row
 
 `LAG(col, 1)` returns the value of `col` from the previous row of the group:
 
@@ -1223,7 +1348,7 @@ This answers the request: Berlin sold `200` more than the last time, Zagreb `100
 
 The sales of each city have different dates, so "the previous sale" is well defined. On real data, where several rows can share a date, add a unique column to the `ORDER BY` — as the running total in Section 11.1 does with `IDInvoice` and `IDInvoiceItem`. Otherwise the server picks the previous row arbitrarily.
 
-## 9.3 LEAD: the next row
+## 10.3 LEAD: the next row
 
 The next request: **when did the city sell again?** Next to every sale, show the date of the city's next sale. `LEAD(col, 1)` works like `LAG`, but reads the row after the current one:
 
@@ -1252,7 +1377,7 @@ Result:
 
 Now the **last** sale of every city has `NULL`, because no row comes after it.
 
-## 9.4 FIRST_VALUE and the LAST_VALUE trap
+## 10.4 FIRST_VALUE and the LAST_VALUE trap
 
 The last request of this section is about the price list: **next to every product, show the cheapest and the most expensive product.**
 
@@ -1281,11 +1406,11 @@ Result:
 | Light Medium | 30 | Light Small | **Light Medium** |
 | Light Large | 40 | Light Small | Light Large |
 
-`CheapestProduct` is right on every row. `MostExpensiveProduct` is wrong: every row shows its own name. The reason is the default frame from Section 8.4, which ends at the current row. The last row of that frame is always the current row itself:
+`CheapestProduct` is right on every row. `MostExpensiveProduct` is wrong: every row shows its own name. The reason is the default frame from Section 9.1, which ends at the current row. The last row of that frame is always the current row itself:
 
 ![The same current row, Helmet Red, with two frames. The default frame, RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, ends at Helmet Red, so LAST_VALUE returns Helmet Red. The frame ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING holds all six products, so LAST_VALUE returns Light Large, the most expensive product](../images/lab11/last-value-frame.svg)
 
-The solution is a frame that covers the whole group. `UNBOUNDED FOLLOWING` means "to the last row of the group":
+The solution is the frame for the whole group from Section 9.3:
 
 ```sql
 SELECT
@@ -1317,7 +1442,7 @@ Now every row shows both products management asked for. `FIRST_VALUE` does not n
 > [!IMPORTANT]
 > Whenever you use `LAST_VALUE`, add the explicit `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` frame. Always.
 
-## 9.5 The four functions in short
+## 10.5 The four functions in short
 
 ```
 LAG(col, n)        value of col from n rows BEFORE the current row
@@ -1335,7 +1460,20 @@ PARTITION BY   optional — restarts per group
 | `LEAD` | Time until the next event, end date of a version |
 | `FIRST_VALUE`, `LAST_VALUE` | Comparing every row with the first or last one, e.g. the opening price of the day |
 
-## 9.6 Check your understanding
+## 10.6 Which function needs which piece
+
+You have now seen all the functions of this lab. Which pieces of `OVER` you need depends on the function:
+
+| Functions | `PARTITION BY` | `ORDER BY` in `OVER` | Frame |
+|---|:---:|:---:|:---:|
+| Ranking: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | optional | **mandatory** | not allowed |
+| Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
+| `LAG`, `LEAD` | optional | **mandatory** | not allowed |
+| `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
+
+A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` gives the same value on every row of the partition; with `ORDER BY`, it gives a running total (Section 8).
+
+## 10.7 Check your understanding
 
 1. What does `LAG(col, 1)` return in the first row of a partition?
 2. Give one real-world use for `LEAD`.
@@ -1347,144 +1485,6 @@ PARTITION BY   optional — restarts per group
 1. `NULL` — there is no previous row to reach back to. A third argument overrides this: `LAG(col, 1, 0)` returns `0` instead of `NULL` at the edge.
 2. "When does the next event happen after this one" — time until the next login, order, or state change; also gap detection, by filtering on an abnormally large difference between a row and its `LEAD`.
 3. The default frame with `ORDER BY` is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, so "the last value in the window" is "the last value seen so far" — the current row. The fix is `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
-
-</details>
-
----
-
-# Section 10 – Frames
-
-## 10.1 The third piece of OVER
-
-The last request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. That is the job of the frame, and Section 10.3 uses it to answer the request.
-
-A frame is the part of the ordered partition that the current row uses (Section 8.4). Mostly you have used the default one, and in Section 9.4 you wrote one yourself. These are all the choices:
-
-```
-ROWS  BETWEEN <start> AND <end>       -- row-count based
-RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
-
-Endpoints:
-    UNBOUNDED PRECEDING     from the start of the partition
-    N PRECEDING             N rows before the current one     (ROWS only)
-    CURRENT ROW             this row
-    N FOLLOWING             N rows after the current one      (ROWS only)
-    UNBOUNDED FOLLOWING     to the end of the partition
-```
-
-`ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW` as endpoints; `RANGE BETWEEN 1 PRECEDING AND CURRENT ROW` is an error. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
-
-## 10.2 Four idioms worth memorizing
-
-```
-"The whole partition":
-    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-
-"Moving window of size N+1 ending on this row":
-    ROWS BETWEEN N PRECEDING AND CURRENT ROW
-
-"Everything from here forward":
-    ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
-
-"Everything up to but not including this row":
-    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-```
-
-Together these four cover most of what you'll write in real code.
-
-The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 8.4): `RANGE` takes every row that ties with the current row on price. Section 10.4 shows what that does to a sum.
-
-![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
-
-## 10.3 Demo: a moving window of three sales
-
-The request from Section 10.1 needs the current sale and the two before it:
-
-```sql
-SELECT
-    SaleDate,
-    City,
-    Amount,
-    SUM(Amount) OVER
-    (
-        ORDER BY SaleDate
-        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: three rows
-    ) AS LastThreeSales
-FROM Sale
-ORDER BY SaleDate;
-```
-
-Result:
-
-| SaleDate | City | Amount | LastThreeSales |
-|---|---|---:|---:|
-| 2024-02-10 | Zagreb | 100 | 100 |
-| 2024-03-15 | Berlin | 200 | 300 |
-| 2024-06-20 | Split | 300 | 600 |
-| 2025-01-12 | Zagreb | 200 | 700 |
-| 2025-04-05 | Berlin | 400 | 900 |
-| 2025-05-18 | Split | 100 | 700 |
-| 2025-09-30 | Munich | 200 | 700 |
-
-The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
-
-## 10.4 The default frame, revisited
-
-When `ORDER BY` is present inside `OVER` with no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 8.4). Without ties, `RANGE` and `ROWS` give the same result. With ties, they don't:
-
-```sql
-SELECT
-    Name,
-    Price,
-    SUM(Price) OVER (ORDER BY Price) AS RangeTotal,
-    SUM(Price) OVER (ORDER BY Price
-                     ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS RowsTotal
-FROM Product
-ORDER BY Price;
-```
-
-Result:
-
-| Name | Price | RangeTotal | RowsTotal |
-|---|---:|---:|---:|
-| Light Small | 10 | 10 | 10 |
-| Light Medium | 30 | 130 | 40 |
-| Helmet Red | 30 | 130 | 70 |
-| Helmet Black | 30 | 130 | 100 |
-| Helmet Blue | 30 | 130 | 130 |
-| Light Large | 40 | 170 | 170 |
-
-Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "current row": each of them includes all four, so all four get `130` — it is not a running total any more. `ROWS` adds one row at a time. The order of the tied rows is not defined, so `RowsTotal` can assign `40`, `70` and `100` to different products on your computer.
-
-That is why Section 9.4 orders by `Price, Name`: with a unique order there are no ties, and `RANGE` behaves like `ROWS`. The safe habit is the same as for `LAST_VALUE` — write the frame explicitly.
-
-## 10.5 Which function needs which piece
-
-You have now used all three pieces of `OVER`. Which of them you need depends on the function:
-
-| Functions | `PARTITION BY` | `ORDER BY` in `OVER` | Frame |
-|---|:---:|:---:|:---:|
-| Ranking: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | optional | **mandatory** | not allowed |
-| Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
-| `LAG`, `LEAD` | optional | **mandatory** | not allowed |
-| `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
-
-A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` gives the same value on every row of the partition; with `ORDER BY`, it gives a running total (Section 8).
-
-## 10.6 Check your understanding
-
-1. What is the difference between `ROWS` and `RANGE`?
-2. Write the frame that means "the whole partition".
-3. How do you turn a running average into a fixed-size moving average over the current row plus the previous four?
-4. What are the three pieces of `OVER`, and which one is mandatory for a ranking function?
-
-<details>
-<summary>Show answers</summary>
-
-1. `ROWS` counts physical rows — `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` is exactly 3 rows. `RANGE` uses the `ORDER BY` column's values, so tied rows are all included together, which can surprise you.
-2. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
-3. Specify the frame explicitly: `AVG(col) OVER (ORDER BY x ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)` — a moving 5-item average (the current row plus 4 preceding).
-4. `PARTITION BY` divides the rows into groups, `ORDER BY` orders the rows inside each group, and the frame chooses the part of the group that the current row uses. A ranking function needs `ORDER BY`.
 
 </details>
 
@@ -1549,7 +1549,7 @@ JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
 ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem;
 ```
 
-Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 10.4).
+Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 9.5).
 
 Result (the last rows of 2001 and the first rows of 2002):
 

@@ -541,7 +541,7 @@ The same numbers, two shapes. **`GROUP BY` collapses rows into groups; a window 
 | Every row plus its group's total or average | Aggregate `OVER (PARTITION BY ...)` | [11, Section 8](lab11-grouping-and-window-functions.md#section-8--aggregate-window-functions-and-running-totals) |
 | A rank or position | `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | [11, Section 7](lab11-grouping-and-window-functions.md#section-7--ranking-functions) |
 | A running total | Aggregate `OVER (ORDER BY ...)` | [11, Section 8](lab11-grouping-and-window-functions.md#section-8--aggregate-window-functions-and-running-totals) |
-| A value from the previous or next row | `LAG`, `LEAD` | [11, Section 9](lab11-grouping-and-window-functions.md#section-9--analytical-functions-lag-lead-first_value-last_value) |
+| A value from the previous or next row | `LAG`, `LEAD` | [11, Section 10](lab11-grouping-and-window-functions.md#section-10--analytical-functions-lag-lead-first_value-last_value) |
 | A rank or comparison **of groups** | `GROUP BY` first, then a window function over the groups | [11, Section 7.4](lab11-grouping-and-window-functions.md#74-ranking-the-result-of-a-group-by) |
 
 ## 6.3 Check your understanding
@@ -630,7 +630,7 @@ What carries over between the two worlds — and what does not:
 | Checking first, changing later | Another session changes the data in between | Put the condition into the `UPDATE` | [Lab 9, Section 4](lab09-transactions.md#section-4--when-sql-succeeds-but-the-business-operation-fails) |
 | Using `SERIALIZABLE` "to be safe" | Blocking and deadlocks | The lowest level that prevents the actual problem | [Lab 10, Section 5](lab10-concurrency.md#section-5--the-four-isolation-levels) |
 | Filtering a `ROLLUP` total with `WHERE` | `WHERE` runs before the total exists | Use `GROUPING()` | [Lab 11, Section 3](lab11-grouping-and-window-functions.md#section-3--grouping-finishing-the-report) |
-| `LAST_VALUE` without a frame | Returns the current row | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | [Lab 11, Section 10](lab11-grouping-and-window-functions.md#section-10--frames) |
+| `LAST_VALUE` without a frame | Returns the current row | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | [Lab 11, Section 10.4](lab11-grouping-and-window-functions.md#104-first_value-and-the-last_value-trap) |
 | Expecting MongoDB to report a wrong field name | No documents, no error | Check names, letter case and types | [Lab 12, Section 6](lab12-mongodb.md#section-6--reading-documents) |
 
 ---

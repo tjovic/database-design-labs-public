@@ -30,7 +30,7 @@ After completing this lab, you should be able to:
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
 - use `SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`, and explain why adding `ORDER BY` turns a constant into a running total;
-- choose between `ROWS` and `RANGE` framing, and write the four most common frames.
+- choose between `ROWS` and `RANGE` framing, and write the most common frames.
 - use `LAG` and `LEAD` to compare a row to its neighbors in an ordered partition;
 - explain why `LAST_VALUE` needs an explicit frame, and write that frame correctly;
 
@@ -1415,34 +1415,31 @@ With `AVG` instead of `SUM`, the same frame gives a *moving average*, the usual 
 
 ## 9.5 Other frames
 
-You have now seen three frames. In general, a frame is `ROWS` or `RANGE`, with a start and an end:
+Every frame answers two questions: **where does it start**, and **where does it end?** You choose both from the same list:
 
-```
-ROWS  BETWEEN <start> AND <end>       -- row-count based
-RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
-
-Endpoints:
-    UNBOUNDED PRECEDING     from the start of the partition
-    N PRECEDING             N rows before the current one     (ROWS only)
-    CURRENT ROW             this row
-    N FOLLOWING             N rows after the current one      (ROWS only)
-    UNBOUNDED FOLLOWING     to the end of the partition
-```
-
-In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW`. Use `ROWS` unless you have a reason for `RANGE`; Section 9.6 shows why.
-
-These four frames cover most of what you will need:
-
-| Rows in the frame | Frame |
+| In the frame | Meaning |
 |---|---|
-| The whole group | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
-| This row and the `N` before it | `ROWS BETWEEN N PRECEDING AND CURRENT ROW` |
-| This row and everything after it | `ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` |
-| Everything before this row, without it | `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING` |
+| `UNBOUNDED PRECEDING` | the first row of the group |
+| `2 PRECEDING` | two rows before the current one (or any other number) |
+| `CURRENT ROW` | the current row |
+| `2 FOLLOWING` | two rows after the current one (or any other number) |
+| `UNBOUNDED FOLLOWING` | the last row of the group |
 
-The picture shows them, and the running total, for one current row: `Helmet Red`, in the six products ordered by price. The last column is the default frame from Section 9.1. It takes every row with the same price as the current row; Section 9.6 shows what that does to a sum.
+Different pairs answer different requests. For every sale, management could ask:
 
-![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
+| How much did we earn … | Frame |
+|---|---|
+| so far, this sale included? | `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` |
+| in the last three sales? | `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` |
+| before this sale? | `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING` |
+| from this sale on? | `ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` |
+| in all the sales? | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
+
+The picture shows all five for the same current row, the sale on 2025-01-12, with `ORDER BY SaleDate` and no `PARTITION BY`:
+
+![Seven sales ordered by date; the current row is the fourth one, 2025-01-12, with the amount 200. So far: rows 1 to 4, sum 800. The last three: rows 2 to 4, sum 700. Before this sale: rows 1 to 3, sum 600. From this sale on: rows 4 to 7, sum 900. All sales: rows 1 to 7, sum 1500](../images/lab11/window-frames.svg)
+
+All five frames use `ROWS`. A frame can also use `RANGE`, like the default frame in Section 9.1, but in SQL Server not with a number of rows: `2 PRECEDING` and `2 FOLLOWING` work only with `ROWS`. The next section shows another difference between them.
 
 ## 9.6 ROWS or RANGE: when rows tie
 

@@ -1367,7 +1367,11 @@ Management likes the running total, but it says little about how the sales are g
 | 2025-05-18 | Split | 100 | ? |
 | 2025-09-30 | Munich | 200 | ? |
 
-The first three rows look like a running total. The fourth one shows the difference: it is `200 + 300 + 200 = 700`, not `800`, because the first sale, `100`, is no longer one of the last three.
+The first three rows look like a running total. The fourth one shows the difference:
+
+![Two moments. At the sale on 2024-06-20, the last three sales are 100, 200 and 300, together 600; the sale on 2025-01-12 has not come yet. At the sale on 2025-01-12, that sale of 200 comes in and the oldest one, 100, goes out, so the total is 200 + 300 + 200 = 700](../images/lab11/last-three-sales.svg)
+
+A running total would show `800` here. The last three sales give `700`, because the first sale is no longer one of them.
 
 ## 9.4 The solution: a frame of three rows
 

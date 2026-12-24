@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450" viewBox="0 0 1200 450" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">The last three sales move with the current row</title>
+  <desc id="svgDesc">Two moments. At the sale on 2024-06-20, the last three sales are 100, 200 and 300, together 600. At the next sale, on 2025-01-12, the new sale of 200 comes in and the oldest one, 100, goes out: 200 + 300 + 200 = 700.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1200" height="450" fill="#ffffff"/>
+  <rect x="30" y="30" width="560" height="390" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="130.0" y="52" width="360" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="310.0" y="80" text-anchor="middle" style="fill:#334155">AT THE SALE ON 2024-06-20</text>
+  <rect x="78" y="118" width="130" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="88" y="144.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-02-10</text>
+  <rect x="211" y="118" width="100" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="221" y="144.0" text-anchor="start" style="fill:#334155;font-size:16px;">Zagreb</text>
+  <rect x="314" y="118" width="75" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="379" y="144.0" text-anchor="end" style="fill:#334155;font-size:16px;">100</text>
+  <rect x="78" y="166" width="130" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="88" y="192.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-03-15</text>
+  <rect x="211" y="166" width="100" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="221" y="192.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="314" y="166" width="75" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="379" y="192.0" text-anchor="end" style="fill:#334155;font-size:16px;">200</text>
+  <rect x="78" y="214" width="130" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="88" y="240.0" text-anchor="start" style="fill:#14532d;font-size:16px;font-weight:700;">2024-06-20</text>
+  <rect x="211" y="214" width="100" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="221" y="240.0" text-anchor="start" style="fill:#14532d;font-size:16px;font-weight:700;">Split</text>
+  <rect x="314" y="214" width="75" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="379" y="240.0" text-anchor="end" style="fill:#14532d;font-size:16px;font-weight:700;">300</text>
+  <path d="M54 227 L68 235 L54 243 z" fill="#14532d"/>
+  <rect x="78" y="262" width="130" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="88" y="288.0" text-anchor="start" style="fill:#94a3b8;font-size:16px;">2025-01-12</text>
+  <rect x="211" y="262" width="100" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="221" y="288.0" text-anchor="start" style="fill:#94a3b8;font-size:16px;">Zagreb</text>
+  <rect x="314" y="262" width="75" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="379" y="288.0" text-anchor="end" style="fill:#94a3b8;font-size:16px;">200</text>
+  <text class="font body" x="406" y="288" text-anchor="start" style="font-weight:600;font-size:15px;fill:#64748b;">not yet</text>
+  <path d="M402 122 H414 V252 H402" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="font body" x="426" y="184.0" text-anchor="start" style="font-weight:700;font-size:16px;fill:#15803d;">the last</text>
+  <text class="font body" x="426" y="205.0" text-anchor="start" style="font-weight:700;font-size:16px;fill:#15803d;">three sales</text>
+  <text class="font body" x="310" y="350" text-anchor="middle" style="font-size:18px;">100 + 200 + 300</text>
+  <text class="font heading" x="310" y="388" text-anchor="middle" style="font-weight:700;font-size:26px;fill:#15803d;">= 600</text>
+  <rect x="610" y="30" width="560" height="390" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="710.0" y="52" width="360" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="890.0" y="80" text-anchor="middle" style="fill:#334155">AT THE SALE ON 2025-01-12</text>
+  <rect x="658" y="118" width="130" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="668" y="144.0" text-anchor="start" style="fill:#94a3b8;font-size:16px;">2024-02-10</text>
+  <rect x="791" y="118" width="100" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="801" y="144.0" text-anchor="start" style="fill:#94a3b8;font-size:16px;">Zagreb</text>
+  <rect x="894" y="118" width="75" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="959" y="144.0" text-anchor="end" style="fill:#94a3b8;font-size:16px;">100</text>
+  <text class="font body" x="986" y="144" text-anchor="start" style="font-weight:700;font-size:16px;fill:#c62828;">goes out</text>
+  <rect x="658" y="166" width="130" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="668" y="192.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-03-15</text>
+  <rect x="791" y="166" width="100" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="801" y="192.0" text-anchor="start" style="fill:#334155;font-size:16px;">Berlin</text>
+  <rect x="894" y="166" width="75" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="959" y="192.0" text-anchor="end" style="fill:#334155;font-size:16px;">200</text>
+  <rect x="658" y="214" width="130" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="668" y="240.0" text-anchor="start" style="fill:#334155;font-size:16px;">2024-06-20</text>
+  <rect x="791" y="214" width="100" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="801" y="240.0" text-anchor="start" style="fill:#334155;font-size:16px;">Split</text>
+  <rect x="894" y="214" width="75" height="42" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="959" y="240.0" text-anchor="end" style="fill:#334155;font-size:16px;">300</text>
+  <rect x="658" y="262" width="130" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="668" y="288.0" text-anchor="start" style="fill:#14532d;font-size:16px;font-weight:700;">2025-01-12</text>
+  <rect x="791" y="262" width="100" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="801" y="288.0" text-anchor="start" style="fill:#14532d;font-size:16px;font-weight:700;">Zagreb</text>
+  <rect x="894" y="262" width="75" height="42" rx="6" fill="#dcfce7" stroke="#14532d" stroke-width="2"/>
+  <text class="font body" x="959" y="288.0" text-anchor="end" style="fill:#14532d;font-size:16px;font-weight:700;">200</text>
+  <path d="M634 275 L648 283 L634 291 z" fill="#14532d"/>
+  <path d="M982 170 H994 V300 H982" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="font body" x="1006" y="232.0" text-anchor="start" style="font-weight:700;font-size:16px;fill:#15803d;">the last</text>
+  <text class="font body" x="1006" y="253.0" text-anchor="start" style="font-weight:700;font-size:16px;fill:#15803d;">three sales</text>
+  <text class="font body" x="1006" y="292" text-anchor="start" style="font-weight:700;font-size:16px;fill:#14532d;">comes in</text>
+  <text class="font body" x="890" y="350" text-anchor="middle" style="font-size:18px;">200 + 300 + 200</text>
+  <text class="font heading" x="890" y="388" text-anchor="middle" style="font-weight:700;font-size:26px;fill:#15803d;">= 700</text>
+  <path d="M592 225 L606 225" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+</svg>

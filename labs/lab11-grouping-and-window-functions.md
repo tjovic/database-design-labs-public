@@ -936,9 +936,9 @@ Adding `PARTITION BY Category` makes the ranking restart at `1` for every catego
 
 ## 7.4 Ranking the result of a GROUP BY
 
-A new request, this time about the sales: **which city earns the most in each country?**
+A new request, this time about the sales. Management wants to compare the cities of each country: **a list of all cities with their total revenue, and the place of each city in its own country.** The city with the highest revenue in Croatia is first in Croatia, and the city with the highest revenue in Germany is first in Germany.
 
-There is a problem before you can rank anything: no row in `Sale` holds the revenue of a city. Zagreb, for example, has two sales, `100` and `200`. So the request needs two steps.
+The place depends on the total revenue of a city, but no row in `Sale` holds it. Zagreb, for example, has two sales, `100` and `200`. So the request needs two steps.
 
 **Step 1 — one row per city.** That is a job for `GROUP BY`, as in Part A:
 
@@ -983,7 +983,7 @@ Result:
 | Germany | Berlin | 600 | 1 |
 | Germany | Munich | 200 | 2 |
 
-The answer for management is in the rows with rank `1`: Split in Croatia and Berlin in Germany.
+This is exactly the list management asked for: Split is first in Croatia, and Berlin is first in Germany.
 
 Both steps fit in one query because of the order in Section 6.3: `GROUP BY` runs first, and the window function then sees the rows of step 1:
 
@@ -1528,7 +1528,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 Two queries from Part B on `AdventureWorksENG`. Nothing in them is new; only the `FROM` is longer.
 
-Which city earns the most in each country (Section 7.4):
+All cities with their revenue and their place in the country (Section 7.4):
 
 ```sql
 USE AdventureWorksENG;

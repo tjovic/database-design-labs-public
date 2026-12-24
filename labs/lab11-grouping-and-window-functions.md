@@ -936,7 +936,31 @@ Adding `PARTITION BY Category` makes the ranking restart at `1` for every catego
 
 ## 7.4 Ranking the result of a GROUP BY
 
-A new request, this time about the sales: **which city earns the most in each country?** The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
+A new request, this time about the sales: **which city earns the most in each country?**
+
+There is a problem before you can rank anything: no row in `Sale` holds the revenue of a city. Zagreb, for example, has two sales, `100` and `200`. So the request needs two steps.
+
+**Step 1 — one row per city.** That is a job for `GROUP BY`, as in Part A:
+
+```sql
+SELECT
+    Country,
+    City,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY Country, City;
+```
+
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
+| Germany | Berlin | 600 |
+| Germany | Munich | 200 |
+| Croatia | Split | 400 |
+| Croatia | Zagreb | 300 |
+
+**Step 2 — rank these rows.** Keep the `GROUP BY` and add `RANK`. It ranks the cities by their revenue, separately in each country:
 
 ```sql
 SELECT
@@ -961,7 +985,7 @@ Result:
 
 The answer for management is in the rows with rank `1`: Split in Croatia and Berlin in Germany.
 
-This works because of the order in Section 6.3: `GROUP BY` runs first, and the window function then sees the rows that are left:
+Both steps fit in one query because of the order in Section 6.3: `GROUP BY` runs first, and the window function then sees the rows of step 1:
 
 ![Three steps. The Sale table has seven rows. GROUP BY Country, City turns them into four rows with a sum: Split 400, Zagreb 300, Berlin 600, Munich 200. RANK then ranks these four rows inside each country: Split 1, Zagreb 2, Berlin 1, Munich 2](../images/lab11/rank-after-group-by.svg)
 

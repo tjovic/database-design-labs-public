@@ -1242,7 +1242,7 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-The subquery writes the rule "up to the current sale" in its second condition. The window function follows the same rule, but nothing in the query shows it. Section 9 shows where the rule is hidden and how to change it.
+The subquery writes the rule "up to the current sale" in its second condition. The window function follows the same rule, but nothing in the query shows it. Section 9 writes it down and then changes it.
 
 ## 8.4 Check your understanding
 
@@ -1265,13 +1265,45 @@ The subquery writes the rule "up to the current sale" in its second condition. T
 
 ## 9.1 The hidden rule: the default frame
 
-In Section 8.3, `SUM` added up the rows "from the first one to the current one", although the query does not say so. That rule comes from the third piece of `OVER`, the **frame**: the part of the group that the current row uses. If you write `ORDER BY` without a frame, SQL Server uses this one:
+In Section 8.3, `SUM` added up the sales from the first one of the year to the current one, but nothing in the query says so. Now write that rule down. Both columns are the running total from Section 8.3; the second one has one more line:
 
-```
-RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+```sql
+SELECT
+    SaleDate,
+    Amount,
+    SUM(Amount) OVER
+    (
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate
+    ) AS WithoutFrame,
+    SUM(Amount) OVER
+    (
+        PARTITION BY YEAR(SaleDate)
+        ORDER BY SaleDate
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW -- NEW: the rule, written down
+    ) AS WithFrame
+FROM Sale
+ORDER BY SaleDate;
 ```
 
-A frame has a start and an end. `UNBOUNDED PRECEDING` starts at the first row of the group, and `CURRENT ROW` ends at the row for which the sum is computed.
+Result:
+
+| SaleDate | Amount | WithoutFrame | WithFrame |
+|---|---:|---:|---:|
+| 2024-02-10 | 100 | 100 | 100 |
+| 2024-03-15 | 200 | 300 | 300 |
+| 2024-06-20 | 300 | 600 | 600 |
+| 2025-01-12 | 200 | 200 | 200 |
+| 2025-04-05 | 400 | 600 | 600 |
+| 2025-05-18 | 100 | 700 | 700 |
+| 2025-09-30 | 200 | 900 | 900 |
+
+The two columns are the same, because SQL Server adds exactly this line when you write `ORDER BY` without it. The line is the third piece of `OVER`, the **frame**: the part of the group that the current row uses. The one that SQL Server adds is called the *default frame*.
+
+A frame has a start and an end:
+
+- `UNBOUNDED PRECEDING` — start at the first row of the group;
+- `CURRENT ROW` — end at the row for which the sum is computed.
 
 ![The three pieces of OVER in the query from Section 8.3. PARTITION BY YEAR(SaleDate) splits the seven sales into 2024 and 2025. ORDER BY SaleDate orders the sales inside each year. The frame, for the sale on 2025-05-18: it starts at the first sale of 2025 (UNBOUNDED PRECEDING) and ends at the third (CURRENT ROW), so the sum is 200 + 400 + 100 = 700; the fourth sale is not in the frame](../images/lab11/window-anatomy.svg)
 
@@ -1283,7 +1315,7 @@ Without `ORDER BY`, there is no "so far": every row uses its whole group. That i
 
 ## 9.2 Changing the end of the frame
 
-If the frame decides how far the sum goes, then a different frame must give a different sum, even when the `ORDER BY` stays the same. Check it: write the frame yourself and change only where it **ends**. `UNBOUNDED FOLLOWING` means "to the last row of the group":
+If the frame decides how far the sum goes, then a different frame must give a different sum, even when the `ORDER BY` stays the same. Check it: change only where the frame **ends**. `UNBOUNDED FOLLOWING` means "to the last row of the group":
 
 ```sql
 SELECT
@@ -1293,7 +1325,7 @@ SELECT
     (
         PARTITION BY YEAR(SaleDate)
         ORDER BY SaleDate
-        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW         -- the default frame, written out
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS UpToThisSale,
     SUM(Amount) OVER
     (
@@ -1321,9 +1353,11 @@ Both columns have the same `ORDER BY`, but only the first one grows. `ORDER BY` 
 
 `WholeYear` has the same numbers as Section 8.2, where `OVER` had no `ORDER BY`. A frame from the first row to the last one is the whole group, and for a sum of the whole group the order does not matter. For a plain total, leave out both `ORDER BY` and the frame, as in Section 8.2. The long form is needed when the function must have an order **and** see the whole group, like `LAST_VALUE` in Section 10.4.
 
-## 9.3 The request: the last three sales
+## 9.3 The request: only the last three sales
 
-The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.5 answers the request; first, the choices you have.
+Management likes the running total, but it says little about how the sales are going **now**: old sales stay in the total until the end of the year. The next request: **a list of all sales by date, and next to each sale the total of the last three sales, that sale included.**
+
+The default frame cannot do that, because it always starts at the first row. This time the **start** has to change: two sales back. Section 9.5 answers the request; first, these are all the choices you have.
 
 A frame is always `ROWS` or `RANGE`, with a start and an end:
 
@@ -1365,7 +1399,7 @@ The picture shows them for one current row — `Helmet Red` — in the six produ
 
 ## 9.5 Demo: a moving window of three sales
 
-The request from Section 9.3 needs the current sale and the two before it:
+Now you can answer the request from Section 9.3. The frame starts two rows before the current one and ends at the current one. There is no `PARTITION BY` this time, because the last three sales can come from two different years:
 
 ```sql
 SELECT
@@ -1393,7 +1427,7 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 700 |
 
-The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
+This is exactly the list management asked for. The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
 
 ## 9.6 ROWS or RANGE: when rows tie
 

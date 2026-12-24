@@ -993,20 +993,22 @@ When `RANK` runs, there are no sales any more, only four cities with their sums.
 
 ## 7.5 NTILE: splitting the rows into groups
 
-One more request about the price list: **split the products into three price groups of equal size**, from the most expensive to the cheapest. `NTILE(n)` does exactly that: it divides the ordered rows into `n` groups, called *buckets*, of (nearly) equal size.
+One more request about the price list. Three salespeople will share the products, and the work must be fair: **divide the list into three parts with the same number of products.** The first salesperson gets the most expensive products, the third one the cheapest.
+
+Here the number of products matters, not their price. That is what `NTILE(n)` does: it divides the ordered rows into `n` groups, called *buckets*, of (nearly) equal size:
 
 ```sql
 SELECT
     Name,
     Price,
-    NTILE(3) OVER (ORDER BY Price DESC) AS Third -- NEW
+    NTILE(3) OVER (ORDER BY Price DESC) AS Salesperson -- NEW
 FROM Product
 ORDER BY Price DESC;
 ```
 
 Result:
 
-| Name | Price | Third |
+| Name | Price | Salesperson |
 |---|---:|---:|
 | Light Large | 40 | 1 |
 | Light Medium | 30 | 1 |
@@ -1017,7 +1019,9 @@ Result:
 
 ![NTILE(3) divides six products, ordered by price, into three buckets of two. Bucket 1: Light Large 40 and Light Medium 30. Bucket 2: Helmet Red 30 and Helmet Black 30. Bucket 3: Helmet Blue 30 and Light Small 10. The four products that cost 30 are split between all three buckets](../images/lab11/ntile-buckets.svg)
 
-`NTILE` only counts rows: six rows, three buckets of two. It does not keep equal prices together, and like `ROW_NUMBER` it breaks the tie arbitrarily, so on your computer other products that cost `30` can land in each bucket.
+Every salesperson gets two products, as management asked. `NTILE` only counts rows and does not look at the price, so the four products that cost `30` end up with all three salespeople. Like `ROW_NUMBER`, it breaks the tie arbitrarily, so on your computer they can be divided differently.
+
+If equal prices had to stay together, `NTILE` would be the wrong tool; `RANK` and `DENSE_RANK` give them the same number.
 
 ## 7.6 When to use each
 

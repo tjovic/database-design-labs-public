@@ -1120,15 +1120,15 @@ Where you meet them in practice:
 
 # Section 8 – Aggregate Window Functions and Running Totals
 
-## 8.1 Aggregates with OVER
+## 8.1 The request: revenue so far this year
 
-The next request: **how does revenue grow through the year, sale by sale?** The number next to every sale should show what the year has earned so far — a *running total*.
+Management has a sales plan for every year and wants to follow how fast the revenue grows towards it: **a list of all sales by date, and next to each sale the total revenue from the start of that year up to and including that sale.** On the first sale of a new year, the total starts again from zero.
 
-The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the country total in Section 6.1 is one example.
+Such a "so far" number is called a *running total*.
 
 ## 8.2 First try: a total on every row
 
-Start with the shortest window, an empty `OVER ()`:
+The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the country total in Section 6.1 is one example. For a total over all sales, leave the round brackets of `OVER` empty:
 
 ```sql
 SELECT
@@ -1158,7 +1158,7 @@ An empty `OVER ()` means no partition and no order — the window is the entire 
 
 Two pieces of `OVER` are missing: `ORDER BY SaleDate`, so that the sales come one after another, and `PARTITION BY YEAR(SaleDate)`, so that every year starts from zero.
 
-**Predict first.** Before you run the query below, decide: which rows will each row's sum include? Write down your guess for the first three rows, then run the query and compare.
+**Predict first.** Before you run the query below, use the list of sales in Section 8.2 and write down the total you expect next to each of the first four sales. Then run the query and compare.
 
 ```sql
 SELECT
@@ -1188,7 +1188,7 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 900 |
 
-The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. This is the answer to the request: every row shows what the year has earned so far.
+The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. This is exactly the list management asked for: every row shows what the year has earned so far.
 
 With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
 

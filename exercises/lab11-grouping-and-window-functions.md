@@ -664,7 +664,7 @@ FROM Product p
 ORDER BY p.Color, p.Name;
 ```
 
-No `ORDER BY` inside `OVER`, so `COUNT(*)` is computed across the whole partition — every product of a given color gets the same count. This is the "constant per partition" case from [Section 8.1 of Lab 11](../labs/lab11-grouping-and-window-functions.md#81-aggregates-with-over).
+No `ORDER BY` inside `OVER`, so `COUNT(*)` is computed across the whole partition — every product of a given color gets the same count. This is the "constant per partition" case from [Section 8.2 of Lab 11](../labs/lab11-grouping-and-window-functions.md#82-first-try-a-total-on-every-row).
 
 Expected result: one row per product (504). Products without a color show `248` in `ProductsInColor`; black (`Crna`) products show `93`.
 

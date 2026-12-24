@@ -1172,16 +1172,16 @@ The other aggregate functions, `AVG`, `COUNT`, `MIN` and `MAX`, work with `OVER`
 
 ## 8.3 The solution: a running total per year
 
-The request says "up to and including that sale". "Up to" makes sense only when the rows have an order: without it, no sale comes before or after another one. In Section 8.2, `OVER` had no order, so `SUM` could only add up the whole year.
+Imagine the three sales of 2024 as receipts in a bag. Take one out: how much did the year earn **up to** this receipt? There is no answer, because in a bag no receipt comes before or after another one. You can only add up all of them: `600`. That is `OVER` without `ORDER BY`, as in Section 8.2.
 
-`ORDER BY` inside `OVER` gives the rows an order, and it also changes **which rows `SUM` adds up**:
+Now sort the receipts by date. For the second one, the question has an answer: the first and the second together, `100 + 200 = 300`. That is `OVER` with `ORDER BY`:
 
 | In `OVER` | `SUM` adds up, for every row |
 |---|---|
 | without `ORDER BY` | all the rows of its group |
 | with `ORDER BY` | the rows of its group from the first one **to the current one** |
 
-The second line is exactly what management wants.
+This is a rule of the SQL standard: when the rows have an order, `SUM` stops at the current row. You can change that, and Section 9 shows how. Here the rule is exactly what management wants.
 
 **Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down the numbers for the three question marks. Then run the query and compare.
 
@@ -1242,7 +1242,7 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-One thing is still open. The subquery says "up to the current sale" in its second condition. The window function does it too, but nothing in the query says so. Section 9 shows where that rule is hidden and how to change it.
+The subquery writes the rule "up to the current sale" in its second condition. The window function follows the same rule, but nothing in the query shows it. Section 9 shows where the rule is hidden and how to change it.
 
 ## 8.4 Check your understanding
 

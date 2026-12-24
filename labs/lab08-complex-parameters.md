@@ -590,7 +590,7 @@ SQL Server reads XML with **methods** of the `xml` data type. A method belongs t
 
 ### Step 1 – Read one value with `.value()`
 
-The `.value()` method reads **one** value from XML and converts it to a SQL type. The document has two customers, so we must say **which** customer we mean: we write the path to the customers in parentheses and add the position in square brackets, `[1]` for the first customer and `[2]` for the second. Then `/@FirstName` reads the attribute of that customer.
+The `.value()` method reads **one** value from XML and converts it to a SQL type. The document has two customers, so we must say **which** customer we mean: we write the path to the customers in round brackets and add the position in square brackets, `[1]` for the first customer and `[2]` for the second. Then `/@FirstName` reads the attribute of that customer.
 
 To build our table, each customer needs its own `SELECT` with one `.value()` call for each column, and `UNION ALL` combines the rows:
 
@@ -630,7 +630,7 @@ This gives the table we want, but it is not practical. Two customers with three 
 
 ### Step 2 – Remove the position
 
-Let's try the obvious idea: keep one `SELECT` from Step 1, but remove the parentheses and the position, so that each path points to **all** customers:
+Let's try the obvious idea: keep one `SELECT` from Step 1, but remove the round brackets and the position, so that each path points to **all** customers:
 
 ```sql
 DECLARE @Customers xml = N'
@@ -1198,7 +1198,7 @@ Here, each value is still a separate child element.
 
 ### Step 4 – Create attributes with `@`
 
-A column alias that starts with `@` creates an attribute instead of a child element. The `@` means "create an attribute", and the rest of the alias is the attribute's name. Here we keep the column names, so `[@FirstName]` creates the attribute `FirstName`. The brackets are required: without them, SQL Server reads `@FirstName` as a variable and reports a syntax error.
+A column alias that starts with `@` creates an attribute instead of a child element. The `@` means "create an attribute", and the rest of the alias is the attribute's name. Here we keep the column names, so `[@FirstName]` creates the attribute `FirstName`. The square brackets are required: without them, SQL Server reads `@FirstName` as a variable and reports a syntax error.
 
 ```sql
 SELECT
@@ -1224,7 +1224,7 @@ This is exactly the shape that `dbo.usp_InsertCustomerBatch` accepts (Section 4.
 
 ### Step 5 – Create nested elements with `/`
 
-A `/` in a column alias creates nested elements. As with `@`, the alias needs brackets:
+A `/` in a column alias creates nested elements. As with `@`, the alias needs square brackets:
 
 ```sql
 SELECT
@@ -1923,7 +1923,7 @@ Result:
 
 ### Step 3 – Create nested objects with a dot
 
-A **dot** in a column alias creates a nested object. As with `@` and `/` in XML, the alias needs brackets:
+A **dot** in a column alias creates a nested object. As with `@` and `/` in XML, the alias needs square brackets:
 
 ```sql
 SELECT

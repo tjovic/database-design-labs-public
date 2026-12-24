@@ -469,7 +469,7 @@ Query the function from the `FROM` clause and sort the result by invoice date an
 <details>
 <summary>Hint</summary>
 
-An inline TVF returns one query in parentheses after `RETURN`. Use a `LEFT JOIN` from `Invoice` to `InvoiceItem` and group by the invoice columns. Put `ORDER BY` in the query that calls the function.
+An inline TVF returns one query in round brackets after `RETURN`. Use a `LEFT JOIN` from `Invoice` to `InvoiceItem` and group by the invoice columns. Put `ORDER BY` in the query that calls the function.
 
 </details>
 

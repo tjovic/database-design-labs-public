@@ -603,12 +603,12 @@ CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (C
 ```
 
 > [!WARNING]
-> **The inner parentheses matter.** Every item of the list is one level. A level with a single column can be written without parentheses, so `(Country)` and `Country` are the same. A level with more columns cannot:
+> **The inner round brackets matter.** Every item of the list is one level. A level with a single column can be written without them, so `(Country)` and `Country` are the same. A level with more columns cannot:
 >
 > - `GROUPING SETS (Country, City)` — **two** levels: by country, and by city;
 > - `GROUPING SETS ((Country, City))` — **one** level: by country and city together.
 >
-> This lab always writes the inner parentheses, so that every level is easy to see.
+> This lab always writes the inner round brackets, so that every level is easy to see.
 
 ## 5.2 Demo: totals without the detail rows
 
@@ -782,7 +782,7 @@ OVER
 )
 ```
 
-A function, the keyword `OVER`, and up to three optional pieces inside the parentheses. Section 6.1 needed only the first one: `PARTITION BY Country` divides the rows into independent groups, called *partitions*, and every sale gets the sum of its own group.
+A function, the keyword `OVER`, and up to three optional pieces inside the round brackets. Section 6.1 needed only the first one: `PARTITION BY Country` divides the rows into independent groups, called *partitions*, and every sale gets the sum of its own group.
 
 The other two pieces come when a request needs them:
 

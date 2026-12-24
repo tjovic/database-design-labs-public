@@ -99,7 +99,7 @@ FROM dbo.fn_Something(...);
 | --- | --- | --- |
 | Invocation | `EXEC dbo.usp_Name` | Used inside a SQL statement |
 | Parameters | Yes | Yes |
-| Parentheses when called | No | Yes |
+| Round brackets `()` when called | No | Yes |
 | Result | Result sets, `OUTPUT` parameters, return code | One value or one table |
 | Modify database tables | Yes | No |
 | Use as an expression | No | Yes, scalar functions |
@@ -295,7 +295,7 @@ GO
 Notice two important details:
 
 1. `RETURNS` declares the data type returned by the function.
-2. Function arguments are written inside parentheses.
+2. Function arguments are written inside round brackets.
 
 We will consistently use schema-qualified names when calling our
 functions:

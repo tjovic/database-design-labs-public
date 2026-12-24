@@ -782,11 +782,11 @@ OVER
 )
 ```
 
-A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent strips; `ORDER BY` orders the rows within each strip; a frame decides which rows of the ordered strip are used for the current row.
+A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent groups (*partitions*); `ORDER BY` orders the rows within each group; a frame decides which rows of the ordered group are used for the current row.
 
-![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; the frame from the first row to the current row is shown for each of the three German sales. It covers one row, then two, then three, so the sums are 200, then 200 + 400 = 600, then 200 + 400 + 200 = 800](../images/lab11/window-anatomy.svg)
+![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; the frame is the part of the group that the current row uses. For the third sale in Croatia, 2025-01-12, the frame holds rows 1 to 3 and the sum is 100 + 300 + 200 = 600; the fourth row is not in the frame](../images/lab11/window-anatomy.svg)
 
-The third panel shows the **same** three rows three times, once for every current row. The function runs once per row, and each time only the green rows, the frame, go into the sum. `UNBOUNDED PRECEDING` means "from the first row of the strip", so here the frame starts at the first row and ends at the current one. Section 10 shows other frames.
+The frame is the part of the group that the current row uses. `UNBOUNDED PRECEDING` means "from the first row of the group", so for the third row the frame holds rows 1 to 3. For the next row, the frame would hold all four. Section 10 shows other frames.
 
 Which pieces you need depends on the function:
 
@@ -817,7 +817,7 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 <details>
 <summary>Show answers</summary>
 
-1. `PARTITION BY` (slice into strips), `ORDER BY` (order within each strip), and a frame (a sliding window inside the ordered strip).
+1. `PARTITION BY` (slice into groups), `ORDER BY` (order within each group), and a frame (the part of the ordered group that the current row uses).
 2. `ORDER BY`. `PARTITION BY` is optional.
 3. The aggregated rows produced by `GROUP BY`, not the original rows. That is useful for ranking the groups themselves, but not when you need the individual rows.
 
@@ -1319,7 +1319,7 @@ Now the window covers the whole partition, and every row shows the most expensiv
 
 The last request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. That is the job of the frame, and Section 10.3 uses it to answer the request.
 
-A frame is a sliding window inside the ordered partition. Aggregate functions and `FIRST_VALUE`/`LAST_VALUE` can use one; ranking functions and `LAG`/`LEAD` cannot (the table in Section 6.2).
+A frame is the part of the ordered partition that the current row uses (Section 6.2). Aggregate functions and `FIRST_VALUE`/`LAST_VALUE` can use one; ranking functions and `LAG`/`LEAD` cannot (the table in Section 6.2).
 
 ```
 ROWS  BETWEEN <start> AND <end>       -- row-count based

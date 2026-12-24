@@ -789,6 +789,14 @@ The other two pieces come when a request needs them:
 - `ORDER BY` puts the rows of each group in order — Section 7, to rank them;
 - the frame limits which rows of the ordered group are used — Section 9, to add up only some of the sales.
 
+In place of `funcName`, this lab uses three families of functions. Each has its own section, so for now it is enough to know which question they answer:
+
+| Family | Functions | The question | Section |
+|---|---|---|---|
+| Aggregate | `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | What is the total of the group, or the total so far? | 6, 8, 9 |
+| Ranking | `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | Which place does this row have? | 7 |
+| Analytical | `LAG`, `LEAD`, `FIRST_VALUE`, `LAST_VALUE` | What is the value in another row? | 10 |
+
 ## 6.3 Where it runs in the query
 
 Window functions run in `SELECT` — in the same logical order as in the picture in Section 3.5: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, then `SELECT`, and `ORDER BY` last.

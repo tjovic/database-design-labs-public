@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="330" viewBox="0 0 1130 330" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">NTILE(3) on six products</title>
+  <desc id="svgDesc">NTILE(3) divides six products, ordered by price, into three buckets of two. Bucket 1: Light Large 40 and Light Medium 30. Bucket 2: Helmet Red 30 and Helmet Black 30. Bucket 3: Helmet Blue 30 and Light Small 10. The four products that cost 30 are split between all three buckets.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1130" height="330" fill="#ffffff"/>
+  <rect x="30" y="30" width="343" height="210" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="116.5" y="52" width="170" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="201.5" y="80" text-anchor="middle" style="fill:#334155">BUCKET 1</text>
+  <rect x="60" y="116" width="195" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="70" y="142.0" text-anchor="start" style="fill:#334155;font-size:17px;">Light Large</text>
+  <rect x="260" y="116" width="83" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="333" y="142.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">40</text>
+  <rect x="60" y="166" width="195" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="192.0" text-anchor="start" style="fill:#334155;font-size:17px;">Light Medium</text>
+  <rect x="260" y="166" width="83" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="333" y="192.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">30</text>
+  <path d="M374 135 L388 135" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="393" y="30" width="343" height="210" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="479.5" y="52" width="170" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="564.5" y="80" text-anchor="middle" style="fill:#334155">BUCKET 2</text>
+  <rect x="423" y="116" width="195" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="433" y="142.0" text-anchor="start" style="fill:#334155;font-size:17px;">Helmet Red</text>
+  <rect x="623" y="116" width="83" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="696" y="142.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">30</text>
+  <rect x="423" y="166" width="195" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="433" y="192.0" text-anchor="start" style="fill:#334155;font-size:17px;">Helmet Black</text>
+  <rect x="623" y="166" width="83" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="696" y="192.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">30</text>
+  <path d="M737 135 L751 135" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <rect x="756" y="30" width="343" height="210" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="842.5" y="52" width="170" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="927.5" y="80" text-anchor="middle" style="fill:#334155">BUCKET 3</text>
+  <rect x="786" y="116" width="195" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="796" y="142.0" text-anchor="start" style="fill:#334155;font-size:17px;">Helmet Blue</text>
+  <rect x="986" y="116" width="83" height="42" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1059" y="142.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">30</text>
+  <rect x="786" y="166" width="195" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="796" y="192.0" text-anchor="start" style="fill:#334155;font-size:17px;">Light Small</text>
+  <rect x="986" y="166" width="83" height="42" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1059" y="192.0" text-anchor="end" style="fill:#334155;font-size:17px;font-weight:700;">10</text>
+  <text class="font body" x="565.0" y="275" text-anchor="middle" style="font-weight:700;font-size:17px;fill:#334155;">6 products ÷ 3 buckets = 2 in each, from the most expensive to the cheapest</text>
+  <text class="font body" x="565.0" y="305" text-anchor="middle" style="font-weight:600;font-size:16px;fill:#b45309;">The four products that cost 30 are split between all three buckets: NTILE counts rows, it does not look at ties</text>
+</svg>

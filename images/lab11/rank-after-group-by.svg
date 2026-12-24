@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="530" viewBox="0 0 1400 530" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Ranking the result of a GROUP BY</title>
+  <desc id="svgDesc">Three steps. The Sale table has seven rows. GROUP BY Country, City turns them into four rows with a sum: Split 400, Zagreb 300, Berlin 600, Munich 200. RANK then ranks these four rows inside each country: Split 1, Zagreb 2, Berlin 1, Munich 2.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#2e7d32"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1400" height="530" fill="#ffffff"/>
+  <rect x="30" y="30" width="420" height="470" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="120.0" y="52" width="240" height="42" rx="21" fill="#e2e8f0"/>
+  <text class="font section" x="240.0" y="80" text-anchor="middle" style="fill:#334155">1 · THE SALES</text>
+  <rect x="490" y="30" width="420" height="470" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="580.0" y="52" width="240" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="700.0" y="80" text-anchor="middle" style="fill:#0369a1">2 · GROUP BY</text>
+  <rect x="950" y="30" width="420" height="470" rx="22" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="2.5"/>
+  <rect x="1040.0" y="52" width="240" height="42" rx="21" fill="#dcfce7"/>
+  <text class="font section" x="1160.0" y="80" text-anchor="middle" style="fill:#15803d">3 · RANK</text>
+  <text class="mono body" x="240" y="118" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#334155;">FROM Sale</text>
+  <text class="mono body" x="700" y="118" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#0369a1;">GROUP BY Country, City</text>
+  <text class="mono body" x="1160" y="112" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#15803d;">PARTITION BY Country</text>
+  <text class="mono body" x="1160" y="132" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#15803d;">ORDER BY SUM(Amount) DESC</text>
+  <rect x="60" y="152" width="125" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="122.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Country</text>
+  <rect x="188" y="152" width="125" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="250.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="316" y="152" width="104" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="368.0" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Amount</text>
+  <rect x="60" y="192" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="214.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="188" y="192" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="198" y="214.0" text-anchor="start" style="fill:#334155;font-size:15px;">Split</text>
+  <rect x="316" y="192" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="410" y="214.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">300</text>
+  <rect x="60" y="228" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="250.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="188" y="228" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="198" y="250.0" text-anchor="start" style="fill:#334155;font-size:15px;">Split</text>
+  <rect x="316" y="228" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="410" y="250.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">100</text>
+  <rect x="60" y="270" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="292.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="188" y="270" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="198" y="292.0" text-anchor="start" style="fill:#334155;font-size:15px;">Zagreb</text>
+  <rect x="316" y="270" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="410" y="292.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">100</text>
+  <rect x="60" y="306" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="70" y="328.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="188" y="306" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="198" y="328.0" text-anchor="start" style="fill:#334155;font-size:15px;">Zagreb</text>
+  <rect x="316" y="306" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="410" y="328.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">200</text>
+  <rect x="60" y="348" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="370.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="188" y="348" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="198" y="370.0" text-anchor="start" style="fill:#334155;font-size:15px;">Berlin</text>
+  <rect x="316" y="348" width="104" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="410" y="370.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">200</text>
+  <rect x="60" y="384" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="406.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="188" y="384" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="198" y="406.0" text-anchor="start" style="fill:#334155;font-size:15px;">Berlin</text>
+  <rect x="316" y="384" width="104" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="410" y="406.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">400</text>
+  <rect x="60" y="426" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="70" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="188" y="426" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="198" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Munich</text>
+  <rect x="316" y="426" width="104" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="410" y="448.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">200</text>
+  <rect x="520" y="152" width="125" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="582.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Country</text>
+  <rect x="648" y="152" width="125" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="710.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="776" y="152" width="104" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="828.0" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">SUM(Amount)</text>
+  <rect x="520" y="210" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="530" y="232.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="648" y="210" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="658" y="232.0" text-anchor="start" style="fill:#334155;font-size:15px;">Split</text>
+  <rect x="776" y="210" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="870" y="232.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">400</text>
+  <rect x="520" y="288" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="530" y="310.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="648" y="288" width="125" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="658" y="310.0" text-anchor="start" style="fill:#334155;font-size:15px;">Zagreb</text>
+  <rect x="776" y="288" width="104" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="870" y="310.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">300</text>
+  <rect x="520" y="366" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="530" y="388.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="648" y="366" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="658" y="388.0" text-anchor="start" style="fill:#334155;font-size:15px;">Berlin</text>
+  <rect x="776" y="366" width="104" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="870" y="388.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">600</text>
+  <rect x="520" y="426" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="530" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="648" y="426" width="125" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="658" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Munich</text>
+  <rect x="776" y="426" width="104" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="870" y="448.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">200</text>
+  <rect x="980" y="152" width="105" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1032.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Country</text>
+  <rect x="1088" y="152" width="95" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1135.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">City</text>
+  <rect x="1186" y="152" width="85" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1228.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Revenue</text>
+  <rect x="1274" y="152" width="69" height="34" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font body" x="1308.5" y="174.0" text-anchor="middle" style="fill:#1e293b;font-size:13px;font-weight:700;">Rank</text>
+  <rect x="980" y="210" width="105" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="990" y="232.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="1088" y="210" width="95" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1098" y="232.0" text-anchor="start" style="fill:#334155;font-size:15px;">Split</text>
+  <rect x="1186" y="210" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1261" y="232.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">400</text>
+  <rect x="1274" y="210" width="69" height="34" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1308.5" y="232.0" text-anchor="middle" style="fill:#334155;font-size:15px;font-weight:700;">1</text>
+  <rect x="980" y="288" width="105" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="990" y="310.0" text-anchor="start" style="fill:#334155;font-size:15px;">Croatia</text>
+  <rect x="1088" y="288" width="95" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1098" y="310.0" text-anchor="start" style="fill:#334155;font-size:15px;">Zagreb</text>
+  <rect x="1186" y="288" width="85" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="font body" x="1261" y="310.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">300</text>
+  <rect x="1274" y="288" width="69" height="34" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1308.5" y="310.0" text-anchor="middle" style="fill:#334155;font-size:15px;font-weight:700;">2</text>
+  <rect x="980" y="366" width="105" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="990" y="388.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="1088" y="366" width="95" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1098" y="388.0" text-anchor="start" style="fill:#334155;font-size:15px;">Berlin</text>
+  <rect x="1186" y="366" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1261" y="388.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">600</text>
+  <rect x="1274" y="366" width="69" height="34" rx="6" fill="#dcfce7" stroke="#2e7d32" stroke-width="2"/>
+  <text class="font body" x="1308.5" y="388.0" text-anchor="middle" style="fill:#334155;font-size:15px;font-weight:700;">1</text>
+  <rect x="980" y="426" width="105" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="990" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Germany</text>
+  <rect x="1088" y="426" width="95" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1098" y="448.0" text-anchor="start" style="fill:#334155;font-size:15px;">Munich</text>
+  <rect x="1186" y="426" width="85" height="34" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="font body" x="1261" y="448.0" text-anchor="end" style="fill:#334155;font-size:15px;font-weight:700;">200</text>
+  <rect x="1274" y="426" width="69" height="34" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font body" x="1308.5" y="448.0" text-anchor="middle" style="fill:#334155;font-size:15px;font-weight:700;">2</text>
+  <path d="M428 227 L508 227" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/><path d="M888 227 L968 227" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M428 305 L508 305" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/><path d="M888 305 L968 305" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M428 383 L508 383" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/><path d="M888 383 L968 383" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <path d="M428 443 L508 443" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/><path d="M888 443 L968 443" stroke="#64748b" stroke-width="2.5" fill="none" marker-end="url(#arrowHead)"/>
+  <text class="font body" x="240" y="485" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#334155;">7 rows</text>
+  <text class="font body" x="700" y="485" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#0369a1;">4 rows: the sales are gone</text>
+  <text class="font body" x="1160" y="485" text-anchor="middle" style="font-weight:700;font-size:15px;fill:#15803d;">4 rows, each with a rank in its country</text>
+</svg>

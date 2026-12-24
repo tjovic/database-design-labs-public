@@ -892,21 +892,11 @@ ORDER BY Price DESC;
 
 Result:
 
-| Name | Price | RN | RK | DR |
-|---|---:|---:|---:|---:|
-| Light Large | 40 | 1 | 1 | 1 |
-| Light Medium | 30 | 2 | 2 | 2 |
-| Helmet Red | 30 | 3 | 2 | 2 |
-| Helmet Black | 30 | 4 | 2 | 2 |
-| Helmet Blue | 30 | 5 | 2 | 2 |
-| Light Small | 10 | 6 | 6 | 3 |
+![Six products ordered by price, with the numbers from ROW_NUMBER, RANK and DENSE_RANK. Light Large, 40: 1, 1, 1. The four products that cost 30: ROW_NUMBER gives 2, 3, 4 and 5; RANK and DENSE_RANK give 2 to all four. Light Small, 10: ROW_NUMBER gives 6 because it is the sixth row, RANK gives 6 because five products are ahead, DENSE_RANK gives 3 because two prices are ahead](../images/lab11/ranking-functions.svg)
 
-`RANK` and `DENSE_RANK` both give the four tied products the same rank, `2`. They differ in the row after the tie, the product that costs `10`:
+`RANK` and `DENSE_RANK` differ only after the tie. `RANK` counts the **products** that are ahead, as in a race where four runners share second place and the next one is sixth. `DENSE_RANK` counts the **different prices** that are ahead, so its numbers have no gaps.
 
-- `RANK` continues with `6`: five rows were ahead of it, as in a race where four runners share second place and the next one is sixth.
-- `DENSE_RANK` continues with `3`: two distinct prices were ahead of it. The ranks have no gaps.
-
-Neither depends on the order of the tied rows, so both give the same result on every computer.
+Neither of them depends on the order of the tied rows, so both give the same result on every computer.
 
 ## 7.3 Restarting per partition
 
@@ -963,9 +953,11 @@ Result:
 
 The answer for management is in the rows with rank `1`: Split in Croatia and Berlin in Germany.
 
-This works because of the order in Section 6.3: `GROUP BY` runs first and produces one row per city; the window function then runs over those 4 rows. That is why its `ORDER BY` can use `SUM(Amount)` — the same aggregate as in the `SELECT` list.
+This works because of the order in Section 6.3: `GROUP BY` runs first, and the window function then sees the rows that are left:
 
-Here the window function seeing the grouped rows is exactly what we want: we rank the groups themselves. The rule is the same as always — a window function sees the rows that exist when `SELECT` runs.
+![Three steps. The Sale table has seven rows. GROUP BY Country, City turns them into four rows with a sum: Split 400, Zagreb 300, Berlin 600, Munich 200. RANK then ranks these four rows inside each country: Split 1, Zagreb 2, Berlin 1, Munich 2](../images/lab11/rank-after-group-by.svg)
+
+When `RANK` runs, there are no sales any more, only four cities with their sums. That is why its `ORDER BY` can use `SUM(Amount)`.
 
 ## 7.5 NTILE: splitting the rows into groups
 
@@ -991,7 +983,9 @@ Result:
 | Helmet Blue | 30 | 3 |
 | Light Small | 10 | 3 |
 
-Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the products that cost `30` lands in bucket 1, 2 or 3 can differ on your computer.
+![NTILE(3) divides six products, ordered by price, into three buckets of two. Bucket 1: Light Large 40 and Light Medium 30. Bucket 2: Helmet Red 30 and Helmet Black 30. Bucket 3: Helmet Blue 30 and Light Small 10. The four products that cost 30 are split between all three buckets](../images/lab11/ntile-buckets.svg)
+
+`NTILE` only counts rows: six rows, three buckets of two. It does not keep equal prices together, and like `ROW_NUMBER` it breaks the tie arbitrarily, so on your computer other products that cost `30` can land in each bucket.
 
 ## 7.6 When to use each
 

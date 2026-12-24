@@ -30,7 +30,7 @@ After completing this lab, you should be able to:
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
 - use `SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`, and explain why adding `ORDER BY` turns a constant into a running total;
-- choose between `ROWS` and `RANGE` framing, and write the four most common frame idioms.
+- choose between `ROWS` and `RANGE` framing, and write the four most common frames.
 - use `LAG` and `LEAD` to compare a row to its neighbors in an ordered partition;
 - explain why `LAST_VALUE` needs an explicit frame, and write that frame correctly;
 
@@ -1357,49 +1357,27 @@ Both columns have the same `ORDER BY`, but only the first one grows. `ORDER BY` 
 
 Management likes the running total, but it says little about how the sales are going **now**: old sales stay in the total until the end of the year. The next request: **a list of all sales by date, and next to each sale the total of the last three sales, that sale included.**
 
-The default frame cannot do that, because it always starts at the first row. This time the **start** has to change: two sales back. Section 9.5 answers the request; first, these are all the choices you have.
+| SaleDate | City | Amount | Last three sales |
+|---|---|---:|---:|
+| 2024-02-10 | Zagreb | 100 | 100 |
+| 2024-03-15 | Berlin | 200 | 300 |
+| 2024-06-20 | Split | 300 | 600 |
+| 2025-01-12 | Zagreb | 200 | **700** |
+| 2025-04-05 | Berlin | 400 | ? |
+| 2025-05-18 | Split | 100 | ? |
+| 2025-09-30 | Munich | 200 | ? |
 
-A frame is always `ROWS` or `RANGE`, with a start and an end:
+The first three rows look like a running total. The fourth one shows the difference: it is `200 + 300 + 200 = 700`, not `800`, because the first sale, `100`, is no longer one of the last three.
 
-```
-ROWS  BETWEEN <start> AND <end>       -- row-count based
-RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
+## 9.4 The solution: a frame of three rows
 
-Endpoints:
-    UNBOUNDED PRECEDING     from the start of the partition
-    N PRECEDING             N rows before the current one     (ROWS only)
-    CURRENT ROW             this row
-    N FOLLOWING             N rows after the current one      (ROWS only)
-    UNBOUNDED FOLLOWING     to the end of the partition
-```
+The default frame always starts at the first row. In Section 9.2 you changed the end of the frame; now the **start** has to change, to two rows before the current one: `2 PRECEDING`.
 
-`ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW` as endpoints; `RANGE BETWEEN 1 PRECEDING AND CURRENT ROW` is an error. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
+The frame also needs another first word. The request counts **rows**, "the last three sales", so the frame is `ROWS`. `RANGE` works with the values in the `ORDER BY` column and cannot count rows; in SQL Server, `RANGE BETWEEN 2 PRECEDING AND CURRENT ROW` is an error.
 
-## 9.4 Four idioms worth memorizing
+There is no `PARTITION BY` this time, because the last three sales can come from two different years.
 
-```
-"The whole partition":
-    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-
-"Moving window of size N+1 ending on this row":
-    ROWS BETWEEN N PRECEDING AND CURRENT ROW
-
-"Everything from here forward":
-    ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING
-
-"Everything up to but not including this row":
-    ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
-```
-
-Together these four cover most of what you'll write in real code.
-
-The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 9.1): `RANGE` takes every row that ties with the current row on price. Section 9.6 shows what that does to a sum.
-
-![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
-
-## 9.5 Demo: a moving window of three sales
-
-Now you can answer the request from Section 9.3. The frame starts two rows before the current one and ends at the current one. There is no `PARTITION BY` this time, because the last three sales can come from two different years:
+**Predict first.** Write down the numbers for the three question marks in Section 9.3. Then run the query and compare.
 
 ```sql
 SELECT
@@ -1409,7 +1387,7 @@ SELECT
     SUM(Amount) OVER
     (
         ORDER BY SaleDate
-        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: three rows
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW -- NEW: this row and the two before it
     ) AS LastThreeSales
 FROM Sale
 ORDER BY SaleDate;
@@ -1427,7 +1405,40 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 700 |
 
-This is exactly the list management asked for. The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
+This is exactly the list management asked for. The frame moves with the current row: on every new row, one sale comes in and the oldest one goes out. The first two rows have fewer than three sales in the frame, because there is nothing before them.
+
+With `AVG` instead of `SUM`, the same frame gives a *moving average*, the usual way to smooth numbers that jump up and down.
+
+## 9.5 Other frames
+
+You have now seen three frames. In general, a frame is `ROWS` or `RANGE`, with a start and an end:
+
+```
+ROWS  BETWEEN <start> AND <end>       -- row-count based
+RANGE BETWEEN <start> AND <end>       -- value based on the ORDER BY column
+
+Endpoints:
+    UNBOUNDED PRECEDING     from the start of the partition
+    N PRECEDING             N rows before the current one     (ROWS only)
+    CURRENT ROW             this row
+    N FOLLOWING             N rows after the current one      (ROWS only)
+    UNBOUNDED FOLLOWING     to the end of the partition
+```
+
+In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW`. Use `ROWS` unless you have a reason for `RANGE`; Section 9.6 shows why.
+
+These four frames cover most of what you will need:
+
+| Rows in the frame | Frame |
+|---|---|
+| The whole group | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
+| This row and the `N` before it | `ROWS BETWEEN N PRECEDING AND CURRENT ROW` |
+| This row and everything after it | `ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` |
+| Everything before this row, without it | `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING` |
+
+The picture shows them, and the running total, for one current row: `Helmet Red`, in the six products ordered by price. The last column is the default frame from Section 9.1. It takes every row with the same price as the current row; Section 9.6 shows what that does to a sum.
+
+![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
 
 ## 9.6 ROWS or RANGE: when rows tie
 
@@ -1596,7 +1607,7 @@ Result:
 
 ![The same current row, Helmet Red, with two frames. The default frame, RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, ends at Helmet Red, so LAST_VALUE returns Helmet Red. The frame ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING holds all six products, so LAST_VALUE returns Light Large, the most expensive product](../images/lab11/last-value-frame.svg)
 
-The solution is the frame for the whole group from Section 9.4:
+The solution is the frame for the whole group from Section 9.5:
 
 ```sql
 SELECT

@@ -729,36 +729,51 @@ Management now wants to see **every sale**, and next to it the total revenue of 
 
 <img src="../images/lab11/sales-with-country-total.svg" width="640" alt="The requested report, Sales and Country Totals, with the columns Country, City, SaleDate, Amount and CountryTotal. Croatia, total 700 on every row: Zagreb, 2024-02-10, 100; Split, 2024-06-20, 300; Zagreb, 2025-01-12, 200; Split, 2025-05-18, 100. Germany, total 800 on every row: Berlin, 2024-03-15, 200; Berlin, 2025-04-05, 400; Munich, 2025-09-30, 200">
 
-You know both totals from Part A. There, each total was a **row** of its own; here it is a **column** next to every sale. Start with what you know:
+You know both totals from Part A. There, each total was a **row** of its own; here it is a **column** next to every sale.
+
+**First try — `GROUP BY`.** Start with what you know:
 
 ```sql
--- Grouped: one row per country
 SELECT Country, SUM(Amount) AS CountryTotal
 FROM Sale
 GROUP BY Country;
 ```
 
-The totals are right, `700` and `800`, but the result has only 2 rows: the sales are gone. With the tools you already know, the way to keep every sale **and** show the total of its country is a correlated subquery in `SELECT`:
+The totals are right, `700` and `800`, but the result has only 2 rows: the sales are gone.
+
+**Second try — a correlated subquery.** The outer query keeps every sale, and a subquery in `SELECT` calculates the total of its country:
 
 ```sql
--- With a subquery: every sale, plus the total of its country
 SELECT s.Country, s.City, s.SaleDate, s.Amount,
        (SELECT SUM(s2.Amount)
         FROM Sale s2
-        WHERE s2.Country = s.Country) AS CountryTotal
+        WHERE s2.Country = s.Country) AS CountryTotal -- s.Country comes from the outer query
 FROM Sale s
 ORDER BY s.Country, s.SaleDate;
 ```
 
-The result is right: all 7 sales, each with the total of its country. But the query needs a second alias for the same table and a condition that ties the subquery to the outer row by hand, and logically the subquery runs once for every row. A window function says "the total of my group" directly:
+The subquery is *correlated*: it uses `s.Country`, a value from the current row of the outer query, so it cannot run on its own. Logically, it runs once for every sale: for a sale in Zagreb it adds up Croatia, for a sale in Berlin it adds up Germany.
+
+The result is right: all 7 sales, each with the total of its country. But the query is long for such a simple question. It reads the same table under two names, and you have to write the condition that connects them yourself.
+
+**The solution — a window function.** It says "the total of my country" directly:
 
 ```sql
--- Windowed: every sale, plus the total of its country
 SELECT Country, City, SaleDate, Amount,
        SUM(Amount) OVER (PARTITION BY Country) AS CountryTotal -- NEW
 FROM Sale
 ORDER BY Country, SaleDate;
 ```
+
+One line replaces the whole subquery:
+
+| Part | Meaning |
+|---|---|
+| `SUM(Amount)` | add up the amounts |
+| `OVER` | but keep every row, and write the result next to it |
+| `(PARTITION BY Country)` | use only the rows with the same country as this one |
+
+`PARTITION BY Country` does the job of the condition `s2.Country = s.Country`.
 
 This is exactly the report management asked for. Side by side with the grouped query:
 

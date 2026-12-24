@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="558" viewBox="0 0 900 558" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Price list with places</title>
+  <desc id="svgDesc">Six products from the most expensive to the cheapest. Light Large, 40, is in place 1. Four products that cost 30 share place 2. Light Small, 10, is in place 6.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .t { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 22px; fill: #334155; }
+      .b { font-weight: 700; }
+      .h { font-size: 20px; font-weight: 700; fill: #475569; }
+      .title { font-size: 30px; font-weight: 750; fill: #172554; }
+      .l { font-size: 17px; font-weight: 650; }
+      .num { font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+  <rect width="900" height="558" fill="#ffffff"/>
+  <rect x="50" y="35" width="800" height="488" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" filter="url(#shadow)"/>
+  <text class="t title" x="90" y="98">Price List</text>
+  <text class="t h" x="155.0" y="150" text-anchor="middle">Place</text>
+  <text class="t h" x="248" y="150" text-anchor="start">Name</text>
+  <text class="t h" x="790" y="150" text-anchor="end">Price</text>
+  <rect x="90" y="166" width="130" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="198" text-anchor="middle" style="fill:#334155">1</text>
+  <rect x="228" y="166" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="198" text-anchor="start" style="fill:#334155">Light Large</text>
+  <rect x="626" y="166" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="198" text-anchor="end" style="fill:#334155">40</text>
+  <rect x="90" y="222" width="130" height="48" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="254" text-anchor="middle" style="fill:#b45309">2</text>
+  <rect x="228" y="222" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="254" text-anchor="start" style="fill:#334155">Helmet Black</text>
+  <rect x="626" y="222" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="254" text-anchor="end" style="fill:#334155">30</text>
+  <rect x="90" y="278" width="130" height="48" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="310" text-anchor="middle" style="fill:#b45309">2</text>
+  <rect x="228" y="278" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="310" text-anchor="start" style="fill:#334155">Helmet Blue</text>
+  <rect x="626" y="278" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="310" text-anchor="end" style="fill:#334155">30</text>
+  <rect x="90" y="334" width="130" height="48" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="366" text-anchor="middle" style="fill:#b45309">2</text>
+  <rect x="228" y="334" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="366" text-anchor="start" style="fill:#334155">Helmet Red</text>
+  <rect x="626" y="334" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="366" text-anchor="end" style="fill:#334155">30</text>
+  <rect x="90" y="390" width="130" height="48" rx="6" fill="#fef3c7" stroke="#fbbf24" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="422" text-anchor="middle" style="fill:#b45309">2</text>
+  <rect x="228" y="390" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="422" text-anchor="start" style="fill:#334155">Light Medium</text>
+  <rect x="626" y="390" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="422" text-anchor="end" style="fill:#334155">30</text>
+  <rect x="90" y="446" width="130" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t b num" x="155.0" y="478" text-anchor="middle" style="fill:#334155">6</text>
+  <rect x="228" y="446" width="390" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t" x="248" y="478" text-anchor="start" style="fill:#334155">Light Small</text>
+  <rect x="626" y="446" width="184" height="48" rx="6" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
+  <text class="t num" x="790" y="478" text-anchor="end" style="fill:#334155">10</text>
+</svg>

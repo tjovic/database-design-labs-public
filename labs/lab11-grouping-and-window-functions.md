@@ -816,7 +816,11 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 
 ## 7.1 The request: a ranked price list
 
-Management wants a price list that starts with the most expensive product and shows the **place** of every product. Products with the same price must share the same place.
+Management wants a price list that starts with the most expensive product and shows the **place** of every product:
+
+<img src="../images/lab11/ranked-price-list.svg" width="600" alt="The requested price list, with the columns Place, Name and Price. 1, Light Large, 40; 2, Helmet Black, 30; 2, Helmet Blue, 30; 2, Helmet Red, 30; 2, Light Medium, 30; 6, Light Small, 10">
+
+Four products cost the same, so they share second place. Five products are then ahead of the last one, so its place is `6`.
 
 That is a job for a ranking function: it gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and this section meets them one at a time.
 
@@ -826,37 +830,61 @@ That is a job for a ranking function: it gives every row a number in the order o
 
 ```sql
 SELECT
+    ROW_NUMBER() OVER (ORDER BY Price DESC) AS Place, -- NEW
     Name,
-    Price,
-    ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN -- NEW
+    Price
 FROM Product
-ORDER BY Price DESC;
+ORDER BY Place;
 ```
 
 Result:
 
-| Name | Price | RN |
-|---|---:|---:|
-| Light Large | 40 | 1 |
-| Light Medium | 30 | 2 |
-| Helmet Red | 30 | 3 |
-| Helmet Black | 30 | 4 |
-| Helmet Blue | 30 | 5 |
-| Light Small | 10 | 6 |
+| Place | Name | Price |
+|---:|---|---:|
+| 1 | Light Large | 40 |
+| **2** | Light Medium | 30 |
+| **3** | Helmet Red | 30 |
+| **4** | Helmet Black | 30 |
+| **5** | Helmet Blue | 30 |
+| 6 | Light Small | 10 |
 
 This is not what management asked for: four products cost `30`, but each of them has a different place. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
 
 > [!IMPORTANT]
 > The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order.
 
-**The solution — let tied rows share a place.** Two functions do that, and they differ in what comes after the tie:
+**The solution — let tied rows share a place.** That is what `RANK` does:
+
+```sql
+SELECT
+    RANK() OVER (ORDER BY Price DESC) AS Place, -- NEW
+    Name,
+    Price
+FROM Product
+ORDER BY Place, Name;
+```
+
+Result:
+
+| Place | Name | Price |
+|---:|---|---:|
+| 1 | Light Large | 40 |
+| **2** | Helmet Black | 30 |
+| **2** | Helmet Blue | 30 |
+| **2** | Helmet Red | 30 |
+| **2** | Light Medium | 30 |
+| 6 | Light Small | 10 |
+
+This is exactly the price list management asked for.
+
+**A variant — no gap after the tie.** Some lists should continue with `3` instead of `6`. `DENSE_RANK` does that. All three functions side by side:
 
 ```sql
 SELECT
     Name,
     Price,
     ROW_NUMBER() OVER (ORDER BY Price DESC) AS RN,
-    RANK()       OVER (ORDER BY Price DESC) AS RK, -- NEW
+    RANK()       OVER (ORDER BY Price DESC) AS RK,
     DENSE_RANK() OVER (ORDER BY Price DESC) AS DR  -- NEW
 FROM Product
 ORDER BY Price DESC;
@@ -879,8 +907,6 @@ Result:
 - `DENSE_RANK` continues with `3`: two distinct prices were ahead of it. The ranks have no gaps.
 
 Neither depends on the order of the tied rows, so both give the same result on every computer.
-
-Both meet the request. For places as in a competition, use `RANK`; if management does not want gaps in the numbers, use `DENSE_RANK`.
 
 ## 7.3 Restarting per partition
 

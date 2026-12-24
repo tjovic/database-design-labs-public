@@ -1023,7 +1023,60 @@ Every salesperson gets two products, as management asked. `NTILE` only counts ro
 
 If equal prices had to stay together, `NTILE` would be the wrong tool; `RANK` and `DENSE_RANK` give them the same number.
 
-## 7.6 When to use each
+## 7.6 Filtering by rank: only the best city
+
+Management likes the list from Section 7.4, but now wants a shorter one: **only the best city of each country.** These are the rows where the rank is `1`.
+
+**First try.** `HAVING` filters groups, so put the rank there:
+
+```sql
+SELECT
+    Country,
+    City,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY Country, City
+HAVING RANK() OVER (PARTITION BY Country
+                    ORDER BY SUM(Amount) DESC) = 1; -- error
+```
+
+```text
+Msg 4108: Windowed functions can only appear in the SELECT or ORDER BY clauses.
+```
+
+The reason is again the order in Section 6.3: `WHERE` and `HAVING` run before `SELECT`, when the rank does not exist yet.
+
+**The solution — a subquery in `FROM`.** The inner query is the one from Section 7.4. It calculates the rank, and the outer query sees `RankInCountry` as an ordinary column, so it can filter by it:
+
+```sql
+SELECT Country, City, Revenue
+FROM
+(
+    SELECT
+        Country,
+        City,
+        SUM(Amount) AS Revenue,
+        RANK() OVER (PARTITION BY Country
+                     ORDER BY SUM(Amount) DESC) AS RankInCountry
+    FROM Sale
+    GROUP BY Country, City
+) AS CityRank            -- a subquery in FROM must have a name
+WHERE RankInCountry = 1; -- NEW: filter by the rank
+```
+
+Result:
+
+| Country | City | Revenue |
+|---|---|---:|
+| Croatia | Split | 400 |
+| Germany | Berlin | 600 |
+
+This is how window functions are used most often in practice: number the rows inside, filter outside. With `<= 3` instead of `= 1`, the same query returns the three best cities of each country.
+
+> [!NOTE]
+> **What about ties?** If two cities shared first place, `RANK` would return both. `ROW_NUMBER` would return only one of them, chosen arbitrarily.
+
+## 7.7 When to use each
 
 In short:
 
@@ -1034,18 +1087,21 @@ DENSE_RANK()    ties share a rank; no gap                        (1, 2, 2, 3)
 NTILE(n)        n buckets of (nearly) equal size
 ```
 
-| Function | Use for |
-|---|---|
-| `ROW_NUMBER` | Pagination, de-duplication ("give me the first one") |
-| `RANK` | Classical leaderboards |
-| `DENSE_RANK` | Grouped-by-value listings ("top 5 distinct prices") |
-| `NTILE(n)` | Percentiles, deciles, cohort analysis |
+Where you meet them in practice:
 
-## 7.7 Check your understanding
+| Function | Typical use | Example |
+|---|---|---|
+| `ROW_NUMBER` | Showing a long list page by page | A web shop shows products 21 to 40 on page 2 |
+| | Keeping one row of each group | The latest order of every customer; one copy of a customer who was entered twice |
+| `RANK` | Results where equal values share a place | Sales competitions, sports results, exam rankings |
+| `DENSE_RANK` | The top `n` different values | All products with one of the three highest prices |
+| `NTILE(n)` | Equal parts of an ordered list | The top quarter of customers by revenue; work divided among employees |
+
+## 7.8 Check your understanding
 
 1. What does `RANK` do differently from `ROW_NUMBER`?
 2. What does `DENSE_RANK` do differently from `RANK`?
-3. You want the top 3 rows per partition, and you don't want ties to give you more or fewer than 3. Which function do you use?
+3. You want the top 3 rows per partition, and you don't want ties to give you more than 3. Which function do you use?
 4. In Section 7.4, why can the `ORDER BY` inside `OVER` use `SUM(Amount)`?
 5. `NTILE(3)` splits six products into three buckets of two. What happens with seven rows?
 
@@ -1054,7 +1110,7 @@ NTILE(n)        n buckets of (nearly) equal size
 
 1. `ROW_NUMBER` gives every row a unique number, breaking ties arbitrarily. `RANK` gives tied rows the same number and then skips the following numbers (`1, 2, 2, 4`).
 2. `DENSE_RANK` also shares a rank across ties, but does not skip — the next distinct value gets the next integer (`1, 2, 2, 3`).
-3. `ROW_NUMBER`, filtered to `<= 3` in an outer query — it guarantees exactly 3 rows per partition regardless of ties. `RANK` could return more or fewer than 3 if there's a tie at the boundary.
+3. `ROW_NUMBER`, filtered to `<= 3` in an outer query (Section 7.6). It returns exactly 3 rows from every partition that has at least 3, regardless of ties. `RANK` can return more: if two rows share third place, it returns both.
 4. The query has a `GROUP BY`, which runs before the window function. When the window function runs, each row is a group, so it can be ordered by that group's aggregate.
 5. Seven rows cannot be split evenly, so the buckets differ by one row: `3`, `2`, `2`. The larger buckets come first.
 
@@ -1620,7 +1676,7 @@ DROP DATABASE Lab11;
 | Using `LAST_VALUE` without an explicit frame | Default frame ends at the current row — you get the row itself, not the true last value | Always add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
 | Forgetting `ORDER BY` on a ranking or analytical function | The function has nothing to rank or reach relative to — syntax error or meaningless result | Treat `ORDER BY` as mandatory for ranking and analytical functions |
 | Mixing a `GROUP BY` into a window-function query without meaning to | The window function sees aggregated rows, not the originals | Drop the `GROUP BY` unless you want to rank or compare the groups themselves (Section 7.4) |
-| Expecting `RANK` to give exactly `N` rows per partition when filtering top-`N` | Ties can produce more or fewer than `N` | Use `ROW_NUMBER` when you need exactly `N`, `RANK`/`DENSE_RANK` when ties should matter |
+| Expecting `RANK` to give exactly `N` rows per partition when filtering top-`N` | Ties can produce more than `N` | Use `ROW_NUMBER` when you need exactly `N`, `RANK`/`DENSE_RANK` when ties should matter |
 | Assuming `RANGE` and `ROWS` always behave the same | They agree only when there are no ties on the `ORDER BY` column | Default to `ROWS` unless you have a specific reason for value-based framing |
 
 ## 11.3 Final questions

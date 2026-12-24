@@ -1478,9 +1478,11 @@ Different pairs answer different requests. For every sale, management could ask:
 | from this sale on? | `ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING` |
 | in all the sales? | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
 
-The picture shows all five for the same current row, the sale on 2025-01-12, with `ORDER BY SaleDate` and no `PARTITION BY`:
+The picture shows all five for the same current row, the sale on 2025-01-12. Above each bar is the **start** of the frame, and below it is the **end**:
 
-![Seven sales ordered by date; the current row is the fourth one, 2025-01-12, with the amount 200. So far: rows 1 to 4, sum 800. The last three: rows 2 to 4, sum 700. Before this sale: rows 1 to 3, sum 600. From this sale on: rows 4 to 7, sum 900. All sales: rows 1 to 7, sum 1500](../images/lab11/window-frames.svg)
+![Seven sales ordered by date, with SUM(Amount) OVER (ORDER BY SaleDate ROWS BETWEEN start AND end); the current row is the fourth one, 2025-01-12, with the amount 200. A bar shows the rows of each frame. So far, from UNBOUNDED PRECEDING to CURRENT ROW: rows 1 to 4, sum 800. The last three, from 2 PRECEDING to CURRENT ROW: rows 2 to 4, sum 700. Before this sale, from UNBOUNDED PRECEDING to 1 PRECEDING: rows 1 to 3, sum 600. From this sale on, from CURRENT ROW to UNBOUNDED FOLLOWING: rows 4 to 7, sum 900. All sales, from UNBOUNDED PRECEDING to UNBOUNDED FOLLOWING: rows 1 to 7, sum 1500](../images/lab11/window-frames.svg)
+
+There is no `PARTITION BY`, so all seven sales are one group.
 
 All five frames use `ROWS`. A frame can also use `RANGE`, like the default frame in Section 9.1, but in SQL Server not with a number of rows: `2 PRECEDING` and `2 FOLLOWING` work only with `ROWS`. The next section shows another difference between them.
 

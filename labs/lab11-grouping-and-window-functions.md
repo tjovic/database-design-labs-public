@@ -1172,7 +1172,16 @@ The other aggregate functions, `AVG`, `COUNT`, `MIN` and `MAX`, work with `OVER`
 
 ## 8.3 The solution: a running total per year
 
-One piece of `OVER` is missing: `ORDER BY SaleDate`, so that the sales of a year come one after another.
+The request says "up to and including that sale". "Up to" makes sense only when the rows have an order: without it, no sale comes before or after another one. In Section 8.2, `OVER` had no order, so `SUM` could only add up the whole year.
+
+`ORDER BY` inside `OVER` gives the rows an order, and it also changes **which rows `SUM` adds up**:
+
+| In `OVER` | `SUM` adds up, for every row |
+|---|---|
+| without `ORDER BY` | all the rows of its group |
+| with `ORDER BY` | the rows of its group from the first one **to the current one** |
+
+The second line is exactly what management wants.
 
 **Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down the numbers for the three question marks. Then run the query and compare.
 
@@ -1184,7 +1193,7 @@ SELECT
     SUM(Amount) OVER
     (
         PARTITION BY YEAR(SaleDate)
-        ORDER BY SaleDate -- NEW: one sale after another
+        ORDER BY SaleDate -- NEW: only the sales up to this one
     ) AS RunningTotalThisYear
 FROM Sale
 ORDER BY SaleDate;
@@ -1204,16 +1213,18 @@ Result:
 | 2025-05-18 | Split | 100 | 700 |
 | 2025-09-30 | Munich | 200 | 900 |
 
-The running total climbs as the rows go by in date order. The last sale of 2024 shows `600` — the 2024 revenue from Section 4.3. On 2025-01-12 the total starts again from the first sale, because the partition is `YEAR(SaleDate)`, and a new year is a new partition. This is exactly the list management asked for: every row shows what the year has earned so far.
+Look at how the numbers for 2025 are made. Every row adds up one sale more than the row before it:
 
-With `ORDER BY` inside `OVER`, the same aggregate has a second shape:
+| SaleDate | `SUM` adds up | RunningTotalThisYear |
+|---|---|---:|
+| 2025-01-12 | 200 | 200 |
+| 2025-04-05 | 200 + 400 | 600 |
+| 2025-05-18 | 200 + 400 + 100 | 700 |
+| 2025-09-30 | 200 + 400 + 100 + 200 | 900 |
 
-```
-SUM(col) OVER (PARTITION BY x)              -- the same value on every row of the partition
-SUM(col) OVER (PARTITION BY x ORDER BY y)   -- a running total, restarting in every partition
-```
+The last sale of every year has the total of the whole year, `600` and `900`, the same numbers as in Section 8.2. On 2025-01-12 the total starts again, because a new year is a new group. This is exactly the list management asked for.
 
-Without a window function, the same running total needs a correlated subquery whose two conditions do by hand what `PARTITION BY` and `ORDER BY` say directly:
+Without a window function, the same running total needs a correlated subquery. Its two conditions write out by hand what `PARTITION BY` and `ORDER BY` do:
 
 ```sql
 SELECT
@@ -1223,7 +1234,7 @@ SELECT
     (SELECT SUM(s2.Amount)
      FROM Sale s2
      WHERE YEAR(s2.SaleDate) = YEAR(s.SaleDate) -- the partition
-       AND s2.SaleDate <= s.SaleDate            -- "up to this row"
+       AND s2.SaleDate <= s.SaleDate            -- from the first sale to the current one
     ) AS RunningTotalThisYear
 FROM Sale s
 ORDER BY s.SaleDate;
@@ -1231,7 +1242,7 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-The subquery says "up to this row" itself. The window function does not: it says "by year" and "in date order", but nowhere "up to this sale". So why does the sum grow? The next section answers that.
+One thing is still open. The subquery says "up to the current sale" in its second condition. The window function does it too, but nothing in the query says so. Section 9 shows where that rule is hidden and how to change it.
 
 ## 8.4 Check your understanding
 
@@ -1252,9 +1263,9 @@ The subquery says "up to this row" itself. The window function does not: it says
 
 # Section 9 – Frames
 
-## 9.1 Why the total grows
+## 9.1 The hidden rule: the default frame
 
-The query in Section 8.3 says "by year" and "in date order", but nowhere "up to this sale". That comes from the third piece of `OVER`, the **frame**: the part of the group that the current row uses. If you write `ORDER BY` without a frame, SQL Server uses this one:
+In Section 8.3, `SUM` added up the rows "from the first one to the current one", although the query does not say so. That rule comes from the third piece of `OVER`, the **frame**: the part of the group that the current row uses. If you write `ORDER BY` without a frame, SQL Server uses this one:
 
 ```
 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
@@ -1266,14 +1277,7 @@ A frame has a start and an end. `UNBOUNDED PRECEDING` starts at the first row of
 
 The picture shows the sale on 2025-05-18. Its frame holds the first three sales of 2025, so its running total is `700`, the number in the result of Section 8.3. The sale on 2025-09-30 comes later, so it is not in the frame.
 
-Every row is the current row once, and each has its own frame. For the sales of 2025:
-
-| Current row | Amounts in its frame | RunningTotalThisYear |
-|---|---|---:|
-| 2025-01-12 | 200 | 200 |
-| 2025-04-05 | 200 + 400 | 600 |
-| 2025-05-18 | 200 + 400 + 100 | 700 |
-| 2025-09-30 | 200 + 400 + 100 + 200 | 900 |
+Every row is the current row once, and each has its own frame. The frames of all four sales of 2025 are in Section 8.3, in the column "`SUM` adds up".
 
 Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `900` on every sale of 2025.
 

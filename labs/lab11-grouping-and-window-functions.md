@@ -825,15 +825,15 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 
 # Section 7 – Ranking Functions
 
-## 7.1 Numbering rows in order
+## 7.1 The request: a ranked price list
 
-The next request: **which city earns the most in each country?** To answer it, the query has to rank the cities, and Section 7.4 does that. First, meet the ranking functions on the products, because the products have something the cities do not: ties.
+Management wants a price list that starts with the most expensive product and shows the **place** of every product. Products with the same price must share the same place.
 
-A ranking function gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and they differ in one thing: what they do when two rows tie on the `ORDER BY` value. The six products have such a tie — four of them cost `30` — so the section introduces the functions one question at a time.
+That is a job for a ranking function: it gives every row a number in the order of the `ORDER BY` inside `OVER`. There are four of them, and this section meets them one at a time.
 
 ## 7.2 Demo: from ROW_NUMBER to RANK and DENSE_RANK
 
-**Step 1 — number the rows.** `ROW_NUMBER` numbers the products from the most expensive down:
+**First try — number the rows.** `ROW_NUMBER` numbers the products from the most expensive down:
 
 ```sql
 SELECT
@@ -855,9 +855,9 @@ Result:
 | Helmet Blue | 30 | 5 |
 | Light Small | 10 | 6 |
 
-Every row gets a different number, even the four products that cost the same. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
+This is not what management asked for: four products cost `30`, but each of them has a different place. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
 
-**Step 2 — what should a tie get?** There are two reasonable answers, and SQL Server has a function for each:
+**The solution — let tied rows share a place.** Two functions do that, and they differ in what comes after the tie:
 
 ```sql
 SELECT
@@ -888,40 +888,11 @@ Result:
 
 Neither depends on the order of the tied rows, so both give the same result on every computer.
 
-**Step 3 — split the rows into buckets.** `NTILE(n)` answers a different question: it divides the ordered rows into `n` groups of (nearly) equal size — quartiles, deciles, "the most expensive third".
-
-```sql
-SELECT
-    Name,
-    Price,
-    NTILE(3) OVER (ORDER BY Price DESC) AS Third -- NEW
-FROM Product
-ORDER BY Price DESC;
-```
-
-Result:
-
-| Name | Price | Third |
-|---|---:|---:|
-| Light Large | 40 | 1 |
-| Light Medium | 30 | 1 |
-| Helmet Red | 30 | 2 |
-| Helmet Black | 30 | 2 |
-| Helmet Blue | 30 | 3 |
-| Light Small | 10 | 3 |
-
-Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the products that cost `30` lands in bucket 1, 2 or 3 can differ on your computer.
-
-In short:
-
-```
-ROW_NUMBER()    unique number per row; ties broken arbitrarily   (1, 2, 3, 4)
-RANK()          ties share a rank; then a gap                    (1, 2, 2, 4)
-DENSE_RANK()    ties share a rank; no gap                        (1, 2, 2, 3)
-NTILE(n)        n buckets of (nearly) equal size
-```
+Both meet the request. For places as in a competition, use `RANK`; if management does not want gaps in the numbers, use `DENSE_RANK`.
 
 ## 7.3 Restarting per partition
+
+Management likes the list and wants the same one for every category separately:
 
 ```sql
 SELECT
@@ -945,11 +916,11 @@ Result:
 | Light Medium | Lights | 30 | 2 |
 | Light Small | Lights | 10 | 3 |
 
-Adding `PARTITION BY Category` makes the ranking restart at `1` for every category — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern applies to `ROW_NUMBER`, `DENSE_RANK`, and `NTILE`.
+Adding `PARTITION BY Category` makes the ranking restart at `1` for every category — "the most expensive helmet", "the most expensive light", all in one query. The three helmets cost the same, so all three share rank `1`. The same pattern works with every ranking function.
 
 ## 7.4 Ranking the result of a GROUP BY
 
-Back to the request from Section 7.1: which city earns the most in each country? The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
+A new request, this time about the sales: **which city earns the most in each country?** The query needs one row per city, so it uses `GROUP BY`, and then ranks those city rows within each country:
 
 ```sql
 SELECT
@@ -978,7 +949,42 @@ This works because of the order in Section 6.3: `GROUP BY` runs first and produc
 
 Here the window function seeing the grouped rows is exactly what we want: we rank the groups themselves. The rule is the same as always — a window function sees the rows that exist when `SELECT` runs.
 
-## 7.5 When to use each
+## 7.5 NTILE: splitting the rows into groups
+
+One more request about the price list: **split the products into three price groups of equal size**, from the most expensive to the cheapest. `NTILE(n)` does exactly that: it divides the ordered rows into `n` groups, called *buckets*, of (nearly) equal size.
+
+```sql
+SELECT
+    Name,
+    Price,
+    NTILE(3) OVER (ORDER BY Price DESC) AS Third -- NEW
+FROM Product
+ORDER BY Price DESC;
+```
+
+Result:
+
+| Name | Price | Third |
+|---|---:|---:|
+| Light Large | 40 | 1 |
+| Light Medium | 30 | 1 |
+| Helmet Red | 30 | 2 |
+| Helmet Black | 30 | 2 |
+| Helmet Blue | 30 | 3 |
+| Light Small | 10 | 3 |
+
+Six rows, three buckets of two. Like `ROW_NUMBER`, `NTILE` splits tied rows between buckets arbitrarily: which of the products that cost `30` lands in bucket 1, 2 or 3 can differ on your computer.
+
+## 7.6 When to use each
+
+In short:
+
+```
+ROW_NUMBER()    unique number per row; ties broken arbitrarily   (1, 2, 3, 4)
+RANK()          ties share a rank; then a gap                    (1, 2, 2, 4)
+DENSE_RANK()    ties share a rank; no gap                        (1, 2, 2, 3)
+NTILE(n)        n buckets of (nearly) equal size
+```
 
 | Function | Use for |
 |---|---|
@@ -987,7 +993,7 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 | `DENSE_RANK` | Grouped-by-value listings ("top 5 distinct prices") |
 | `NTILE(n)` | Percentiles, deciles, cohort analysis |
 
-## 7.6 Check your understanding
+## 7.7 Check your understanding
 
 1. What does `RANK` do differently from `ROW_NUMBER`?
 2. What does `DENSE_RANK` do differently from `RANK`?
@@ -1012,11 +1018,13 @@ Here the window function seeing the grouped rows is exactly what we want: we ran
 
 ## 8.1 Aggregates with OVER
 
-The next request: **how does revenue grow through the year, sale by sale?** That is a running total, and Section 8.3 builds it. It takes one small step from what you already have.
+The next request: **how does revenue grow through the year, sale by sale?** The number next to every sale should show what the year has earned so far — a *running total*.
 
 The aggregate functions you already know — `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` — become window functions with `OVER`. Without `ORDER BY` inside `OVER`, the aggregate is computed across the whole partition, and every row of the partition sees the same value: the country total in Section 6.1 is one example.
 
-## 8.2 Demo: a grand total on every row
+## 8.2 First try: a total on every row
+
+Start with the shortest window, an empty `OVER ()`:
 
 ```sql
 SELECT
@@ -1040,11 +1048,13 @@ Result:
 | 2025-05-18 | Split | 100 | 1500 |
 | 2025-09-30 | Munich | 200 | 1500 |
 
-An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row.
+An empty `OVER ()` means no partition and no order — the window is the entire result set, so the same total appears on every row. The total is next to every sale, but it does not grow: every row sees **all** the sales, also the ones that come after it. For the request, a row should see only the sales up to its own date.
 
-## 8.3 Demo: running total per year
+## 8.3 The solution: a running total per year
 
-**Predict first.** The query below adds `ORDER BY SaleDate` inside `OVER`. Before you run it, decide: which rows will each row's sum include? Write down your guess for the first three rows, then run the query and compare.
+Two pieces of `OVER` are missing: `ORDER BY SaleDate`, so that the sales come one after another, and `PARTITION BY YEAR(SaleDate)`, so that every year starts from zero.
+
+**Predict first.** Before you run the query below, decide: which rows will each row's sum include? Write down your guess for the first three rows, then run the query and compare.
 
 ```sql
 SELECT
@@ -1053,8 +1063,8 @@ SELECT
     Amount,
     SUM(Amount) OVER
     (
-        PARTITION BY YEAR(SaleDate)
-        ORDER BY SaleDate
+        PARTITION BY YEAR(SaleDate) -- NEW: every year on its own
+        ORDER BY SaleDate           -- NEW: one sale after another
     ) AS RunningTotalThisYear
 FROM Sale
 ORDER BY SaleDate;

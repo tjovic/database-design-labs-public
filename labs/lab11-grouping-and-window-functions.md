@@ -12,7 +12,7 @@ This lab answers two kinds of questions:
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
 
-Both tools are part of the SQL standard, so the same ideas work in Oracle, PostgreSQL and MySQL as well. `ROLLUP`, `CUBE` and `GROUPING SETS` were added in SQL:1999, and SQL Server has supported this syntax since version 2008. Window functions were first added to SQL:1999, as an OLAP amendment, and became part of the main standard in SQL:2003. SQL Server has had ranking functions and `OVER (PARTITION BY ...)` since version 2005; frames, `LAG`/`LEAD` and `FIRST_VALUE`/`LAST_VALUE` came with SQL Server 2012. That is why older solutions you find online often build running totals and "previous row" comparisons with self-joins and subqueries: these tools did not exist yet.
+Both tools are part of the SQL standard, so the ideas carry over to other database systems, such as Oracle and PostgreSQL. The support and the syntax depend on the system and its version, though: MySQL, for example, has `ROLLUP` and window functions, but supports `GROUPING SETS` only in its HeatWave cloud service. `ROLLUP`, `CUBE` and `GROUPING SETS` were added in SQL:1999, and SQL Server has supported this syntax since version 2008. Window functions were first added to SQL:1999, as an OLAP amendment, and became part of the main standard in SQL:2003. SQL Server has had ranking functions and `OVER (PARTITION BY ...)` since version 2005; frames, `LAG`/`LEAD` and `FIRST_VALUE`/`LAST_VALUE` came with SQL Server 2012. That is why older solutions you find online often build running totals and "previous row" comparisons with self-joins and subqueries: these tools did not exist yet.
 
 ---
 
@@ -25,7 +25,7 @@ After completing this lab, you should be able to:
 - use `CUBE` to produce every combination of subtotals, and explain why it grows as `2^n`;
 - use `GROUPING SETS` to choose exactly which grouping levels appear, including levels neither `ROLLUP` nor `CUBE` can produce alone;
 - rewrite any `ROLLUP` or `CUBE` as an equivalent `GROUPING SETS` list;
-- explain the difference between a bare aggregate and `GROUP BY ()`, and why they only disagree on an empty input;
+- explain what `GROUP BY ()` means, and how it differs from a bare aggregate in SQL Server when the input is empty;
 - describe the three parts of a window function's `OVER` clause, and which are mandatory for which function family;
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
@@ -360,7 +360,7 @@ Result:
 This is exactly the report management asked for in Section 1.1, from one short query.
 
 > [!NOTE]
-> **Where can `GROUPING()` be used?** In `SELECT`, `HAVING` and `ORDER BY`, but not in `WHERE`: `WHERE` runs before `GROUP BY`, when the totals do not exist yet.
+> **Where can `GROUPING()` be used?** In `SELECT`, `HAVING` and `ORDER BY`, but not in `WHERE`: `WHERE` runs before `GROUP BY`, when the totals do not exist yet. For example, with `HAVING GROUPING(City) = 1` after the `GROUP BY`, this query returns only the total rows.
 
 The condition `City IS NULL` would give the same labels here, but only because no sale has an empty city. Section 3.5 (optional) shows what happens when one does.
 
@@ -652,7 +652,7 @@ Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the
 
 ## 5.3 A closer look at ()
 
-The level `()` groups by nothing: the whole table is one group. It can also stand alone, as `GROUP BY ()`:
+The level `()` is called the *empty grouping set*. It has no columns, so it divides the table by nothing: all the rows are one group. It can also stand alone, as `GROUP BY ()`:
 
 ```sql
 -- The bare aggregate
@@ -662,12 +662,15 @@ SELECT SUM(Amount) AS GrandTotal FROM Sale;
 SELECT SUM(Amount) AS GrandTotal FROM Sale GROUP BY ();
 ```
 
-Both return `1500`. They differ only on an empty input:
+Both return `1500`. In SQL Server, they differ only when the input has no rows:
 
-| Form | Over 0 rows |
+| Form | SQL Server, over 0 rows |
 |---|---|
 | Bare aggregate | 1 result row, value `NULL` |
 | `GROUP BY ()` | 0 result rows |
+
+> [!NOTE]
+> The missing row does not follow from the meaning of `()`; it is how SQL Server treats an empty input. PostgreSQL, for example, returns one row in both cases. The same goes for reports: in SQL Server, `ROLLUP`, `CUBE` and `GROUPING SETS` over no rows return no grand total row either.
 
 ## 5.4 Check your understanding
 
@@ -686,7 +689,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
 3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.2).
 4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.3).
-5. No rows. `WHERE 1 = 0` leaves an empty input, and `GROUP BY ()` returns one row per group — there are no rows, so there is no group. Without `GROUP BY ()`, the same query returns one row with `NULL`.
+5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.3). Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
 
@@ -1099,6 +1102,30 @@ Where you meet them in practice:
 | `RANK` | Results where equal values share a place | Sales competitions, sports results, exam rankings |
 | `DENSE_RANK` | The top `n` different values | All products with one of the three highest prices |
 | `NTILE(n)` | Equal parts of an ordered list | The top quarter of customers by revenue; work divided among employees |
+
+**Pages need a unique order.** A web shop runs the query again for every page. In Section 7.2, the four products that cost `30` could get their numbers in any order, and the order can be different every time. A product could then appear on two pages, and another one on none. Add a column that has no ties, such as the primary key:
+
+```sql
+SELECT
+    Name,
+    Price,
+    ROW_NUMBER() OVER (ORDER BY Price DESC, IDProduct) AS RN -- NEW: IDProduct breaks the ties
+FROM Product
+ORDER BY RN;
+```
+
+Result:
+
+| Name | Price | RN |
+|---|---:|---:|
+| Light Large | 40 | 1 |
+| Helmet Red | 30 | 2 |
+| Helmet Black | 30 | 3 |
+| Helmet Blue | 30 | 4 |
+| Light Medium | 30 | 5 |
+| Light Small | 10 | 6 |
+
+As long as the data does not change, every product gets the same number each time, on every computer. Do not add the column to `RANK` or `DENSE_RANK`: without ties, products with the same price would no longer share a place.
 
 ## 7.8 Check your understanding
 
@@ -1745,7 +1772,7 @@ DROP DATABASE Lab11;
 - **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
-- **`GROUP BY ()` is the grand-total idiom.** Identical to a bare aggregate except on an empty table.
+- **`GROUP BY ()` gives the grand total.** In SQL Server it differs from a bare aggregate only on an empty input: no row instead of one row with `NULL`.
 - **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood. Before writing a query, ask: every source row, or one row per group?
 - **The shape is always `func(...) OVER (PARTITION BY ... ORDER BY ... frame)`.** Three optional pieces, each with a specific job.
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).

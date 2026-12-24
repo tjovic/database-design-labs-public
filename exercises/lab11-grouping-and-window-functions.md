@@ -449,12 +449,12 @@ For each request, write down the grouping levels it needs, for example `(Country
 
 ## Exercise 9 — Row number by (LastName, FirstName) [BEGINNER]
 
-List all customers ordered by `LastName` then `FirstName`. Add a row number based on the same ordering.
+List all customers ordered by `LastName` then `FirstName`. Add a row number based on the same ordering. Some customers have the same name, so make sure that each of them gets the same number every time.
 
 <details>
 <summary>Hint</summary>
 
-`ROW_NUMBER() OVER (ORDER BY ...)` numbers the rows in the order given inside `OVER`.
+`ROW_NUMBER() OVER (ORDER BY ...)` numbers the rows in the order given inside `OVER`. Add `IDCustomer` as the last column, so that the order has no ties (Lab 11, Section 7.7).
 
 </details>
 
@@ -464,12 +464,12 @@ List all customers ordered by `LastName` then `FirstName`. Add a row number base
 ```sql
 SELECT
     c.IDCustomer, c.LastName, c.FirstName,
-    ROW_NUMBER() OVER (ORDER BY c.LastName, c.FirstName) AS RN
+    ROW_NUMBER() OVER (ORDER BY c.LastName, c.FirstName, c.IDCustomer) AS RN
 FROM Customer c
-ORDER BY c.LastName, c.FirstName;
+ORDER BY c.LastName, c.FirstName, c.IDCustomer;
 ```
 
-Expected result: one row for each of the `19,972` customers. The first is Syed Abbas; customers with the same name, such as the three Kim Abercrombies, still get different numbers.
+Expected result: one row for each of the `19,972` customers. The first is Syed Abbas; customers with the same name, such as the three Kim Abercrombies, still get different numbers. Because of `IDCustomer`, the numbers are the same every time.
 
 </details>
 
@@ -493,10 +493,10 @@ Add `PARTITION BY` to restart the numbering for every city.
 SELECT
     ci.Name AS City, c.LastName, c.FirstName,
     ROW_NUMBER() OVER (PARTITION BY ci.Name
-                       ORDER BY c.LastName, c.FirstName) AS RankInCity
+                       ORDER BY c.LastName, c.FirstName, c.IDCustomer) AS RankInCity
 FROM Customer c
 JOIN City ci ON ci.IDCity = c.CityID
-ORDER BY ci.Name, c.LastName, c.FirstName;
+ORDER BY ci.Name, c.LastName, c.FirstName, c.IDCustomer;
 ```
 
 `PARTITION BY` is the entire trick — everything else is identical to Exercise 9.
@@ -752,7 +752,7 @@ Products with a price greater than zero, cheapest first. Show how much more expe
 <details>
 <summary>Hint</summary>
 
-`LAG(column, 1) OVER (ORDER BY ...)` returns the value from the previous row in that order.
+`LAG(column, 1) OVER (ORDER BY ...)` returns the value from the previous row in that order. Many products have the same price, so add `IDProduct` to the `ORDER BY`: then "the previous product" is always the same one.
 
 </details>
 
@@ -762,11 +762,12 @@ Products with a price greater than zero, cheapest first. Show how much more expe
 ```sql
 SELECT
     p.Name, p.PriceWithoutVAT,
-    p.PriceWithoutVAT - LAG(p.PriceWithoutVAT, 1) OVER (ORDER BY p.PriceWithoutVAT)
+    p.PriceWithoutVAT
+      - LAG(p.PriceWithoutVAT, 1) OVER (ORDER BY p.PriceWithoutVAT, p.IDProduct)
       AS DeltaFromPrev
 FROM Product p
 WHERE p.PriceWithoutVAT > 0
-ORDER BY p.PriceWithoutVAT;
+ORDER BY p.PriceWithoutVAT, p.IDProduct;
 ```
 
 Expected result: `304` products. The first row, Patch Kit/8 Patches (`2.29`), has `NULL` in `DeltaFromPrev`: there is no previous product. Products with the same price as the one before show `0.00`.

@@ -763,7 +763,7 @@ This is exactly the report management asked for. Side by side with the grouped q
 Same aggregate, same division by country. `GROUP BY` loses the individual rows. The window function keeps every row **and** adds the aggregate as an extra column. Everything in Part B is a variation on that one pattern.
 
 > [!NOTE]
-> **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 10). That is where the term *sliding window* comes from.
+> **Why "window"?** The *window* is the set of rows the function looks at for the current row, as if it looked at the table through a window. `OVER` says which window the function is computed over, and the window can move along with the current row (the *frame*, Section 8.4). That is where the term *sliding window* comes from.
 
 > [!IMPORTANT]
 > Before you write the query, ask: **do I keep every source row, or do I want one row per group?**
@@ -782,25 +782,12 @@ OVER
 )
 ```
 
-A function, the keyword `OVER`, and up to three optional pieces inside the parentheses: `PARTITION BY` slices the rows into independent groups (*partitions*); `ORDER BY` orders the rows within each group; a frame decides which rows of the ordered group are used for the current row.
+A function, the keyword `OVER`, and up to three optional pieces inside the parentheses. Section 6.1 needed only the first one: `PARTITION BY Country` divides the rows into independent groups, called *partitions*, and every sale gets the sum of its own group.
 
-![The three pieces of OVER on seven sales: PARTITION BY Country splits them into Croatia and Germany; ORDER BY SaleDate orders the rows inside each group; the frame is the part of the group that the current row uses. For the third sale in Croatia, 2025-01-12, the frame holds rows 1 to 3 and the sum is 100 + 300 + 200 = 600; the fourth row is not in the frame](../images/lab11/window-anatomy.svg)
+The other two pieces come when a request needs them:
 
-The frame is the part of the group that the current row uses. `UNBOUNDED PRECEDING` means "from the first row of the group", so for the third row the frame holds rows 1 to 3. For the next row, the frame would hold all four. Section 10 shows other frames.
-
-Which pieces you need depends on the function:
-
-| Functions | `PARTITION BY` | `ORDER BY` in `OVER` | Frame |
-|---|:---:|:---:|:---:|
-| Ranking: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | optional | **mandatory** | not allowed |
-| Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
-| `LAG`, `LEAD` | optional | **mandatory** | not allowed |
-| `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
-
-A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` means "across the whole partition, same value on every row"; Section 8 shows what `ORDER BY` changes.
-
-> [!IMPORTANT]
-> The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order.
+- `ORDER BY` puts the rows of each group in order — Section 7, to rank them;
+- the frame limits which rows of the ordered group are used — Section 8, to add up the sales "so far".
 
 ## 6.3 Where it runs in the query
 
@@ -810,15 +797,15 @@ If a query has a `GROUP BY`, the window function sees the **aggregated** rows, n
 
 ## 6.4 Check your understanding
 
-1. What are the three optional pieces of an `OVER` clause?
-2. Which piece is mandatory for a ranking function?
+1. What does `PARTITION BY Country` do in `SUM(Amount) OVER (PARTITION BY Country)`?
+2. `Sale` has 7 rows in 2 countries. How many rows does a query with `GROUP BY Country` return, and how many with `OVER (PARTITION BY Country)`?
 3. If a query has a `GROUP BY`, what rows does a window function in that query's `SELECT` see?
 
 <details>
 <summary>Show answers</summary>
 
-1. `PARTITION BY` (slice into groups), `ORDER BY` (order within each group), and a frame (the part of the ordered group that the current row uses).
-2. `ORDER BY`. `PARTITION BY` is optional.
+1. It divides the rows into groups, one per country. The sum is computed inside the group of the current row.
+2. `GROUP BY` returns 2 rows, one per country. The window function returns all 7 and adds the total of the country to each.
 3. The aggregated rows produced by `GROUP BY`, not the original rows. That is useful for ranking the groups themselves, but not when you need the individual rows.
 
 </details>
@@ -835,7 +822,7 @@ That is a job for a ranking function: it gives every row a number in the order o
 
 ## 7.2 Demo: from ROW_NUMBER to RANK and DENSE_RANK
 
-**First try — number the rows.** `ROW_NUMBER` numbers the products from the most expensive down:
+**First try — number the rows.** `ROW_NUMBER` numbers the products from the most expensive down. It needs the second piece of `OVER`, `ORDER BY`:
 
 ```sql
 SELECT
@@ -858,6 +845,9 @@ Result:
 | Light Small | 10 | 6 |
 
 This is not what management asked for: four products cost `30`, but each of them has a different place. Is the red helmet really "third" and the blue one "fifth"? No — the order of tied rows is not defined, so `ROW_NUMBER` breaks the tie arbitrarily, and on your computer the four products can get the numbers 2 to 5 in a different order.
+
+> [!IMPORTANT]
+> The `ORDER BY` inside `OVER` decides only how the function sees the rows. It does not sort the result. For a stable order of the output, the query needs its own `ORDER BY` at the end; without it, the rows can come back in any order.
 
 **The solution — let tied rows share a place.** Two functions do that, and they differ in what comes after the tie:
 
@@ -1113,15 +1103,32 @@ ORDER BY s.SaleDate;
 
 It returns the same 7 rows. This is the kind of query the introduction mentions: before window functions, running totals were written like this.
 
-## 8.4 Why ORDER BY inside OVER produces a running total
+## 8.4 Why the total grows: the frame
 
-The default frame when `ORDER BY` is present is:
+The query in Section 8.3 says "by year" and "in date order", but nowhere "up to this sale". That comes from the third piece of `OVER`, the **frame**: the part of the group that the current row uses. If you write `ORDER BY` without a frame, SQL Server uses this one:
 
 ```
 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
 ```
 
-— "aggregate every row from the start of the partition up to and including this one." That is the running-total definition. Section 10 covers frames directly, including what `RANGE` does when rows tie on the `ORDER BY` value; for now, this explains why "aggregate + `ORDER BY`" behaves the way it does.
+A frame has a start and an end. `UNBOUNDED PRECEDING` starts at the first row of the group, and `CURRENT ROW` ends at the row for which the sum is computed.
+
+![The three pieces of OVER in the query from Section 8.3. PARTITION BY YEAR(SaleDate) splits the seven sales into 2024 and 2025. ORDER BY SaleDate orders the sales inside each year. The frame, for the sale on 2025-05-18: it starts at the first sale of 2025 (UNBOUNDED PRECEDING) and ends at the third (CURRENT ROW), so the sum is 200 + 400 + 100 = 700; the fourth sale is not in the frame](../images/lab11/window-anatomy.svg)
+
+The picture shows the sale on 2025-05-18. Its frame holds the first three sales of 2025, so its running total is `700`, the number in the result of Section 8.3. The sale on 2025-09-30 comes later, so it is not in the frame.
+
+Every row is the current row once, and each has its own frame. For the sales of 2025:
+
+| Current row | Amounts in its frame | RunningTotalThisYear |
+|---|---|---:|
+| 2025-01-12 | 200 | 200 |
+| 2025-04-05 | 200 + 400 | 600 |
+| 2025-05-18 | 200 + 400 + 100 | 700 |
+| 2025-09-30 | 200 + 400 + 100 + 200 | 900 |
+
+Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `1500` on every row.
+
+Section 10 shows how to write a frame yourself, and what `RANGE` does when rows tie on the `ORDER BY` value.
 
 ## 8.5 Check your understanding
 
@@ -1319,7 +1326,7 @@ Now the window covers the whole partition, and every row shows the most expensiv
 
 The last request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. That is the job of the frame, and Section 10.3 uses it to answer the request.
 
-A frame is the part of the ordered partition that the current row uses (Section 6.2). Aggregate functions and `FIRST_VALUE`/`LAST_VALUE` can use one; ranking functions and `LAG`/`LEAD` cannot (the table in Section 6.2).
+A frame is the part of the ordered partition that the current row uses (Section 8.4). Mostly you have used the default one, and in Section 9.4 you wrote one yourself. These are all the choices:
 
 ```
 ROWS  BETWEEN <start> AND <end>       -- row-count based
@@ -1419,11 +1426,25 @@ Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "cur
 
 That is why Section 9.4 orders by `Price, Name`: with a unique order there are no ties, and `RANGE` behaves like `ROWS`. The safe habit is the same as for `LAST_VALUE` — write the frame explicitly.
 
-## 10.5 Check your understanding
+## 10.5 Which function needs which piece
+
+You have now used all three pieces of `OVER`. Which of them you need depends on the function:
+
+| Functions | `PARTITION BY` | `ORDER BY` in `OVER` | Frame |
+|---|:---:|:---:|:---:|
+| Ranking: `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE` | optional | **mandatory** | not allowed |
+| Aggregate: `SUM`, `AVG`, `COUNT`, `MIN`, `MAX` | optional | optional | optional, needs `ORDER BY` |
+| `LAG`, `LEAD` | optional | **mandatory** | not allowed |
+| `FIRST_VALUE`, `LAST_VALUE` | optional | **mandatory** | optional |
+
+A ranking function without `ORDER BY` makes no sense — ranked by what? Same for `LAG`/`LEAD`/`FIRST_VALUE` — "previous" and "first" are meaningless without an order. An aggregate *without* `ORDER BY` gives the same value on every row of the partition; with `ORDER BY`, it gives a running total (Section 8).
+
+## 10.6 Check your understanding
 
 1. What is the difference between `ROWS` and `RANGE`?
 2. Write the frame that means "the whole partition".
 3. How do you turn a running average into a fixed-size moving average over the current row plus the previous four?
+4. What are the three pieces of `OVER`, and which one is mandatory for a ranking function?
 
 <details>
 <summary>Show answers</summary>
@@ -1431,6 +1452,7 @@ That is why Section 9.4 orders by `Price, Name`: with a unique order there are n
 1. `ROWS` counts physical rows — `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` is exactly 3 rows. `RANGE` uses the `ORDER BY` column's values, so tied rows are all included together, which can surprise you.
 2. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.
 3. Specify the frame explicitly: `AVG(col) OVER (ORDER BY x ROWS BETWEEN 4 PRECEDING AND CURRENT ROW)` — a moving 5-item average (the current row plus 4 preceding).
+4. `PARTITION BY` divides the rows into groups, `ORDER BY` orders the rows inside each group, and the frame chooses the part of the group that the current row uses. A ranking function needs `ORDER BY`.
 
 </details>
 

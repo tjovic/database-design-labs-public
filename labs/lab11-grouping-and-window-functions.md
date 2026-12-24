@@ -784,7 +784,9 @@ OVER
 
 A function, the keyword `OVER`, and up to three optional pieces inside the round brackets. Section 6.1 needed only the first one: `PARTITION BY Country` divides the rows into independent groups, called *partitions*, and every sale gets the sum of its own group.
 
-The other two pieces come when a request needs them:
+`SUM` works even without it. With an empty `OVER ()`, all the rows are one group, so `SUM(Amount) OVER ()` shows the grand total, `1500`, next to every sale.
+
+The other two pieces, `ORDER BY` and the frame, come when a request needs them:
 
 - `ORDER BY` puts the rows of each group in order — Section 7, to rank them;
 - the frame limits which rows of the ordered group are used — Section 9, to add up only some of the sales.
@@ -1165,9 +1167,6 @@ Result:
 | 2025-09-30 | Munich | 200 | 900 |
 
 Every sale has the total of its own year, but the total does not grow: every row uses **all** the sales of the year, also the ones that come after it. On 2024-02-10, the year had earned `100`, not `600`.
-
-> [!NOTE]
-> **An empty `OVER ()`.** `SUM(Amount) OVER ()` has no `PARTITION BY`, so all the rows are one group and every row would show `1500`. That is useful for a share: `100.0 * Amount / SUM(Amount) OVER ()` is the percentage of the total revenue that one sale brings.
 
 The other aggregate functions, `AVG`, `COUNT`, `MIN` and `MAX`, work with `OVER` in the same way.
 

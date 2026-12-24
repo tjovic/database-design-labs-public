@@ -1317,6 +1317,8 @@ Result:
 
 Both columns have the same `ORDER BY`, but only the first one grows. `ORDER BY` says in **which order** the rows come; the frame says **how far** the sum goes.
 
+`WholeYear` has the same numbers as Section 8.2, where `OVER` had no `ORDER BY`. A frame from the first row to the last one is the whole group, and for a sum of the whole group the order does not matter. For a plain total, leave out both `ORDER BY` and the frame, as in Section 8.2. The long form is needed when the function must have an order **and** see the whole group, like `LAST_VALUE` in Section 10.4.
+
 ## 9.2 Writing your own frame
 
 The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.4 answers the request; first, the choices you have.

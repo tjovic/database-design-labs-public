@@ -1281,7 +1281,9 @@ Every row is the current row once, and each has its own frame. The frames of all
 
 Without `ORDER BY`, there is no "so far": every row uses its whole group. That is why Section 8.2 shows `900` on every sale of 2025.
 
-So the frame makes the total grow, and `ORDER BY` only brings the default frame with it. You can check that: write the frame yourself, keep the `ORDER BY`, and change only where the frame **ends**:
+## 9.2 Changing the end of the frame
+
+If the frame decides how far the sum goes, then a different frame must give a different sum, even when the `ORDER BY` stays the same. Check it: write the frame yourself and change only where it **ends**. `UNBOUNDED FOLLOWING` means "to the last row of the group":
 
 ```sql
 SELECT
@@ -1297,7 +1299,7 @@ SELECT
     (
         PARTITION BY YEAR(SaleDate)
         ORDER BY SaleDate
-        RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: to the last row of the group
+        RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING -- NEW: a different end
     ) AS WholeYear
 FROM Sale
 ORDER BY SaleDate;
@@ -1319,9 +1321,9 @@ Both columns have the same `ORDER BY`, but only the first one grows. `ORDER BY` 
 
 `WholeYear` has the same numbers as Section 8.2, where `OVER` had no `ORDER BY`. A frame from the first row to the last one is the whole group, and for a sum of the whole group the order does not matter. For a plain total, leave out both `ORDER BY` and the frame, as in Section 8.2. The long form is needed when the function must have an order **and** see the whole group, like `LAST_VALUE` in Section 10.4.
 
-## 9.2 Writing your own frame
+## 9.3 The request: the last three sales
 
-The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.4 answers the request; first, the choices you have.
+The next request: **at every sale, how much did the last three sales bring in together?** A running total adds up everything from the start; here the window has to keep the same size and move along with the row. The default frame cannot do that, so you have to write your own. Section 9.5 answers the request; first, the choices you have.
 
 A frame is always `ROWS` or `RANGE`, with a start and an end:
 
@@ -1339,7 +1341,7 @@ Endpoints:
 
 `ROWS` counts physical rows — predictable. `RANGE` uses the values in the `ORDER BY` column, so rows that tie on that value are all included together, which can surprise you. In SQL Server, `RANGE` accepts only `UNBOUNDED` and `CURRENT ROW` as endpoints; `RANGE BETWEEN 1 PRECEDING AND CURRENT ROW` is an error. Rule of thumb: use `ROWS` unless you specifically need value-based semantics.
 
-## 9.3 Four idioms worth memorizing
+## 9.4 Four idioms worth memorizing
 
 ```
 "The whole partition":
@@ -1357,13 +1359,13 @@ Endpoints:
 
 Together these four cover most of what you'll write in real code.
 
-The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 9.1): `RANGE` takes every row that ties with the current row on price. Section 9.5 shows what that does to a sum.
+The picture shows them for one current row — `Helmet Red` — in the six products ordered by price. The last column is the default frame with `ORDER BY` (Section 9.1): `RANGE` takes every row that ties with the current row on price. Section 9.6 shows what that does to a sum.
 
 ![Six products ordered by price; the current row is Helmet Red. Running total: rows 1 to 4. Whole partition: rows 1 to 6. Moving window of three rows: rows 2 to 4. From here forward: rows 4 to 6. Everything before: rows 1 to 3. The default RANGE frame: rows 1 to 5, because rows 2 to 5 tie on the price 30](../images/lab11/window-frames.svg)
 
-## 9.4 Demo: a moving window of three sales
+## 9.5 Demo: a moving window of three sales
 
-The request from Section 9.2 needs the current sale and the two before it:
+The request from Section 9.3 needs the current sale and the two before it:
 
 ```sql
 SELECT
@@ -1393,7 +1395,7 @@ Result:
 
 The first row's window has just 1 row (nothing precedes it), the second row's window 2 rows, and from the third row onward always 3: on 2025-04-05 the sum is `300 + 200 + 400 = 900`. With `AVG` instead of `SUM`, the same frame gives a moving average — the standard way to smooth a time series.
 
-## 9.5 ROWS or RANGE: when rows tie
+## 9.6 ROWS or RANGE: when rows tie
 
 When `ORDER BY` is present inside `OVER` with no explicit frame, the default is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` (Section 9.1). Without ties, `RANGE` and `ROWS` give the same result. With ties, they don't:
 
@@ -1423,7 +1425,7 @@ Four products cost `30`, so they tie on `Price`. `RANGE` treats them as one "cur
 
 There are two ways to avoid the surprise: make the order unique, for example `ORDER BY Price, Name`, or write the frame explicitly with `ROWS`.
 
-## 9.6 Check your understanding
+## 9.7 Check your understanding
 
 1. What is the difference between `ROWS` and `RANGE`?
 2. Write the frame that means "the whole partition".
@@ -1560,7 +1562,7 @@ Result:
 
 ![The same current row, Helmet Red, with two frames. The default frame, RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, ends at Helmet Red, so LAST_VALUE returns Helmet Red. The frame ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING holds all six products, so LAST_VALUE returns Light Large, the most expensive product](../images/lab11/last-value-frame.svg)
 
-The solution is the frame for the whole group from Section 9.3:
+The solution is the frame for the whole group from Section 9.4:
 
 ```sql
 SELECT
@@ -1699,7 +1701,7 @@ JOIN Invoice i ON i.IDInvoice = ii.InvoiceID
 ORDER BY i.InvoiceDate, i.IDInvoice, ii.IDInvoiceItem;
 ```
 
-Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 9.5).
+Many items share the same date, so `IDInvoice` and `IDInvoiceItem` are added to `ORDER BY` to make the order unique. Without them, the default `RANGE` frame would give every item of the same day the same total (Section 9.6).
 
 Result (the last rows of 2001 and the first rows of 2002):
 

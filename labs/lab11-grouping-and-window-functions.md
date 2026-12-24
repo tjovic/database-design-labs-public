@@ -1126,11 +1126,13 @@ Management has a sales plan for every year and wants to follow how fast the reve
 
 | SaleDate | City | Amount | Revenue so far this year |
 |---|---|---:|---:|
-| 2024-02-10 | Zagreb | 100 | ? |
-| 2024-03-15 | Berlin | 200 | ? |
+| 2024-02-10 | Zagreb | 100 | 100 |
+| 2024-03-15 | Berlin | 200 | 300 |
 | 2024-06-20 | Split | 300 | ? |
 | 2025-01-12 | Zagreb | 200 | ? |
 | ... | ... | ... | ... |
+
+After the first sale, the year has earned `100`. After the second one, it has earned `100 + 200 = 300`.
 
 Such a "so far" number is called a *running total*.
 
@@ -1171,7 +1173,7 @@ The other aggregate functions, `AVG`, `COUNT`, `MIN` and `MAX`, work with `OVER`
 
 One piece of `OVER` is missing: `ORDER BY SaleDate`, so that the sales of a year come one after another.
 
-**Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down a number for each of the four question marks. Then run the query and compare.
+**Predict first.** Before you run the query below, go back to the table in Section 8.1 and write down the numbers for the two question marks. Then run the query and compare.
 
 ```sql
 SELECT

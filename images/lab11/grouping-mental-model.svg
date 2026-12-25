@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1300" height="880" viewBox="0 0 1300 880" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">Who makes the rows, who reads them</title>
-  <desc id="svgDesc">The logical order of a SELECT with ROLLUP: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY with ROLLUP, CUBE or GROUPING SETS makes the rows: one row per group on every requested level. GROUPING() reads each finished row and tells whether a column was rolled away. It can be used in HAVING, SELECT and ORDER BY, but not in WHERE, which runs before the levels exist.</desc>
+  <desc id="svgDesc">The logical order of a SELECT with ROLLUP: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. GROUP BY with ROLLUP, CUBE or GROUPING SETS makes the rows: one row per group on every requested level. GROUPING() reads each finished row and tells whether a column was dropped. It can be used in HAVING, SELECT and ORDER BY, but not in WHERE, which runs before the levels exist.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
       <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
@@ -72,7 +72,7 @@
   <text class="mono" x="1085" y="391" text-anchor="middle" xml:space="preserve" style="fill:#6d28d9;font-weight:800;font-size:16px">()</text>
   <text class="font" x="1085" y="415" text-anchor="middle" style="fill:#6d28d9;font-weight:650;font-size:14px">the grand total</text>
   <rect x="400" y="568" width="840" height="170" rx="14" fill="#ffffff" stroke="#c7d2fe" stroke-width="2"/>
-  <text class="font" x="420" y="600" text-anchor="start" style="fill:#3730a3;font-weight:800;font-size:17px">The label on each finished row: was this column rolled away?</text>
+  <text class="font" x="420" y="600" text-anchor="start" style="fill:#3730a3;font-weight:800;font-size:17px">The label on each finished row: was this column dropped?</text>
   <rect x="420" y="620" width="110" height="44" rx="8" fill="#dcfce7" stroke="#bbf7d0" stroke-width="2"/>
   <text class="font" x="432" y="648" text-anchor="start" style="fill:#1e293b;font-weight:650;font-size:15px">Croatia</text>
   <rect x="534" y="620" width="80" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
@@ -92,4 +92,4 @@
   <path class="arrow" d="M694 698 L714 698" stroke="#0369a1" stroke-width="2"/>
   <rect x="720" y="680" width="210" height="36" rx="18" fill="#e0f2fe" stroke="#bae6fd" stroke-width="2"/>
   <text class="mono" x="825" y="704" text-anchor="middle" xml:space="preserve" style="fill:#0369a1;font-weight:800;font-size:15px">GROUPING(City) = 1</text>
-  <text class="font" x="946" y="704" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">City was rolled away: the subtotal</text></svg>
+  <text class="font" x="946" y="704" text-anchor="start" style="fill:#0369a1;font-weight:650;font-size:15px">City was dropped: the subtotal</text></svg>

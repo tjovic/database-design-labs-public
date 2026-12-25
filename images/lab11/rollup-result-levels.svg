@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" role="img" aria-labelledby="svgTitle svgDesc">
   <title id="svgTitle">The rows of ROLLUP (Country, City)</title>
-  <desc id="svgDesc">The seven rows of GROUP BY ROLLUP (Country, City), colored by grouping level. Four city rows come from GROUP BY Country, City; two country subtotals come from GROUP BY Country, with City rolled away to NULL; one grand total comes from grouping by nothing, with both columns rolled away to NULL. ORDER BY Country, City puts the NULL rows first.</desc>
+  <desc id="svgDesc">The seven rows of GROUP BY ROLLUP (Country, City), colored by grouping level. Four city rows come from GROUP BY Country, City; two country subtotals come from GROUP BY Country, with City dropped and shown as NULL; one grand total comes from grouping by nothing, with both columns dropped and shown as NULL. ORDER BY Country, City puts the NULL rows first.</desc>
   <defs>
     <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
       <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
@@ -112,5 +112,5 @@
   <rect x="810" y="558" width="24" height="24" rx="6" fill="#ede9fe" stroke="#ddd6fe" stroke-width="2"/>
   <text class="font" x="846" y="576" text-anchor="start" style="fill:#6d28d9;font-weight:700;font-size:15px">1 row: the grand total</text>
   <rect x="70" y="598" width="24" height="24" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
-  <text class="font body" x="106" y="616" text-anchor="start" fill="#475569" style="font-weight:650;font-size:15px;">NULL: the column was rolled away at this level — it is not part of the grouping</text>
+  <text class="font body" x="106" y="616" text-anchor="start" fill="#475569" style="font-weight:650;font-size:15px;">NULL: the column was dropped at this level — it is not part of the grouping</text>
 </svg>

@@ -192,26 +192,9 @@ And **the result** is not yet the report management asked for:
 
 # Section 2 – ROLLUP: Walking Up the Hierarchy
 
-## 2.1 The algorithm
+## 2.1 The solution: ROLLUP
 
-`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right). The algorithm is short:
-
-1. Group by all the columns.
-2. Drop the **rightmost** column and group again.
-3. Repeat until no column is left. That is the grand total.
-
-The rows of all the steps are stacked into one result. For `ROLLUP (Country, City)`:
-
-![ROLLUP (Country, City) in three steps. Step 1 groups by Country and City: four city rows. Step 2 drops City and groups by Country: Croatia 700 and Germany 800, with NULL in City. Step 3 drops Country and groups by nothing: the grand total 1500, with NULL in both columns. All seven rows are stacked into one result](../images/lab11/rollup-algorithm.svg)
-
-Each step is one **grouping level**, written as the list of the columns that are left: `(Country, City)`, `(Country)` and `()`. The empty brackets mean that no column is left. These are exactly the three parts of the `UNION ALL` query in Section 1.1.
-
-With three columns, `ROLLUP (a, b, c)` gives four levels: `(a, b, c)`, `(a, b)`, `(a)` and `()`.
-
-> [!NOTE]
-> **Why "rollup"?** *Roll up* is a reporting term: detail data "rolls up" into a higher level — cities roll up into countries, countries into the grand total. The opposite direction, from a total down to its details, is called *drill down*.
-
-## 2.2 Demo: the same report in one query
+`ROLLUP` puts all three levels into one `GROUP BY`. List the columns from the top of the hierarchy (left) down to the most detailed level (right):
 
 ```sql
 SELECT Country, City, SUM(Amount) AS Revenue
@@ -232,24 +215,45 @@ Result:
 | Germany | Berlin | 600 |
 | Germany | Munich | 200 |
 
-These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. How the server computes the levels, and how many times it reads the table, is up to the query optimizer. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`. We say that the column was **rolled away**:
+These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from one query instead of three. Each row comes from one of the three grouping levels, and a column that a level does not group by is `NULL`:
 
 ![The seven rows of the ROLLUP result, colored by grouping level. Four city rows come from GROUP BY Country, City. Two country subtotals come from GROUP BY Country; their City is NULL. The grand total comes from no GROUP BY; both Country and City are NULL. ORDER BY puts the NULL rows first, so the levels are mixed in the result](../images/lab11/rollup-result-levels.svg)
 
 `ROLLUP` fixes the query, not the result: the totals still show `NULL` and still come out above their details, exactly as in Section 1.1. Section 3 adds the labels (3.2) and puts the totals at the bottom (3.3).
 
+## 2.2 How ROLLUP works: the algorithm
+
+How does `ROLLUP` know which levels to make? It follows a short algorithm:
+
+1. Group by all the columns.
+2. Drop the **rightmost** column and group again.
+3. Repeat until no column is left. That is the grand total.
+
+The rows of all the steps are stacked into one result:
+
+![ROLLUP (Country, City) in three steps. Step 1 groups by Country and City: four city rows. Step 2 drops City and groups by Country: Croatia 700 and Germany 800, with NULL in City. Step 3 drops Country and groups by nothing: the grand total 1500, with NULL in both columns. All seven rows are stacked into one result](../images/lab11/rollup-algorithm.svg)
+
+Each step is one grouping level, named after the columns that are left: `(Country, City)`, `(Country)` and `()`. A column that is no longer there was **dropped**, and it shows `NULL` in the rows of that level.
+
+With three columns, `ROLLUP (a, b, c)` gives four levels: `(a, b, c)`, `(a, b)`, `(a)` and `()`.
+
+The algorithm says which rows you get. How the server computes them, and how many times it reads the table, is up to the query optimizer.
+
+> [!NOTE]
+> **Why "rollup"?** *Roll up* is a reporting term: detail data "rolls up" into a higher level — cities roll up into countries, countries into the grand total. The opposite direction, from a total down to its details, is called *drill down*.
+
 ## 2.3 Check your understanding
 
 1. Describe the algorithm for `ROLLUP(a, b, c)` in your own words.
 2. How many grouping levels does `ROLLUP(a, b, c)` produce?
-3. In the result of Section 2.2, one row has `Croatia`, `NULL` and `700`. What does this `NULL` mean?
+3. In the result of Section 2.1, one row has `Croatia`, `NULL` and `700`. What does this `NULL` mean?
 
 <details>
 <summary>Show answers</summary>
 
 1. Group by the full column list, then repeatedly drop the rightmost column and group again, until no columns remain (the grand total).
 2. Four: `(a, b, c)`, `(a, b)`, `(a)`, `()`.
-3. The row comes from the level `(Country)`, which does not group by `City`: the column was *rolled away*. The row is the subtotal of all cities in Croatia.
+3. The row comes from the level `(Country)`, which does not group by `City`: the column was *dropped*. The row is the subtotal of all cities in Croatia.
 
 </details>
 
@@ -257,22 +261,22 @@ These are the same 7 rows as from the `UNION ALL` query in Section 1.1 — from 
 
 # Section 3 – GROUPING(): Finishing the Report
 
-The report from Section 2.2 has the right numbers, but two problems from Section 1.1 are still open: the totals show `NULL` instead of a label, and they stand above their details. Both need the answer to the same question: **which rows are totals?**
+The report from Section 2.1 has the right numbers, but two problems from Section 1.1 are still open: the totals show `NULL` instead of a label, and they stand above their details. Both need the answer to the same question: **which rows are totals?**
 
 ## 3.1 GROUPING(): which rows are totals?
 
-A total adds up many rows: `700` adds up all the cities of Croatia, and `1500` adds up all the countries and all their cities. `GROUPING(col)` asks about one column: **does this row add up all the values of `col`?**
+`GROUPING(col)` asks one question about every row: **was `col` dropped to make this row?**
 
-- `1` means yes: the column was rolled away, and its `NULL` stands for "all";
-- `0` means no: the row belongs to one value of the column.
+- `1` means yes: the row is a total, and the `NULL` in `col` comes from `ROLLUP`;
+- `0` means no: the row was grouped by `col`.
 
 ```sql
 SELECT
     Country,
     City,
     SUM(Amount) AS Revenue,
-    GROUPING(Country) AS CountryRolledUp, -- NEW
-    GROUPING(City) AS CityRolledUp        -- NEW
+    GROUPING(Country) AS CountryDropped, -- NEW
+    GROUPING(City) AS CityDropped        -- NEW
 FROM Sale
 GROUP BY ROLLUP (Country, City)
 ORDER BY Country, City;
@@ -280,7 +284,7 @@ ORDER BY Country, City;
 
 Result:
 
-| Country | City | Revenue | CountryRolledUp | CityRolledUp |
+| Country | City | Revenue | CountryDropped | CityDropped |
 |---|---|---:|---:|---:|
 | NULL | NULL | 1500 | **1** | **1** |
 | Croatia | NULL | 700 | 0 | **1** |
@@ -290,15 +294,12 @@ Result:
 | Germany | Berlin | 600 | 0 | 0 |
 | Germany | Munich | 200 | 0 | 0 |
 
-The flags follow the steps of the algorithm from Section 2.1: once a column is dropped (rolled away), its flag is `1` in all the rows of that step and of the steps after it.
+The flags follow the steps of the algorithm from Section 2.2: once a column is dropped, its flag is `1` in all the rows of that step and of the steps after it.
 
 ![The three steps of ROLLUP (Country, City) with the GROUPING flags. Step 1 keeps both columns: the flags are 0 and 0, and the row Croatia, Split, 400 is a city row. Step 2 drops City: GROUPING(Country) is 0 and GROUPING(City) is 1, and the row Croatia, NULL, 700 is the total of a country. Step 3 drops Country too: the flags are 1 and 1, and the row NULL, NULL, 1500 is the grand total](../images/lab11/grouping-flags.svg)
 
 > [!TIP]
-> `CityRolledUp = 1` does not mean "the total of a city". It means that all the cities were added up. Whose cities? Look at the other flag:
->
-> - `CountryRolledUp = 0`: the cities of one country, so the row is the total of that **country**;
-> - `CountryRolledUp = 1`: the cities of all the countries, so the row is the **grand total**.
+> `CityDropped = 1` marks the total of a **country**, not of a city: the city is gone, and the country is what is left. When the country is gone too, the row is the grand total.
 
 ## 3.2 Readable labels
 
@@ -418,7 +419,7 @@ Result (the four rows of Croatia):
 | Croatia | Zagreb | Zagreb | Zagreb | 300 |
 | Croatia | NULL | Total | Total | 750 |
 
-Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was rolled away (`750`). `IS NULL` looks only at the value, so it calls both of them *Total*.
+Two rows show `Croatia` and `NULL`. One is the new sale, a detail row whose city really is `NULL` (`50`). The other is the Croatia subtotal, where `City` was dropped (`750`). `IS NULL` looks only at the value, so it calls both of them *Total*.
 
 `GROUPING()` tells them apart because it does not look at the value. `GROUP BY` **makes** the rows, one per group on every level; `GROUPING()` **reads** how each finished row was made:
 
@@ -588,36 +589,11 @@ Whether a combination is useful depends on what the columns mean in the business
 
 # Section 5 – GROUPING SETS: Pick Your Own
 
-## 5.1 The general form
-
-`GROUPING SETS` is the explicit, general form. The name is literal — a *set of groupings*: you list exactly which grouping levels you want, nothing more.
-
-`GROUPING SETS ((Country), (YEAR(SaleDate)), ())` gives exactly the three levels it lists:
-
-| Level | The same as | Rows |
-|---|---|---|
-| `(Country)` | `GROUP BY Country` | one per country |
-| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
-| `()` | no `GROUP BY` | the grand total |
-
-`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 4.2 could be written like this:
-
-```text
-ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), ())
-CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (Country), (YEAR(SaleDate)), ())
-```
-
-> [!WARNING]
-> **The inner round brackets matter.** Every item of the list is one level. A level with a single column can be written without them, so `(Country)` and `Country` are the same. A level with more columns cannot:
->
-> - `GROUPING SETS (Country, City)` — **two** levels: by country, and by city;
-> - `GROUPING SETS ((Country, City))` — **one** level: by country and city together.
->
-> This lab always writes the inner round brackets, so that every level is easy to see.
-
-## 5.2 Demo: totals without the detail rows
+## 5.1 The request: totals without the detail rows
 
 Management now wants only the totals from Section 4.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
+
+Neither `ROLLUP` nor `CUBE` can produce this result alone: both always include the detail rows. `GROUPING SETS` lets you list exactly the levels you want:
 
 ```sql
 SELECT
@@ -644,15 +620,32 @@ Result:
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
 
-These are the rows of the `CUBE` result in Section 4.2 without the four green detail rows: the totals per year, per country and the grand total. The labels and the order are left out here to keep the query short; they work in the same way.
+This is the `CUBE` result from Section 4.2 without the four green detail rows. The labels and the order are left out here to keep the query short; they work in the same way as in Section 4.2.
 
-Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
+## 5.2 The general form
+
+The name is literal — a *set of groupings*: the levels you list, and nothing more. `ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.1 and 4.2 could be written like this:
+
+```text
+ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), ())
+CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (Country), (YEAR(SaleDate)), ())
+```
+
+So the three tools differ only in which levels they give you:
 
 | Tool | Produces |
 |---|---|
 | `ROLLUP` | Subtotals up a hierarchy |
 | `CUBE` | Every possible subtotal |
 | `GROUPING SETS` | Exactly the levels you list |
+
+> [!WARNING]
+> **The inner round brackets matter.** Every item of the list is one level. A level with a single column can be written without them, so `(Country)` and `Country` are the same. A level with more columns cannot:
+>
+> - `GROUPING SETS (Country, City)` — **two** levels: by country, and by city;
+> - `GROUPING SETS ((Country, City))` — **one** level: by country and city together.
+>
+> This lab always writes the inner round brackets, so that every level is easy to see.
 
 ## 5.3 A closer look at ()
 
@@ -690,8 +683,8 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 <summary>Show answers</summary>
 
 1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
-2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
-3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.2).
+2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.1).
+3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.1).
 4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
 5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.3). Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
@@ -1747,7 +1740,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 | Mistake | Why it matters | Better approach |
 |---|---|---|
-| Treating a `ROLLUP` `NULL` as always meaning "no data" | It can also mean "this column was rolled away" | Use `GROUPING(col)` to tell the two apart |
+| Treating a `ROLLUP` `NULL` as always meaning "no data" | It can also mean "this column was dropped to make a total" | Use `GROUPING(col)` to tell the two apart |
 | Sorting a labeled report by the label columns | `Total` and `Grand total` are sorted as text, between the other values | `ORDER BY GROUPING(col), col` for each grouping column |
 | Getting `ROLLUP` column order backwards | The order determines which column "rolls up" first | List the columns from the top of the hierarchy down: the most detailed column goes last, on the right |
 | Filtering by a window function in `WHERE` or `HAVING` | Error 4108: both run before `SELECT`, when the rank does not exist yet | Put the query in a subquery in `FROM` and filter outside (Section 7.6) |
@@ -1768,7 +1761,7 @@ A ranking function without `ORDER BY` makes no sense — ranked by what? Same fo
 
 1. It aggregates across a set of rows without collapsing those rows — every input row survives, with an extra column summarizing its neighborhood. `GROUP BY` and its extensions always turn each group into one output row.
 2. (a) `GROUP BY ROLLUP` (or `GROUPING SETS`) — the report needs one row per country plus a grand total, so collapsing is exactly right. (b) A window function, `SUM(...) OVER (PARTITION BY Country)` — every sale must stay in the result.
-3. The subtotal row's `City` is `NULL` because the column was rolled away, not because of the data. `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward. It would only remove sales whose city really is `NULL`.
+3. The subtotal row's `City` is `NULL` because the column was dropped, not because of the data. `WHERE` runs before `GROUP BY`, so it cannot see or remove a row that `GROUP BY ROLLUP` creates afterward. It would only remove sales whose city really is `NULL`.
 4. `ROLLUP` for subtotals up a real hierarchy (most reports); `CUBE` only when you genuinely need every combination; `GROUPING SETS` when you want an exact, explicit list that neither of the other two can produce alone.
 5. Ranking, aggregate, analytical.
 
@@ -1790,7 +1783,7 @@ DROP DATABASE SalesLab;
 # Key takeaways
 
 - **`ROLLUP(a, b, c)` walks up the hierarchy.** Four grouping levels for three columns.
-- **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "rolled away" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
+- **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "dropped to make a total" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
 - **`GROUP BY ()` gives the grand total.** In SQL Server it differs from a bare aggregate only on an empty input: no row instead of one row with `NULL`.
@@ -1821,7 +1814,7 @@ The following topics extend the lab. They are not required for the exercises. Th
 
 ## A. GROUPING_ID(): one number for the level
 
-`GROUPING(col)` says whether **one** column was rolled away. `GROUPING_ID(col1, col2)` puts the answers for several columns into one number, so every grouping level gets its own:
+`GROUPING(col)` says whether **one** column was dropped. `GROUPING_ID(col1, col2)` puts the answers for several columns into one number, so every grouping level gets its own:
 
 ```sql
 SELECT

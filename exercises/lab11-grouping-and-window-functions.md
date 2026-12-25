@@ -175,7 +175,7 @@ SELECT
     p.Name,
     p.Color,
     SUM(ii.TotalPrice) AS Revenue,
-    GROUPING(p.Color) AS ColorRolledUp
+    GROUPING(p.Color) AS ColorDropped
 FROM Product p
 JOIN InvoiceItem ii ON ii.ProductID = p.IDProduct
 GROUP BY GROUPING SETS
@@ -189,7 +189,7 @@ HAVING GROUPING(p.Name) = 1; -- leave out the rows per product name
 
 There are 10 rows, and two of them have `NULL` in both columns:
 
-| Name | Color | Revenue | ColorRolledUp | Meaning |
+| Name | Color | Revenue | ColorDropped | Meaning |
 |---|---|---:|---:|---|
 | NULL | NULL | about 1.1 million | 0 | products without a color |
 | NULL | NULL | about 109.8 million | 1 | the grand total |
@@ -260,7 +260,7 @@ Country and city form a hierarchy. Which tool gives subtotals up a hierarchy? In
 <details>
 <summary>Hint for the optional step</summary>
 
-`GROUPING(col)` returns `1` on rows where that column was rolled away. Use it in a `CASE` for the label and in `ORDER BY` for the order (Lab 11, Section 3).
+`GROUPING(col)` returns `1` on rows where that column was dropped to make a total. Use it in a `CASE` for the label and in `ORDER BY` for the order (Lab 11, Section 3).
 
 </details>
 

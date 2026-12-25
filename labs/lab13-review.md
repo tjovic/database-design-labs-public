@@ -604,7 +604,7 @@ What carries over between the two worlds — and what does not:
 | **Think in sets, not rows** | Lab 2 (`inserted` with many rows), Lab 7, Lab 8 (shredding a collection into rows), Lab 11 | A trigger fires once per statement; write every piece of logic for any number of rows |
 | **`@@ROWCOUNT`** | Lab 0, Lab 7, Lab 9 | Read it immediately after the statement it describes; zero rows is not an error |
 | **Error handling grows up** | Lab 0 (`TRY/CATCH`), Lab 7 (return codes in `CATCH`), Lab 9 (`ROLLBACK`, `THROW`, `XACT_ABORT`) | An error ends the statement, not the procedure; a caught error must still reach the caller |
-| **`NULL` has several meanings** | Lab 0 (`CASE` without `ELSE`), Lab 2 (`NULL`-safe comparison of old and new values), Lab 7 (nullable foreign key), Lab 11 (rolled-away column), Lab 12 (missing field) | Ask what `NULL` means in *this* place before you filter or compare it |
+| **`NULL` has several meanings** | Lab 0 (`CASE` without `ELSE`), Lab 2 (`NULL`-safe comparison of old and new values), Lab 7 (nullable foreign key), Lab 11 (a column dropped to make a total), Lab 12 (missing field) | Ask what `NULL` means in *this* place before you filter or compare it |
 | **The database enforces only what it is told** | Lab 1 (`WITH CHECK OPTION`), Lab 7 (constraints vs. procedures), Lab 12 (no schema validation by default) | A rule that is not a constraint can be bypassed |
 | **Check where the change happens** | Lab 9 (condition inside `UPDATE`), Lab 10 (lost update) | A separate check leaves a gap for another session |
 | **Pages decide the cost** | Labs 5, 6, 10 | Fewer pages read means less I/O and fewer locks |
@@ -654,7 +654,7 @@ These questions connect labs; each needs at least two of them.
 3. The function. The procedure calls it, so the procedure and every query that uses the function see the new column; callers that list their columns need no change.
 4. Without an index, a query reads (and locks) many more rows than it needs, so it collides with other sessions' locks more often; with enough row locks, SQL Server may escalate to a table lock.
 5. `WITH CHECK OPTION` protects only changes made **through the View**. A `CHECK` constraint protects the table for every caller.
-6. In `ROLLUP`, `NULL` may mean "this column was rolled away for a subtotal": test with `GROUPING(col) = 1`. In MongoDB, a missing field means the document has no such field: test with `{ field: { $exists: false } }`.
+6. In `ROLLUP`, `NULL` may mean "this column was dropped to make a total": test with `GROUPING(col) = 1`. In MongoDB, a missing field means the document has no such field: test with `{ field: { $exists: false } }`.
 
 </details>
 

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">How ROLLUP (Country, City) works, step by step</title>
+  <desc id="svgDesc">Step 1 groups by Country and City and gives four city rows. Step 2 drops City, the rightmost column, and groups by Country: two country rows, Croatia 700 and Germany 800, with NULL in City. Step 3 drops Country and groups by nothing: one grand total, 1500, with NULL in both columns. All seven rows are stacked into one result.</desc>
+  <defs>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1240" height="600" fill="#ffffff"/>
+  <rect x="30" y="30" width="1180" height="540" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="370" y="52" width="500" height="42" rx="21" fill="#e2e8f0" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font" x="620" y="80" text-anchor="middle" style="font-size:18px;font-weight:750;fill:#334155">ROLLUP (Country, City), STEP BY STEP</text>
+  <circle cx="77" cy="131" r="17" fill="#166534"/>
+  <text class="font" x="77" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">1</text>
+  <text class="font" x="104" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Group by all the columns</text>
+  <rect x="60" y="168" width="156" height="48" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="2.5"/>
+  <text class="font" x="138" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#166534">Country</text>
+  <rect x="224" y="168" width="156" height="48" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="2.5"/>
+  <text class="font" x="302" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#166534">City</text>
+  <rect x="60" y="248" width="120" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="72" y="274" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Croatia</text>
+  <rect x="184" y="248" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="196" y="274" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Split</text>
+  <rect x="296" y="248" width="84" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="368" y="274" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">400</text>
+  <rect x="60" y="294" width="120" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="72" y="320" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Croatia</text>
+  <rect x="184" y="294" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="196" y="320" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Zagreb</text>
+  <rect x="296" y="294" width="84" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="368" y="320" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">300</text>
+  <rect x="60" y="340" width="120" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="72" y="366" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Germany</text>
+  <rect x="184" y="340" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="196" y="366" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Berlin</text>
+  <rect x="296" y="340" width="84" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="368" y="366" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">600</text>
+  <rect x="60" y="386" width="120" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="72" y="412" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Germany</text>
+  <rect x="184" y="386" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="196" y="412" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Munich</text>
+  <rect x="296" y="386" width="84" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="368" y="412" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">200</text>
+  <text class="font" x="220" y="458" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#166534">one row per city</text>
+  <circle cx="477" cy="131" r="17" fill="#075985"/>
+  <text class="font" x="477" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">2</text>
+  <text class="font" x="504" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Drop City, group again</text>
+  <rect x="460" y="168" width="156" height="48" rx="8" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text class="font" x="538" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#075985">Country</text>
+  <rect x="624" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="702" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">City</text>
+  <path d="M660 192 L744 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <rect x="460" y="248" width="120" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="472" y="274" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Croatia</text>
+  <rect x="584" y="248" width="108" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="596" y="274" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="696" y="248" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="768" y="274" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">700</text>
+  <rect x="460" y="294" width="120" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="472" y="320" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Germany</text>
+  <rect x="584" y="294" width="108" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="596" y="320" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="696" y="294" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="768" y="320" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">800</text>
+  <text class="font" x="620" y="458" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#075985">one row per country</text>
+  <circle cx="877" cy="131" r="17" fill="#6d28d9"/>
+  <text class="font" x="877" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">3</text>
+  <text class="font" x="904" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Drop Country, group again</text>
+  <rect x="860" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="938" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">Country</text>
+  <path d="M896 192 L980 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <rect x="1024" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="1102" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">City</text>
+  <path d="M1060 192 L1144 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <rect x="860" y="248" width="120" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="872" y="274" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="984" y="248" width="108" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="996" y="274" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="1096" y="248" width="84" height="40" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text class="font" x="1168" y="274" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">1500</text>
+  <text class="font" x="1020" y="458" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#6d28d9">the grand total</text>
+  <path class="arrow" d="M392 192 L444 192"/>
+  <path class="arrow" d="M792 192 L844 192"/>
+  <rect x="60" y="486" width="1120" height="60" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font" x="620" y="523" text-anchor="middle" style="font-size:19px;font-weight:700;fill:#172554">All the rows are stacked into one result: 4 + 2 + 1 = 7 rows</text>
+</svg>

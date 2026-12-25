@@ -194,22 +194,22 @@ And **the result** is not yet the report management asked for:
 
 ## 2.1 The algorithm
 
+`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right). The algorithm is short:
+
+1. Group by all the columns.
+2. Drop the **rightmost** column and group again.
+3. Repeat until no column is left. That is the grand total.
+
+The rows of all the steps are stacked into one result. For `ROLLUP (Country, City)`:
+
+![ROLLUP (Country, City) in three steps. Step 1 groups by Country and City: four city rows. Step 2 drops City and groups by Country: Croatia 700 and Germany 800, with NULL in City. Step 3 drops Country and groups by nothing: the grand total 1500, with NULL in both columns. All seven rows are stacked into one result](../images/lab11/rollup-algorithm.svg)
+
+Each step is one **grouping level**, written as the list of the columns that are left: `(Country, City)`, `(Country)` and `()`. The empty brackets mean that no column is left. These are exactly the three parts of the `UNION ALL` query in Section 1.1.
+
+With three columns, `ROLLUP (a, b, c)` gives four levels: `(a, b, c)`, `(a, b)`, `(a)` and `()`.
+
 > [!NOTE]
 > **Why "rollup"?** *Roll up* is a reporting term: detail data "rolls up" into a higher level — cities roll up into countries, countries into the grand total. The opposite direction, from a total down to its details, is called *drill down*.
-
-`ROLLUP` takes a list of columns, ordered from the top of the hierarchy (left) down to the most detailed level (right). It groups by all of them, then drops the rightmost column and groups again, and repeats until no column is left — the grand total. The results of all these groupings are stacked into one result.
-
-`ROLLUP (Country, City)` gives three grouping levels:
-
-| Level | The same as | Rows |
-|---|---|---|
-| `(Country, City)` | `GROUP BY Country, City` | one per city |
-| `(Country)` | `GROUP BY Country` | one per country |
-| `()` | no `GROUP BY` | the grand total |
-
-These are exactly the three parts of the `UNION ALL` query in Section 1.1.
-
-With three columns, `ROLLUP (a, b, c)` gives four levels: `(a, b, c)`, `(a, b)`, `(a)`, and `()`. Drop the rightmost column, group again, repeat.
 
 ## 2.2 Demo: the same report in one query
 
@@ -290,16 +290,15 @@ Result:
 | Germany | Berlin | 600 | 0 | 0 |
 | Germany | Munich | 200 | 0 | 0 |
 
-Take three rows from the result and read their flags:
+The flags follow the steps of the algorithm from Section 2.1: once a column is dropped (rolled away), its flag is `1` in all the rows of that step and of the steps after it.
 
-| Row | CountryRolledUp | CityRolledUp | It adds up | So it is |
-|---|:---:|:---:|---|---|
-| `Croatia, Split, 400` | 0 | 0 | one country, one city | a city row |
-| `Croatia, NULL, 700` | 0 | **1** | one country, **all** its cities | the total of a country |
-| `NULL, NULL, 1500` | **1** | **1** | **all** countries, **all** cities | the grand total |
+![The three steps of ROLLUP (Country, City) with the GROUPING flags. Step 1 keeps both columns: the flags are 0 and 0, and the row Croatia, Split, 400 is a city row. Step 2 drops City: GROUPING(Country) is 0 and GROUPING(City) is 1, and the row Croatia, NULL, 700 is the total of a country. Step 3 drops Country too: the flags are 1 and 1, and the row NULL, NULL, 1500 is the grand total](../images/lab11/grouping-flags.svg)
 
 > [!TIP]
-> `CityRolledUp = 1` does not mean "the total of a city". It means that all the cities were added up, so what you see is the total of their **country**.
+> `CityRolledUp = 1` does not mean "the total of a city". It means that all the cities were added up. Whose cities? Look at the other flag:
+>
+> - `CountryRolledUp = 0`: the cities of one country, so the row is the total of that **country**;
+> - `CountryRolledUp = 1`: the cities of all the countries, so the row is the **grand total**.
 
 ## 3.2 Readable labels
 

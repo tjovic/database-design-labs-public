@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">GROUPING() returns 1 for a dropped column</title>
+  <desc id="svgDesc">The three steps of ROLLUP (Country, City) with the GROUPING flags. Step 1 keeps both columns: both flags are 0, a city row such as Croatia, Split, 400. Step 2 drops City: GROUPING(Country) is 0 and GROUPING(City) is 1, the total of a country such as Croatia, NULL, 700. Step 3 drops Country too: both flags are 1, the grand total NULL, NULL, 1500.</desc>
+  <defs>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#64748b"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; fill: #172554; }
+      .subheading { font-size: 18px; font-weight: 650; fill: #334155; }
+      .body { font-size: 17px; fill: #334155; }
+      .small { font-size: 15px; fill: #64748b; }
+      .tiny { font-size: 13px; fill: #64748b; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrowHead); stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect width="1240" height="560" fill="#ffffff"/>
+  <rect x="30" y="30" width="1180" height="500" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.5"/>
+  <rect x="370" y="52" width="500" height="42" rx="21" fill="#e2e8f0" stroke="#e2e8f0" stroke-width="2"/>
+  <text class="font" x="620" y="80" text-anchor="middle" style="font-size:18px;font-weight:750;fill:#334155">GROUPING(): WAS THE COLUMN DROPPED?</text>
+  <circle cx="77" cy="131" r="17" fill="#166534"/>
+  <text class="font" x="77" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">1</text>
+  <text class="font" x="104" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Group by all the columns</text>
+  <rect x="60" y="168" width="156" height="48" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="2.5"/>
+  <text class="font" x="138" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#166534">Country</text>
+  <path class="arrow" d="M138 222 L138 246"/>
+  <text class="mono" x="138" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(Country)</text>
+  <rect x="108" y="290" width="60" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font" x="138" y="322" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#64748b">0</text>
+  <rect x="224" y="168" width="156" height="48" rx="8" fill="#dcfce7" stroke="#86efac" stroke-width="2.5"/>
+  <text class="font" x="302" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#166534">City</text>
+  <path class="arrow" d="M302 222 L302 246"/>
+  <text class="mono" x="302" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(City)</text>
+  <rect x="272" y="290" width="60" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font" x="302" y="322" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#64748b">0</text>
+  <text class="font" x="60" y="378" text-anchor="start" style="font-size:15px;font-weight:600;fill:#64748b">For example:</text>
+  <rect x="60" y="390" width="120" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="72" y="416" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Croatia</text>
+  <rect x="184" y="390" width="108" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="196" y="416" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Split</text>
+  <rect x="296" y="390" width="84" height="40" rx="6" fill="#dcfce7" stroke="#86efac" stroke-width="1.5"/>
+  <text class="font" x="368" y="416" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">400</text>
+  <text class="font" x="220" y="466" text-anchor="middle" style="font-size:16px;font-weight:600;fill:#334155">adds up one country, one city</text>
+  <text class="font" x="220" y="498" text-anchor="middle" style="font-size:18px;font-weight:750;fill:#166534">a city row</text>
+  <circle cx="477" cy="131" r="17" fill="#075985"/>
+  <text class="font" x="477" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">2</text>
+  <text class="font" x="504" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Drop City, group again</text>
+  <rect x="460" y="168" width="156" height="48" rx="8" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="2.5"/>
+  <text class="font" x="538" y="198" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#075985">Country</text>
+  <path class="arrow" d="M538 222 L538 246"/>
+  <text class="mono" x="538" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(Country)</text>
+  <rect x="508" y="290" width="60" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <text class="font" x="538" y="322" text-anchor="middle" style="font-size:24px;font-weight:700;fill:#64748b">0</text>
+  <rect x="624" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="702" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">City</text>
+  <path d="M660 192 L744 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <path class="arrow" d="M702 222 L702 246"/>
+  <text class="mono" x="702" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(City)</text>
+  <rect x="672" y="290" width="60" height="46" rx="10" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+  <text class="font" x="702" y="322" text-anchor="middle" style="font-size:24px;font-weight:800;fill:#92400e">1</text>
+  <text class="font" x="460" y="378" text-anchor="start" style="font-size:15px;font-weight:600;fill:#64748b">For example:</text>
+  <rect x="460" y="390" width="120" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="472" y="416" text-anchor="start" style="font-size:16px;font-weight:600;fill:#1e293b">Croatia</text>
+  <rect x="584" y="390" width="108" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="596" y="416" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="696" y="390" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>
+  <text class="font" x="768" y="416" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">700</text>
+  <text class="font" x="620" y="466" text-anchor="middle" style="font-size:16px;font-weight:600;fill:#334155">adds up one country, all its cities</text>
+  <text class="font" x="620" y="498" text-anchor="middle" style="font-size:18px;font-weight:750;fill:#075985">the total of a country</text>
+  <circle cx="877" cy="131" r="17" fill="#6d28d9"/>
+  <text class="font" x="877" y="137" text-anchor="middle" style="font-size:17px;font-weight:700;fill:#ffffff">3</text>
+  <text class="font" x="904" y="137" text-anchor="start" style="font-size:18px;font-weight:700;fill:#172554">Drop Country, group again</text>
+  <rect x="860" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="938" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">Country</text>
+  <path d="M896 192 L980 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <path class="arrow" d="M938 222 L938 246"/>
+  <text class="mono" x="938" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(Country)</text>
+  <rect x="908" y="290" width="60" height="46" rx="10" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+  <text class="font" x="938" y="322" text-anchor="middle" style="font-size:24px;font-weight:800;fill:#92400e">1</text>
+  <rect x="1024" y="168" width="156" height="48" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="font" x="1102" y="198" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#94a3b8">City</text>
+  <path d="M1060 192 L1144 192" stroke="#94a3b8" stroke-width="2.5"/>
+  <path class="arrow" d="M1102 222 L1102 246"/>
+  <text class="mono" x="1102" y="278" text-anchor="middle" style="font-size:14px;font-weight:700;fill:#334155">GROUPING(City)</text>
+  <rect x="1072" y="290" width="60" height="46" rx="10" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+  <text class="font" x="1102" y="322" text-anchor="middle" style="font-size:24px;font-weight:800;fill:#92400e">1</text>
+  <text class="font" x="860" y="378" text-anchor="start" style="font-size:15px;font-weight:600;fill:#64748b">For example:</text>
+  <rect x="860" y="390" width="120" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="872" y="416" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="984" y="390" width="108" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text class="mono" x="996" y="416" text-anchor="start" style="font-size:15px;font-weight:700;fill:#64748b">NULL</text>
+  <rect x="1096" y="390" width="84" height="40" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.5"/>
+  <text class="font" x="1168" y="416" text-anchor="end" style="font-size:16px;font-weight:700;fill:#1e293b">1500</text>
+  <text class="font" x="1020" y="466" text-anchor="middle" style="font-size:16px;font-weight:600;fill:#334155">adds up all countries, all cities</text>
+  <text class="font" x="1020" y="498" text-anchor="middle" style="font-size:18px;font-weight:750;fill:#6d28d9">the grand total</text>
+  <path class="arrow" d="M392 192 L444 192"/>
+  <path class="arrow" d="M792 192 L844 192"/>
+</svg>

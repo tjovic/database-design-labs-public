@@ -543,20 +543,17 @@ This is exactly the report management asked for in Section 4.1.
 
 ## 4.3 How CUBE works: every combination
 
-Why does `CUBE` return the year totals when `ROLLUP` does not? `ROLLUP` only removes columns from the right. `CUBE` groups by **every combination** of the columns. For `CUBE (Country, YEAR(SaleDate))` that makes four grouping levels, exactly the ones the report needs:
+Why does `CUBE` return the year totals when `ROLLUP` does not? `ROLLUP` always drops the rightmost column, so it can never drop `Country` and keep the year. `CUBE` has no such order: it can **keep or drop each column** separately, and it groups by **every combination**. Two columns give 2 × 2 = 4 combinations, exactly the four levels the report needs:
 
-| Level | The same as | Rows of the report |
-|---|---|---|
-| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
-| `(Country)` | `GROUP BY Country` | the total of each country |
-| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the total of each year |
-| `()` | no `GROUP BY` | the grand total |
+![CUBE (Country, SaleYear) as a two by two grid. Keep both columns: four rows, one per country and year, flags 0 and 0. Keep Country and drop SaleYear: the country totals 700 and 800, flags 0 and 1. Drop Country and keep SaleYear: the year totals 600 and 900, flags 1 and 0; only CUBE has this level. Drop both: the grand total 1500, flags 1 and 1](../images/lab11/cube-combinations.svg)
 
-Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
+In the picture, `SaleYear` and `GROUPING(year)` are short for `YEAR(SaleDate)` and `GROUPING(YEAR(SaleDate))`. The orange level is the one `ROLLUP (Country, YEAR(SaleDate))` cannot return: `GROUPING(Country)` is `1` and `GROUPING(year)` is `0`, so the row is the total of a **year**.
 
 Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. Written with `UNION ALL` as in Section 1.1, this report would be four `SELECT`s; with three columns it would be eight, with four columns sixteen — while the `CUBE` stays one line of `GROUP BY`. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
 
 ![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
+
+Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
 
 > [!NOTE]
 > **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.

@@ -25,7 +25,6 @@ After completing this lab, you should be able to:
 - use `CUBE` to produce every combination of subtotals, and explain why it grows as `2^n`;
 - use `GROUPING SETS` to choose exactly which grouping levels appear, including levels neither `ROLLUP` nor `CUBE` can produce alone;
 - rewrite any `ROLLUP` or `CUBE` as an equivalent `GROUPING SETS` list;
-- explain what `GROUP BY ()` means, and how it differs from a bare aggregate in SQL Server when the input is empty;
 - describe the three parts of a window function's `OVER` clause, and which are mandatory for which function family;
 - use `ROW_NUMBER`, `RANK`, `DENSE_RANK`, and `NTILE`, and explain how they treat ties differently;
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
@@ -85,7 +84,7 @@ VALUES
     ('Light Large',  'Lights',  40);
 ```
 
-`Sale` holds seven sales in two countries, three cities and two years. Both parts of the lab build reports from it.
+`Sale` holds seven sales in two countries, four cities and two years. Both parts of the lab build reports from it.
 
 | IDSale | Country | City | SaleDate | Amount |
 |---:|---|---|---|---:|
@@ -618,7 +617,7 @@ Result:
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
 
-It works: these are the five totals. But the query says it in a roundabout way. It asks for four levels and throws one away, and the reader has to work out from the `HAVING` condition which levels are left.
+It works: these are the five totals. But the query asks for four levels only to throw one away.
 
 ## 5.2 The solution: GROUPING SETS
 
@@ -672,7 +671,36 @@ Result:
 
 This is exactly the report management asked for in Section 5.1.
 
-## 5.3 The general form
+## 5.3 Why not always CUBE and HAVING?
+
+With two columns, the `HAVING` condition in Section 5.1 was short. Now take a report with three columns: revenue for every city, and revenue for every year. It needs only two levels, `(Country, City)` and `(YEAR(SaleDate))`.
+
+`CUBE` with three columns makes **eight** levels. `HAVING` has to describe the two you want to keep, flag by flag:
+
+```sql
+SELECT Country, City, YEAR(SaleDate) AS SaleYear, SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY CUBE (Country, City, YEAR(SaleDate))
+HAVING (GROUPING(Country) = 0 AND GROUPING(City) = 0 AND GROUPING(YEAR(SaleDate)) = 1) -- (Country, City)
+    OR (GROUPING(Country) = 1 AND GROUPING(City) = 1 AND GROUPING(YEAR(SaleDate)) = 0) -- (YEAR(SaleDate))
+ORDER BY Country, City, SaleYear;
+```
+
+`GROUPING SETS` lists the same two levels:
+
+```sql
+SELECT Country, City, YEAR(SaleDate) AS SaleYear, SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY GROUPING SETS ((Country, City), (YEAR(SaleDate)))
+ORDER BY Country, City, SaleYear;
+```
+
+Both return the same six rows: four cities and two years.
+
+> [!IMPORTANT]
+> Both ways are correct. With `CUBE` and `HAVING` you ask for everything and describe what to keep; with `GROUPING SETS` you **name** the levels you want. Every new column doubles the levels of `CUBE` and makes the condition longer, while the `GROUPING SETS` list grows only when the report needs another level.
+
+## 5.4 The general form
 
 The name is literal — a *set of groupings*: the levels you list, and nothing more. `ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.1 and 4.2 could be written like this:
 
@@ -697,7 +725,28 @@ So the three tools differ only in which levels they give you:
 >
 > This lab always writes the inner round brackets, so that every level is easy to see.
 
-## 5.4 A closer look at ()
+## 5.5 Check your understanding
+
+Questions 2 to 4 are about choosing the tool. Decide which rows the result must contain before you think about the syntax.
+
+1. Rewrite `ROLLUP(a, b, c)` as a `GROUPING SETS` list.
+2. You need revenue for every country and city, a subtotal for every country, and a grand total. Which tool do you choose, and why?
+3. You need only the totals: one row per country, one row per year, and the grand total — without the rows per country and year. Which tool do you choose?
+4. You need every combination: rows per country and year, totals per country, totals per year, and the grand total. Which tool do you choose?
+
+<details>
+<summary>Show answers</summary>
+
+1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
+2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.1).
+3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. It returns exactly the levels you list. `CUBE` with `HAVING` gives the same rows, but it asks for the detail level only to remove it, and the condition grows with every column (Section 5.3).
+4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
+
+</details>
+
+## 5.6 Optional: A closer look at ()
+
+The next sections do not need this one. It shows how `()` behaves when the table has no rows.
 
 The level `()` is called the *empty grouping set*. It has no columns, so it divides the table by nothing: all the rows are one group. It can also stand alone, as `GROUP BY ()`:
 
@@ -718,27 +767,6 @@ Both return `1500`. In SQL Server, they differ only when the input has no rows:
 
 > [!NOTE]
 > The missing row does not follow from the meaning of `()`; it is how SQL Server treats an empty input. PostgreSQL, for example, returns one row in both cases. The same goes for reports: in SQL Server, `ROLLUP`, `CUBE` and `GROUPING SETS` over no rows return no grand total row either.
-
-## 5.5 Check your understanding
-
-Questions 2 to 4 are about choosing the tool. Decide which rows the result must contain before you think about the syntax.
-
-1. Rewrite `ROLLUP(a, b, c)` as a `GROUPING SETS` list.
-2. You need revenue for every country and city, a subtotal for every country, and a grand total. Which tool do you choose, and why?
-3. You need only the totals: one row per country, one row per year, and the grand total — without the rows per country and year. Which tool do you choose?
-4. You need every combination: rows per country and year, totals per country, totals per year, and the grand total. Which tool do you choose?
-5. What does `SELECT SUM(Amount) FROM Sale WHERE 1 = 0 GROUP BY ()` return?
-
-<details>
-<summary>Show answers</summary>
-
-1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
-2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.1).
-3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. It returns exactly the levels you list. `CUBE` with `HAVING` gives the same rows, but it asks for the detail level only to remove it (Sections 5.1 and 5.2).
-4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
-5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.4). Without `GROUP BY ()`, the same query returns one row with `NULL`.
-
-</details>
 
 ---
 
@@ -1836,7 +1864,7 @@ DROP DATABASE SalesLab;
 - **`NULL` in a grouped result has two meanings.** Use `GROUPING(col)` to tell "dropped to make a total" apart from "really `NULL`", `CASE WHEN GROUPING(col) = 1 THEN 'Total' ...` to label the totals, and `ORDER BY GROUPING(col), col` to put them under their rows.
 - **`CUBE(a, b, c)` explores every combination.** `2^n` levels — reach for it only when you need them all.
 - **`GROUPING SETS` is the underlying primitive.** Every `ROLLUP` and `CUBE` can be rewritten as one; use it directly when you want exact control.
-- **`GROUP BY ()` gives the grand total.** In SQL Server it differs from a bare aggregate only on an empty input: no row instead of one row with `NULL`.
+- **`()` is the grand total**: the level with no grouping columns.
 - **Window functions aggregate without collapsing.** Every input row survives; each gets one extra column summarizing its neighborhood. Before writing a query, ask: every source row, or one row per group?
 - **The shape is always `func(...) OVER (PARTITION BY ... ORDER BY ... frame)`.** Three optional pieces, each with a specific job.
 - **Three families.** Ranking (`ROW_NUMBER`, `RANK`, `DENSE_RANK`, `NTILE`), aggregate (`SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`), analytical (`FIRST_VALUE`, `LAST_VALUE`, `LAG`, `LEAD`).

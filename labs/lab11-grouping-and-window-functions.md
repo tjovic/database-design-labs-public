@@ -6,8 +6,8 @@ Every lab so far has been about building a database — tables, procedures, inde
 
 This lab answers two kinds of questions:
 
-- **Part A – Advanced grouping.** A report with subtotals for every country and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
-- **Part B – Window functions.** Every sale **and** the total of its country on the same row, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
+- **Part A – Advanced grouping.** A report with subtotals for every group and a grand total at the bottom. Writing that in plain SQL usually means several queries glued together with `UNION`. Three extensions to `GROUP BY` produce that shape in a single query.
+- **Part B – Window functions.** Every single row **and** the total of its group next to it, a ranking, or a running total that updates on every row. `GROUP BY` cannot do this, because it collapses the rows. A window function aggregates **without collapsing them**.
 
 > [!IMPORTANT]
 > **Core idea:** `GROUP BY` collapses rows into groups. `ROLLUP`, `CUBE`, and `GROUPING SETS` run several `GROUP BY`s at once and stack the results. A window function, `OVER (PARTITION BY ... ORDER BY ...)`, keeps every row and adds a column that summarizes the rows around it.
@@ -31,9 +31,9 @@ After completing this lab, you should be able to:
 - rank the rows of a `GROUP BY` result with a window function ordered by an aggregate;
 - filter by the result of a window function with a subquery in `FROM`;
 - use `SUM`/`AVG`/`COUNT`/`MIN`/`MAX` with `OVER`, and explain why adding `ORDER BY` turns a constant into a running total;
-- choose between `ROWS` and `RANGE` framing, and write the most common frames.
+- choose between `ROWS` and `RANGE` framing, and write the most common frames;
 - use `LAG` and `LEAD` to compare a row to its neighbors in an ordered partition;
-- explain why `LAST_VALUE` needs an explicit frame, and write that frame correctly;
+- explain why `LAST_VALUE` needs an explicit frame, and write that frame correctly.
 
 ---
 
@@ -472,27 +472,9 @@ The country totals and the grand total are here, but two rows of the report are 
 
 Changing the order of the columns does not help. `ROLLUP (YEAR(SaleDate), Country)` returns the year totals, but loses the country totals. `ROLLUP` goes up **one** path and always removes the column on the right first. That was right for country and city, where one is above the other. Country and year are **independent**: neither is above the other, so the report needs the totals on both paths.
 
-## 4.2 The algorithm
+## 4.2 The solution: CUBE
 
-`CUBE` has the same syntax as `ROLLUP`, but it groups by **every combination** of the columns. `CUBE (Country, YEAR(SaleDate))` gives four grouping levels, exactly the ones the report needs:
-
-| Level | The same as | Rows of the report |
-|---|---|---|
-| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
-| `(Country)` | `GROUP BY Country` | the total of each country |
-| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the total of each year |
-| `()` | no `GROUP BY` | the grand total |
-
-Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
-
-Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. Written with `UNION ALL` as in Section 1.1, this report would be four `SELECT`s; with three columns it would be eight, with four columns sixteen — while the `CUBE` stays one line of `GROUP BY`. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
-
-![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
-
-> [!NOTE]
-> **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.
-
-## 4.3 Demo: country and year
+`CUBE` takes both paths at once. Keep the query from Section 4.1 and change one word, `ROLLUP` to `CUBE`:
 
 ```sql
 SELECT
@@ -500,7 +482,7 @@ SELECT
     YEAR(SaleDate) AS SaleYear,
     SUM(Amount) AS Revenue
 FROM Sale
-GROUP BY CUBE (Country, YEAR(SaleDate)) -- NEW: every combination
+GROUP BY CUBE (Country, YEAR(SaleDate)) -- NEW: CUBE instead of ROLLUP
 ORDER BY Country, SaleYear;
 ```
 
@@ -554,6 +536,26 @@ Result:
 
 This is exactly the report management asked for in Section 4.1.
 
+## 4.3 How CUBE works: every combination
+
+Why does `CUBE` return the year totals when `ROLLUP` does not? `ROLLUP` only removes columns from the right. `CUBE` groups by **every combination** of the columns. For `CUBE (Country, YEAR(SaleDate))` that makes four grouping levels, exactly the ones the report needs:
+
+| Level | The same as | Rows of the report |
+|---|---|---|
+| `(Country, SaleYear)` | `GROUP BY Country, YEAR(SaleDate)` | one per country and year |
+| `(Country)` | `GROUP BY Country` | the total of each country |
+| `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | the total of each year |
+| `()` | no `GROUP BY` | the grand total |
+
+Whether a combination is useful depends on what the columns mean in the business, not on the syntax. `CUBE (Country, City)` would add rows grouped by `City` alone, "revenue for this city across all countries". In this data every city belongs to exactly one country, so those rows would only repeat the detail rows.
+
+Each new column doubles the number of levels: for n columns, `CUBE` gives 2^n. Written with `UNION ALL` as in Section 1.1, this report would be four `SELECT`s; with three columns it would be eight, with four columns sixteen — while the `CUBE` stays one line of `GROUP BY`. `ROLLUP` is a straight line up the hierarchy; `CUBE` is the entire lattice of combinations:
+
+![ROLLUP (a, b, c) is a line of four grouping levels: (a, b, c), (a, b), (a), (). CUBE (a, b, c) is a lattice of all eight combinations: (a, b, c); (a, b), (a, c), (b, c); (a), (b), (c); and (). The four ROLLUP levels are highlighted inside the lattice](../images/lab11/rollup-line-cube-lattice.svg)
+
+> [!NOTE]
+> **Why "cube"?** The name comes from the *data cube* of analytical (OLAP) systems: each grouping column is one dimension, one axis of the cube. With three columns the cube has three axes, and `CUBE` computes the totals for every axis and every combination of them — every face, edge and corner of the cube.
+
 ## 4.4 When to use CUBE — and when not
 
 | Use CUBE when | Don't use CUBE when |
@@ -596,7 +598,7 @@ This is exactly the report management asked for in Section 4.1.
 | `(SaleYear)` | `GROUP BY YEAR(SaleDate)` | one per year |
 | `()` | no `GROUP BY` | the grand total |
 
-`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 4.3 could be written like this:
+`ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.2 and 4.2 could be written like this:
 
 ```text
 ROLLUP (Country, City)          ==  GROUPING SETS ((Country, City), (Country), ())
@@ -613,7 +615,7 @@ CUBE (Country, YEAR(SaleDate))  ==  GROUPING SETS ((Country, YEAR(SaleDate)), (C
 
 ## 5.2 Demo: totals without the detail rows
 
-Management now wants only the totals from Section 4.3: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
+Management now wants only the totals from Section 4.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
 
 ```sql
 SELECT
@@ -640,7 +642,7 @@ Result:
 | Croatia | NULL | 700 |
 | Germany | NULL | 800 |
 
-These are the rows of the `CUBE` result in Section 4.3 without the four green detail rows: the totals per year, per country and the grand total. The labels and the order are left out here to keep the query short; they work in the same way.
+These are the rows of the `CUBE` result in Section 4.2 without the four green detail rows: the totals per year, per country and the grand total. The labels and the order are left out here to keep the query short; they work in the same way.
 
 Neither `ROLLUP` nor `CUBE` can produce this shape alone; both would include the detail rows. `GROUPING SETS` lets you skip them.
 
@@ -688,7 +690,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
 2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.2).
 3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.2).
-4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.3).
+4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
 5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.3). Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
@@ -710,7 +712,7 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 
 # 🟩 Part B – Window Functions
 
-Part A produced subtotals and grand totals in one query — but every one of `ROLLUP`, `CUBE`, and `GROUPING SETS` *collapses* rows. Each group becomes one output row; the detail is gone. That's fine for a report. It's no help when you want to see every sale **and** the total of its country on the same row, or rank rows without losing the rows themselves, or compute a running total that updates on every row.
+Part A produced subtotals and grand totals in one query — but every one of `ROLLUP`, `CUBE`, and `GROUPING SETS` *collapses* rows. Each group becomes one output row; the detail is gone. That's fine for a report. It's no help when you want to see every single row **and** the total of its group next to it, or rank rows without losing the rows themselves, or compute a running total that updates on every row.
 
 The tool built for exactly that is the window function. It aggregates across a set of rows **without collapsing them**.
 

@@ -594,34 +594,11 @@ The report from Section 4.2 is too detailed for the monthly meeting. Management 
 
 <img src="../images/lab11/totals-only-report.svg" width="600" alt="The requested report, Revenue Totals by Country and by Year, with the columns Country, SaleYear and Revenue. Croatia, Total, 700; Germany, Total, 800; Total, 2024, 600; Total, 2025, 900; Total, Total, 1500">
 
-**First try: `CUBE` and a filter.** `CUBE` returns all these rows, and four detail rows too. In a detail row no column was dropped, so both flags are `0`. `HAVING` can remove those rows:
-
-```sql
-SELECT
-    Country,
-    YEAR(SaleDate) AS SaleYear,
-    SUM(Amount) AS Revenue
-FROM Sale
-GROUP BY CUBE (Country, YEAR(SaleDate))
-HAVING GROUPING(Country) = 1 OR GROUPING(YEAR(SaleDate)) = 1 -- NEW: only rows where a column was dropped
-ORDER BY Country, SaleYear;
-```
-
-Result:
-
-| Country | SaleYear | Revenue |
-|---|---|---:|
-| NULL | NULL | 1500 |
-| NULL | 2024 | 600 |
-| NULL | 2025 | 900 |
-| Croatia | NULL | 700 |
-| Germany | NULL | 800 |
-
-It works: these are the five totals. But the query asks for four levels only to throw one away.
+`CUBE` from Section 4.2 returns these five rows, but also the four detail rows per country and year. `ROLLUP` includes the detail rows too, and it gives the totals in only one direction. Neither has a way to say "leave this level out".
 
 ## 5.2 The solution: GROUPING SETS
 
-`GROUPING SETS` says it directly: you list exactly the levels you want.
+With `GROUPING SETS` you list exactly the levels you want, and you get nothing else:
 
 ```sql
 SELECT
@@ -638,7 +615,17 @@ GROUP BY GROUPING SETS -- NEW: list the levels explicitly
 ORDER BY Country, SaleYear;
 ```
 
-The result is the same five rows. Add the labels and the order as in Section 4.2:
+Result:
+
+| Country | SaleYear | Revenue |
+|---|---|---:|
+| NULL | NULL | 1500 |
+| NULL | 2024 | 600 |
+| NULL | 2025 | 900 |
+| Croatia | NULL | 700 |
+| Germany | NULL | 800 |
+
+The right five rows are here. Add the labels and the order as in Section 4.2:
 
 ```sql
 SELECT
@@ -671,9 +658,22 @@ Result:
 
 This is exactly the report management asked for in Section 5.1.
 
-## 5.3 Why not always CUBE and HAVING?
+## 5.3 Why not CUBE and HAVING?
 
-With two columns, the `HAVING` condition in Section 5.1 was short. Now take a report with three columns: revenue for every city, and revenue for every year. It needs only two levels, `(Country, City)` and `(YEAR(SaleDate))`.
+You may have thought of another way: keep `CUBE`, and remove the detail rows with `HAVING`. In a detail row no column was dropped, so both flags are `0`:
+
+```sql
+SELECT
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY CUBE (Country, YEAR(SaleDate))
+HAVING GROUPING(Country) = 1 OR GROUPING(YEAR(SaleDate)) = 1 -- NEW: only rows where a column was dropped
+ORDER BY Country, SaleYear;
+```
+
+This is correct: it returns the same five rows as `GROUPING SETS` in Section 5.2. With two columns, the condition is also short. Now take a report with three columns: revenue for every city, and revenue for every year. It needs only two levels, `(Country, City)` and `(YEAR(SaleDate))`.
 
 `CUBE` with three columns makes **eight** levels. `HAVING` has to describe the two you want to keep, flag by flag:
 

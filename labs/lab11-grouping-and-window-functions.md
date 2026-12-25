@@ -589,11 +589,40 @@ Whether a combination is useful depends on what the columns mean in the business
 
 # Section 5 – GROUPING SETS: Pick Your Own
 
-## 5.1 The request: totals without the detail rows
+## 5.1 The next request: only the totals
 
-Management now wants only the totals from Section 4.2: one row per country, one row per year, and the grand total — without the four country-and-year detail rows.
+The report from Section 4.2 is too detailed for the monthly meeting. Management now wants only the totals, without the rows per country and year:
 
-Neither `ROLLUP` nor `CUBE` can produce this result alone: both always include the detail rows. `GROUPING SETS` lets you list exactly the levels you want:
+<img src="../images/lab11/totals-only-report.svg" width="600" alt="The requested report, Revenue Totals by Country and by Year, with the columns Country, SaleYear and Revenue. Croatia, Total, 700; Germany, Total, 800; Total, 2024, 600; Total, 2025, 900; Total, Total, 1500">
+
+**First try: `CUBE` and a filter.** `CUBE` returns all these rows, and four detail rows too. In a detail row no column was dropped, so both flags are `0`. `HAVING` can remove those rows:
+
+```sql
+SELECT
+    Country,
+    YEAR(SaleDate) AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY CUBE (Country, YEAR(SaleDate))
+HAVING GROUPING(Country) = 1 OR GROUPING(YEAR(SaleDate)) = 1 -- NEW: only rows where a column was dropped
+ORDER BY Country, SaleYear;
+```
+
+Result:
+
+| Country | SaleYear | Revenue |
+|---|---|---:|
+| NULL | NULL | 1500 |
+| NULL | 2024 | 600 |
+| NULL | 2025 | 900 |
+| Croatia | NULL | 700 |
+| Germany | NULL | 800 |
+
+It works: these are the five totals. But the query says it in a roundabout way. It asks for four levels and throws one away, and the reader has to work out from the `HAVING` condition which levels are left.
+
+## 5.2 The solution: GROUPING SETS
+
+`GROUPING SETS` says it directly: you list exactly the levels you want.
 
 ```sql
 SELECT
@@ -610,19 +639,40 @@ GROUP BY GROUPING SETS -- NEW: list the levels explicitly
 ORDER BY Country, SaleYear;
 ```
 
+The result is the same five rows. Add the labels and the order as in Section 4.2:
+
+```sql
+SELECT
+    CASE WHEN GROUPING(Country) = 1 THEN 'Total'
+         ELSE Country
+    END AS Country,
+    CASE WHEN GROUPING(YEAR(SaleDate)) = 1 THEN 'Total'
+         ELSE CAST(YEAR(SaleDate) AS varchar(4))
+    END AS SaleYear,
+    SUM(Amount) AS Revenue
+FROM Sale
+GROUP BY GROUPING SETS
+(
+    (Country),
+    (YEAR(SaleDate)),
+    ()
+)
+ORDER BY GROUPING(Country), Country, GROUPING(YEAR(SaleDate)), YEAR(SaleDate);
+```
+
 Result:
 
 | Country | SaleYear | Revenue |
 |---|---|---:|
-| NULL | NULL | 1500 |
-| NULL | 2024 | 600 |
-| NULL | 2025 | 900 |
-| Croatia | NULL | 700 |
-| Germany | NULL | 800 |
+| **Croatia** | **Total** | **700** |
+| **Germany** | **Total** | **800** |
+| **Total** | **2024** | **600** |
+| **Total** | **2025** | **900** |
+| **Total** | **Total** | **1500** |
 
-This is the `CUBE` result from Section 4.2 without the four green detail rows. The labels and the order are left out here to keep the query short; they work in the same way as in Section 4.2.
+This is exactly the report management asked for in Section 5.1.
 
-## 5.2 The general form
+## 5.3 The general form
 
 The name is literal — a *set of groupings*: the levels you list, and nothing more. `ROLLUP` and `CUBE` are shortcuts for specific `GROUPING SETS` lists. The reports of Sections 2.1 and 4.2 could be written like this:
 
@@ -647,7 +697,7 @@ So the three tools differ only in which levels they give you:
 >
 > This lab always writes the inner round brackets, so that every level is easy to see.
 
-## 5.3 A closer look at ()
+## 5.4 A closer look at ()
 
 The level `()` is called the *empty grouping set*. It has no columns, so it divides the table by nothing: all the rows are one group. It can also stand alone, as `GROUP BY ()`:
 
@@ -669,7 +719,7 @@ Both return `1500`. In SQL Server, they differ only when the input has no rows:
 > [!NOTE]
 > The missing row does not follow from the meaning of `()`; it is how SQL Server treats an empty input. PostgreSQL, for example, returns one row in both cases. The same goes for reports: in SQL Server, `ROLLUP`, `CUBE` and `GROUPING SETS` over no rows return no grand total row either.
 
-## 5.4 Check your understanding
+## 5.5 Check your understanding
 
 Questions 2 to 4 are about choosing the tool. Decide which rows the result must contain before you think about the syntax.
 
@@ -684,9 +734,9 @@ Questions 2 to 4 are about choosing the tool. Decide which rows the result must 
 
 1. `GROUPING SETS ((a, b, c), (a, b), (a), ())`.
 2. `ROLLUP (Country, City)`. Country and city form a hierarchy, and the report needs exactly the levels on the way up: `(Country, City)`, `(Country)`, `()` (Section 2.1).
-3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. Neither `ROLLUP` nor `CUBE` can skip the detail level; `GROUPING SETS` returns only the levels you list (Section 5.1).
+3. `GROUPING SETS ((Country), (YEAR(SaleDate)), ())`. It returns exactly the levels you list. `CUBE` with `HAVING` gives the same rows, but it asks for the detail level only to remove it (Sections 5.1 and 5.2).
 4. `CUBE (Country, YEAR(SaleDate))`. Country and year are independent, and the report needs all four combinations (Section 4.2).
-5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.3). Without `GROUP BY ()`, the same query returns one row with `NULL`.
+5. In SQL Server, no rows: `WHERE 1 = 0` leaves an empty input, and for an empty input SQL Server returns no row for `()` (Section 5.4). Without `GROUP BY ()`, the same query returns one row with `NULL`.
 
 </details>
 

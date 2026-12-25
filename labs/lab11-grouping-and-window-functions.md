@@ -261,7 +261,10 @@ The report from Section 2.2 has the right numbers, but two problems from Section
 
 ## 3.1 GROUPING(): which rows are totals?
 
-`GROUPING(col)` returns `1` if `col` was rolled away to produce the current row, and `0` otherwise:
+A total adds up many rows: `700` adds up all the cities of Croatia, and `1500` adds up all the countries and all their cities. `GROUPING(col)` asks about one column: **does this row add up all the values of `col`?**
+
+- `1` means yes: the column was rolled away, and its `NULL` stands for "all";
+- `0` means no: the row belongs to one value of the column.
 
 ```sql
 SELECT
@@ -287,13 +290,16 @@ Result:
 | Germany | Berlin | 600 | 0 | 0 |
 | Germany | Munich | 200 | 0 | 0 |
 
-A `1` marks the column that is **gone**; the row is named after what is **left**. Where `CityRolledUp` is `1`, all cities were added together and only the country is left, so the row is a *country* subtotal:
+Take three rows from the result and read their flags:
 
-| CountryRolledUp | CityRolledUp | What is left | The row is |
-|:---:|:---:|---|---|
-| 0 | 0 | `Country`, `City` | a city |
-| 0 | **1** | `Country` | a country subtotal |
-| **1** | **1** | nothing | the grand total |
+| Row | CountryRolledUp | CityRolledUp | It adds up | So it is |
+|---|:---:|:---:|---|---|
+| `Croatia, Split, 400` | 0 | 0 | one country, one city | a city row |
+| `Croatia, NULL, 700` | 0 | **1** | one country, **all** its cities | the total of a country |
+| `NULL, NULL, 1500` | **1** | **1** | **all** countries, **all** cities | the grand total |
+
+> [!TIP]
+> `CityRolledUp = 1` does not mean "the total of a city". It means that all the cities were added up, so what you see is the total of their **country**.
 
 ## 3.2 Readable labels
 

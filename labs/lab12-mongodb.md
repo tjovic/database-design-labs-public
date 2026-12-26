@@ -1524,24 +1524,7 @@ Result (customer 1 and customer 19978 of 9):
 
 For each customer, `$lookup` finds the cities whose `foreignField` equals the customer's `localField`, and puts them into a new field named by `as`:
 
-```text
-Customer document after $lookup
-
-{
-  IDCustomer: 1,
-  FirstName: 'Gustavo',
-  ...
-  CityID: 9, ─────────────────────────────┐  localField
-  City: [                                 │
-    { _id: ObjectId('…'),                 │  a copy of the City document
-      IDCity: 9, ◄────────────────────────┘  foreignField
-      Name: 'Milano',
-      StateID: 3 }
-  ]
-  └──┬──┘
-     as: a new field, always an array
-}
-```
+![How $lookup joins two collections. Before: the Customer document holds CityID 9, the localField, which matches IDCity 9, the foreignField, in the City document. After $lookup: the customer has a new field City, named by as, an array with a copy of the matching city. Without a match, as for Ivan Horvat, the array is empty](../images/lab12/lookup-result.svg)
 
 Three things differ from a SQL `JOIN`:
 

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="590" viewBox="0 0 1400 590" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">How $lookup joins two collections</title>
+  <desc id="svgDesc">Before: the Customer document holds CityID 9 (localField), which matches IDCity 9 (foreignField) in the City document. After $lookup: the customer has a new field City, named by as, which is an array with a copy of the matching city. A customer without a match gets an empty array.</desc>
+  <defs>
+    <filter id="shadow" x="-12%" y="-12%" width="124%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L6,3 L0,6 z" fill="#6d28d9"/>
+    </marker>
+    <style>
+      .font { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 18px; fill: #1e293b; }
+      .section { font-size: 20px; font-weight: 750; letter-spacing: 1.2px; }
+      .label { font-size: 15px; font-weight: 700; }
+      .note { font-size: 17px; fill: #334155; }
+    </style>
+  </defs>
+  <rect width="1400" height="590" fill="#ffffff"/>
+  <rect x="30" y="30" width="655" height="530" rx="22" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="2.5"/>
+  <rect x="167" y="52" width="380" height="42" rx="21" fill="#ede9fe"/>
+  <text class="font section" x="357" y="80" text-anchor="middle" fill="#6d28d9">BEFORE: TWO COLLECTIONS</text>
+  <rect x="60" y="150" width="290" height="220" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font label" x="76" y="142" text-anchor="start" fill="#6d28d9">Customer</text>
+  <text class="mono" x="82" y="184" xml:space="preserve">{</text>
+  <text class="mono" x="97" y="216" xml:space="preserve">IDCustomer: 1,</text>
+  <text class="mono" x="97" y="248" xml:space="preserve">FirstName: 'Gustavo',</text>
+  <text class="mono" x="97" y="280" xml:space="preserve">...</text>
+  <rect x="88" y="296" width="140" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="mono" x="97" y="319" xml:space="preserve">CityID: 9</text>
+  <text class="mono" x="82" y="356" xml:space="preserve">}</text>
+  <rect x="425" y="150" width="235" height="190" rx="14" fill="#ffffff" stroke="#a78bfa" stroke-width="2.5" filter="url(#shadow)"/>
+  <text class="font label" x="441" y="142" text-anchor="start" fill="#6d28d9">City</text>
+  <text class="mono" x="447" y="184" xml:space="preserve">{</text>
+  <rect x="453" y="196" width="130" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa" stroke-width="2"/>
+  <text class="mono" x="462" y="219" xml:space="preserve">IDCity: 9,</text>
+  <text class="mono" x="462" y="254" xml:space="preserve">Name: 'Milano',</text>
+  <text class="mono" x="462" y="286" xml:space="preserve">StateID: 3</text>
+  <text class="mono" x="447" y="320" xml:space="preserve">}</text>
+  <path d="M228 313 C330 313 350 213 446 213" fill="none" stroke="#6d28d9" stroke-width="3" marker-end="url(#arrowHead)"/>
+  <text class="font label" x="158" y="400" text-anchor="middle" fill="#6d28d9">localField: CityID</text>
+  <text class="font label" x="542" y="372" text-anchor="middle" fill="#6d28d9">foreignField: IDCity</text>
+  <text class="font note" x="357" y="478" text-anchor="middle">For each customer, $lookup finds the cities</text>
+  <text class="font note" x="357" y="504" text-anchor="middle">whose IDCity equals the CityID of the customer</text>
+  <rect x="715" y="30" width="655" height="530" rx="22" fill="#f0f9ff" stroke="#bae6fd" stroke-width="2.5"/>
+  <rect x="852" y="52" width="380" height="42" rx="21" fill="#e0f2fe"/>
+  <text class="font section" x="1042" y="80" text-anchor="middle" fill="#0369a1">AFTER $lookup</text>
+  <rect x="775" y="150" width="535" height="290" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="3.5" filter="url(#shadow)"/>
+  <text class="font label" x="791" y="142" text-anchor="start" fill="#0369a1">Customer</text>
+  <text class="mono" x="800" y="184" xml:space="preserve">{</text>
+  <text class="mono" x="815" y="214" xml:space="preserve">IDCustomer: 1, FirstName: 'Gustavo', ...</text>
+  <text class="mono" x="815" y="244" xml:space="preserve">CityID: 9,</text>
+  <rect x="815" y="268" width="470" height="132" rx="14" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2.5"/>
+  <text class="mono" x="831" y="298" xml:space="preserve">City: [</text>
+  <rect x="851" y="312" width="418" height="44" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+  <text class="mono" x="863" y="340" xml:space="preserve">{ IDCity: 9, Name: 'Milano', ... }</text>
+  <text class="mono" x="831" y="386" xml:space="preserve">]</text>
+  <text class="font label" x="1269" y="386" text-anchor="end" fill="#0369a1">as: City — always an array</text>
+  <text class="mono" x="800" y="426" xml:space="preserve">}</text>
+  <text class="font note" x="1042" y="478" text-anchor="middle">The matching city is copied into the new field City</text>
+  <text class="font note" x="1042" y="504" text-anchor="middle">No match (Ivan Horvat): the array is empty, City: [ ]</text>
+</svg>

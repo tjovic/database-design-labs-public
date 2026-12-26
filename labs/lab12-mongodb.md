@@ -95,11 +95,69 @@ Every block starts with `use('AdventureWorksENG');`, so you can select and run e
 > [!NOTE]
 > The values in your `_id` fields will be different from the ones in this lab — MongoDB generates them.
 
+### Step 5 – Load the data
+
+This block creates four collections in the database `AdventureWorksENG`. The states, cities and customers are the ones you know from SQL Server; `Catalog` holds three products of a web shop. You will learn the commands in Section 3. For now, just run the whole block:
+
+```javascript
+use('AdventureWorksENG');
+
+// Start clean, so that you can run this block again at any time
+db.State.drop();
+db.City.drop();
+db.Customer.drop();
+db.Catalog.drop();
+db.CustomerProfile.drop();
+
+db.State.insertMany([
+    { IDState: 1, Name: 'Croatia' },
+    { IDState: 2, Name: 'Germany' },
+    { IDState: 3, Name: 'Italy' }
+]);
+
+db.City.insertMany([
+    { IDCity: 1,  Name: 'Zagreb',    StateID: 1 },
+    { IDCity: 2,  Name: 'Osijek',    StateID: 1 },
+    { IDCity: 3,  Name: 'Pula',      StateID: 1 },
+    { IDCity: 4,  Name: 'Rijeka',    StateID: 1 },
+    { IDCity: 5,  Name: 'Split',     StateID: 1 },
+    { IDCity: 6,  Name: 'Berlin',    StateID: 2 },
+    { IDCity: 7,  Name: 'Dresden',   StateID: 2 },
+    { IDCity: 8,  Name: 'Frankfurt', StateID: 2 },
+    { IDCity: 9,  Name: 'Milano',    StateID: 3 },
+    { IDCity: 10, Name: 'Rome',      StateID: 3 },
+    { IDCity: 11, Name: 'Napoli',    StateID: 3 },
+    { IDCity: 12, Name: 'Certaldo',  StateID: 3 },
+    { IDCity: 13, Name: 'Venice',    StateID: 3 }
+]);
+
+db.Customer.insertMany([
+    { IDCustomer: 1, FirstName: 'Gustavo',   LastName: 'Achong',      Email: 'gustavo0@adventure-works.com',   PhoneNumber: '398-555-0132',         CityID: 9 },
+    { IDCustomer: 2, FirstName: 'Catherine', LastName: 'Abel',        Email: 'catherine0@adventure-works.com', PhoneNumber: '747-555-0171',         CityID: 13 },
+    { IDCustomer: 3, FirstName: 'Kim',       LastName: 'Abercrombie', Email: 'kim2@adventure-works.com',       PhoneNumber: '334-555-0137',         CityID: 3 },
+    { IDCustomer: 4, FirstName: 'Humberto',  LastName: 'Acevedo',     Email: 'humberto0@adventure-works.com',  PhoneNumber: '599-555-0127',         CityID: 5 },
+    { IDCustomer: 5, FirstName: 'Pilar',     LastName: 'Ackerman',    Email: 'pilar1@adventure-works.com',     PhoneNumber: '1 (11) 500 555-0132',  CityID: 2 },
+    { IDCustomer: 6, FirstName: 'Frances',   LastName: 'Adams',       Email: 'frances0@adventure-works.com',   PhoneNumber: '991-555-0183',         CityID: 9 },
+    { IDCustomer: 7, FirstName: 'Margaret',  LastName: 'Smith',       Email: 'margaret0@adventure-works.com',  PhoneNumber: '959-555-0151',         CityID: 3 },
+    { IDCustomer: 8, FirstName: 'Carla',     LastName: 'Adams',       Email: 'carla0@adventure-works.com',     PhoneNumber: '107-555-0138',         CityID: 6 }
+]);
+
+db.Catalog.insertMany([
+    { IDProduct: 1, Name: 'Road Bike',    Price: 1200, FrameSize: 54, Gears: 22 },
+    { IDProduct: 2, Name: 'Jersey',       Price: 50,   Size: 'M', Color: 'Red' },
+    { IDProduct: 3, Name: 'Water Bottle', Price: 5,    VolumeMl: 750 }
+]);
+```
+
+The result panel shows the last statement: `acknowledged: true` and three `insertedIds`, one for each product. The data is ready.
+
+The customers are the first eight customers of `AdventureWorksENG`, with the same IDs and values as in SQL Server.
+
 ---
 
 # 🟦 Part A – First Documents
 
-No theory yet: one request from a web shop, a few lines of code, and then a look at what you have just used.
+No theory yet: one request from a web shop, the same data in a table and in documents, and then a look at what is different.
 
 # Section 1 – Your First Documents
 
@@ -111,7 +169,7 @@ A web shop wants to store its product catalog. It starts with three products, an
 - a jersey with a size and a color;
 - a water bottle with a volume.
 
-**First try: one table in SQL Server.** A table needs one column for every attribute of every product:
+**In a relational database**, a table needs one column for every attribute of every product:
 
 | IDProduct | Name | Price | FrameSize | Gears | Size | Color | VolumeMl |
 |---:|---|---:|---:|---:|---|---|---:|
@@ -121,24 +179,13 @@ A web shop wants to store its product catalog. It starts with three products, an
 
 Almost half of the table is `NULL`, with only three products. Every new kind of product makes it wider: a helmet light with a battery life needs an `ALTER TABLE` before it can be stored.
 
-## 1.2 The solution: one document per product
+## 1.2 The same products as documents
 
-In MongoDB, every product is a **document** that holds only its own attributes. Run this block in your playground:
-
-```javascript
-use('AdventureWorksENG');
-db.Catalog.insertMany([
-    { IDProduct: 1, Name: 'Road Bike',    Price: 1200, FrameSize: 54, Gears: 22 },
-    { IDProduct: 2, Name: 'Jersey',       Price: 50,   Size: 'M', Color: 'Red' },
-    { IDProduct: 3, Name: 'Water Bottle', Price: 5,    VolumeMl: 750 }
-]);
-```
-
-You did not create a database or a table, and you did not list any columns. Look at what was stored:
+In MongoDB, every product is a **document** that holds only its own attributes. The three products are already in the collection `Catalog`. Read them:
 
 ```javascript
 use('AdventureWorksENG');
-db.Catalog.find({});
+db.Catalog.find({});               // like SELECT * FROM Catalog
 ```
 
 Result:
@@ -195,7 +242,18 @@ db.Catalog.find({ Size: 'M' });    // like WHERE Size = 'M'
 
 Result: one document, the jersey. The products without `Size` do not match, and there is no error.
 
-## 1.4 What you have just used
+## 1.4 What is different?
+
+| | Relational database | Document database |
+|---|---|---|
+| **Where is the structure defined?** | Once, in the table; every row has the same columns | In every document; each one brings its own fields |
+| **A product without a frame size** | `NULL` in the column `FrameSize` | No field `FrameSize` |
+| **A new kind of product** | `ALTER TABLE` first, then `INSERT` | Only the insert |
+| **Who checks names and types?** | The database | The application, by default |
+
+The last row is the price of the freedom in the first three. Section 3.3 shows what it can cost.
+
+## 1.5 New names for familiar things
 
 | Relational (SQL Server) | MongoDB | In the example |
 |---|---|---|
@@ -207,7 +265,7 @@ Result: one document, the jersey. The products without `Size` do not match, and 
 
 A document is written in **JSON** notation — the same notation you used with `OPENJSON` and `FOR JSON` in [Lab 08](lab08-complex-parameters.md). MongoDB stores it in **BSON** (binary JSON), a binary form that also knows data types JSON does not have, such as dates and `ObjectId`.
 
-You did not write the `_id` field, but every document has one. It is the document's primary key, and its only requirement is that it is **unique** within the collection. If you insert a document without `_id`, MongoDB adds one of type **`ObjectId`** — a 12-byte value that is unique without a central counter, so several servers can generate them at the same time.
+The block that loaded the data contains no `_id` field, but every document in the result has one. It is the document's primary key, and its only requirement is that it is **unique** within the collection. If you insert a document without `_id`, MongoDB adds one of type **`ObjectId`** — a 12-byte value that is unique without a central counter, so several servers can generate them at the same time.
 
 So each product has **two** identifiers, and they are not the same thing:
 
@@ -219,7 +277,7 @@ So each product has **two** identifiers, and they are not the same thing:
 
 To MongoDB, `IDProduct` is just an ordinary field; it knows nothing about its meaning.
 
-## 1.5 Check your understanding
+## 1.6 Check your understanding
 
 1. What is the MongoDB counterpart of a table, a row and a primary key?
 2. What does MongoDB do when you insert a document without an `_id`?
@@ -248,7 +306,7 @@ All examples in Part B run in order. Each section continues with the data the pr
 show dbs
 ```
 
-Result (on a new Atlas cluster, after Section 1):
+Result (on a new Atlas cluster, after loading the data):
 
 ```javascript
 [
@@ -259,13 +317,13 @@ Result (on a new Atlas cluster, after Section 1):
 ]
 ```
 
-`AdventureWorksENG` is there, although you never created it: MongoDB created it when Section 1 stored the first document. Your sizes will be different. `admin` and `local` are system databases (Section 2.4). `sample_mflix` is a sample database (movies) that Atlas loads into a new cluster; this lab does not use it.
+`AdventureWorksENG` is there, although no command created it: MongoDB created it when the first document was stored. Your sizes will be different. `admin` and `local` are system databases (Section 2.4). `sample_mflix` is a sample database (movies) that Atlas loads into a new cluster; this lab does not use it.
 
 ## 2.2 Choose a database and create a collection
 
 ```javascript
 use('AdventureWorksENG');           // NEW: choose the database
-db.createCollection('State');       // NEW: create an empty collection
+db.createCollection('Review');      // NEW: create an empty collection
 ```
 
 `use` chooses the database that `db` refers to. There is no `CREATE DATABASE`: the database is created the first time something is stored in it. `createCollection` creates an empty collection.
@@ -281,10 +339,13 @@ Result:
 
 ```text
 Catalog
+City
+Customer
+Review
 State
 ```
 
-`createCollection` is optional. Inserting a document into a collection that does not exist creates the collection automatically — that is how `Catalog` was created in Section 1.2, and how `City` and `Customer` will be created in Section 3.2.
+`createCollection` is optional. Inserting a document into a collection that does not exist creates the collection automatically — that is how the other four collections were created when you loaded the data.
 
 ## 2.4 Naming rules and system databases
 
@@ -372,7 +433,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 ```javascript
 use('AdventureWorksENG');
 db.State.insertOne(                 // NEW
-    { IDState: 1, Name: 'Croatia' }
+    { IDState: 4, Name: 'France' }
 );
 ```
 
@@ -393,9 +454,9 @@ The document had no `_id`, so MongoDB added one and returned it in `insertedId`.
 
 ```javascript
 use('AdventureWorksENG');
-db.State.insertMany([               // NEW: an array of documents
-    { IDState: 2, Name: 'Germany' },
-    { IDState: 3, Name: 'Italy' }
+db.City.insertMany([                // NEW: an array of documents
+    { IDCity: 14, Name: 'Paris', StateID: 4 },
+    { IDCity: 15, Name: 'Lyon',  StateID: 4 }
 ]);
 ```
 
@@ -411,44 +472,9 @@ Result:
 }
 ```
 
-The same pattern loads the cities and the customers. The `City` and `Customer` collections do not exist yet; the inserts create them:
+You loaded the data for this lab in the same way, with one `insertMany` for each collection.
 
-```javascript
-use('AdventureWorksENG');
-db.City.insertMany([
-    { IDCity: 1,  Name: 'Zagreb',    StateID: 1 },
-    { IDCity: 2,  Name: 'Osijek',    StateID: 1 },
-    { IDCity: 3,  Name: 'Pula',      StateID: 1 },
-    { IDCity: 4,  Name: 'Rijeka',    StateID: 1 },
-    { IDCity: 5,  Name: 'Split',     StateID: 1 },
-    { IDCity: 6,  Name: 'Berlin',    StateID: 2 },
-    { IDCity: 7,  Name: 'Dresden',   StateID: 2 },
-    { IDCity: 8,  Name: 'Frankfurt', StateID: 2 },
-    { IDCity: 9,  Name: 'Milano',    StateID: 3 },
-    { IDCity: 10, Name: 'Rome',      StateID: 3 },
-    { IDCity: 11, Name: 'Napoli',    StateID: 3 },
-    { IDCity: 12, Name: 'Certaldo',  StateID: 3 },
-    { IDCity: 13, Name: 'Venice',    StateID: 3 }
-]);
-```
-
-```javascript
-use('AdventureWorksENG');
-db.Customer.insertMany([
-    { IDCustomer: 1, FirstName: 'Gustavo',   LastName: 'Achong',      Email: 'gustavo0@adventure-works.com',   PhoneNumber: '398-555-0132',         CityID: 9 },
-    { IDCustomer: 2, FirstName: 'Catherine', LastName: 'Abel',        Email: 'catherine0@adventure-works.com', PhoneNumber: '747-555-0171',         CityID: 13 },
-    { IDCustomer: 3, FirstName: 'Kim',       LastName: 'Abercrombie', Email: 'kim2@adventure-works.com',       PhoneNumber: '334-555-0137',         CityID: 3 },
-    { IDCustomer: 4, FirstName: 'Humberto',  LastName: 'Acevedo',     Email: 'humberto0@adventure-works.com',  PhoneNumber: '599-555-0127',         CityID: 5 },
-    { IDCustomer: 5, FirstName: 'Pilar',     LastName: 'Ackerman',    Email: 'pilar1@adventure-works.com',     PhoneNumber: '1 (11) 500 555-0132',  CityID: 2 },
-    { IDCustomer: 6, FirstName: 'Frances',   LastName: 'Adams',       Email: 'frances0@adventure-works.com',   PhoneNumber: '991-555-0183',         CityID: 9 },
-    { IDCustomer: 7, FirstName: 'Margaret',  LastName: 'Smith',       Email: 'margaret0@adventure-works.com',  PhoneNumber: '959-555-0151',         CityID: 3 },
-    { IDCustomer: 8, FirstName: 'Carla',     LastName: 'Adams',       Email: 'carla0@adventure-works.com',     PhoneNumber: '107-555-0138',         CityID: 6 }
-]);
-```
-
-These are the first eight customers of `AdventureWorksENG`, with the same IDs and values as in SQL Server.
-
-The documents are connected as in SQL Server: `Customer.CityID` holds the `IDCity` of a city, and `City.StateID` holds the `IDState` of a state. In MongoDB, such a field is called a **reference**. It looks like a foreign key, but MongoDB does **not enforce** it: a customer with `CityID: 99` is accepted, although there is no city 99.
+`StateID: 4` is the `IDState` of France. The documents are connected as in SQL Server: `City.StateID` holds the `IDState` of a state, and `Customer.CityID` holds the `IDCity` of a city. In MongoDB, such a field is called a **reference**. It looks like a foreign key, but MongoDB does **not enforce** it: a customer with `CityID: 99` is accepted, although there is no city 99.
 
 ## 3.3 The cost of a flexible schema
 
@@ -1284,41 +1310,13 @@ Part D starts with fresh data and runs in order: it groups the customers, joins 
 
 ## 10.1 Reload the data
 
-Part B ended by dropping the database. This block recreates it with all three collections and Ivan Horvat, the customer without a city:
+Part B ended by dropping the database. Load the data again: run the block from [Step 5](#step-5--load-the-data) in *Before you start*. Then add Ivan Horvat, the customer without a city:
 
 ```javascript
 use('AdventureWorksENG');
-db.State.insertMany([
-    { IDState: 1, Name: 'Croatia' },
-    { IDState: 2, Name: 'Germany' },
-    { IDState: 3, Name: 'Italy' }
-]);
-db.City.insertMany([
-    { IDCity: 1,  Name: 'Zagreb',    StateID: 1 },
-    { IDCity: 2,  Name: 'Osijek',    StateID: 1 },
-    { IDCity: 3,  Name: 'Pula',      StateID: 1 },
-    { IDCity: 4,  Name: 'Rijeka',    StateID: 1 },
-    { IDCity: 5,  Name: 'Split',     StateID: 1 },
-    { IDCity: 6,  Name: 'Berlin',    StateID: 2 },
-    { IDCity: 7,  Name: 'Dresden',   StateID: 2 },
-    { IDCity: 8,  Name: 'Frankfurt', StateID: 2 },
-    { IDCity: 9,  Name: 'Milano',    StateID: 3 },
-    { IDCity: 10, Name: 'Rome',      StateID: 3 },
-    { IDCity: 11, Name: 'Napoli',    StateID: 3 },
-    { IDCity: 12, Name: 'Certaldo',  StateID: 3 },
-    { IDCity: 13, Name: 'Venice',    StateID: 3 }
-]);
-db.Customer.insertMany([
-    { IDCustomer: 1,     FirstName: 'Gustavo',   LastName: 'Achong',      Email: 'gustavo0@adventure-works.com',   PhoneNumber: '398-555-0132',        CityID: 9 },
-    { IDCustomer: 2,     FirstName: 'Catherine', LastName: 'Abel',        Email: 'catherine0@adventure-works.com', PhoneNumber: '747-555-0171',        CityID: 13 },
-    { IDCustomer: 3,     FirstName: 'Kim',       LastName: 'Abercrombie', Email: 'kim2@adventure-works.com',       PhoneNumber: '334-555-0137',        CityID: 3 },
-    { IDCustomer: 4,     FirstName: 'Humberto',  LastName: 'Acevedo',     Email: 'humberto0@adventure-works.com',  PhoneNumber: '599-555-0127',        CityID: 5 },
-    { IDCustomer: 5,     FirstName: 'Pilar',     LastName: 'Ackerman',    Email: 'pilar1@adventure-works.com',     PhoneNumber: '1 (11) 500 555-0132', CityID: 2 },
-    { IDCustomer: 6,     FirstName: 'Frances',   LastName: 'Adams',       Email: 'frances0@adventure-works.com',   PhoneNumber: '991-555-0183',        CityID: 9 },
-    { IDCustomer: 7,     FirstName: 'Margaret',  LastName: 'Smith',       Email: 'margaret0@adventure-works.com',  PhoneNumber: '959-555-0151',        CityID: 3 },
-    { IDCustomer: 8,     FirstName: 'Carla',     LastName: 'Adams',       Email: 'carla0@adventure-works.com',     PhoneNumber: '107-555-0138',        CityID: 6 },
-    { IDCustomer: 19978, FirstName: 'Ivan',      LastName: 'Horvat',      Email: 'ivan.horvat@example.com' }
-]);
+db.Customer.insertOne(
+    { IDCustomer: 19978, FirstName: 'Ivan', LastName: 'Horvat', Email: 'ivan.horvat@example.com' }
+);
 ```
 
 Kim Abercrombie is back in Pula (`CityID: 3`), as in `AdventureWorksENG`, and all eight customers are back — with Frances Adams and without the newsletter fields.
@@ -2234,7 +2232,7 @@ db.Customer.countDocuments({ IDCustomer: 1 });    // NEW: SELECT COUNT(*) ... WH
 
 Result: `2`.
 
-The two documents have different `_id` values, so MongoDB sees nothing wrong — only `_id` must be unique (Section 1.4). In SQL Server, `IDCustomer` is the primary key, and the second insert would fail.
+The two documents have different `_id` values, so MongoDB sees nothing wrong — only `_id` must be unique (Section 1.5). In SQL Server, `IDCustomer` is the primary key, and the second insert would fail.
 
 The MongoDB counterpart is a **unique index** — the same idea as the unique indexes in [Lab 6](lab06-indexes.md): the index does not accept a second entry with the same key. A unique index cannot be created while the collection still holds two equal keys — the attempt fails with a duplicate key error. So delete the duplicate first; the filter on both fields matches exactly one document:
 

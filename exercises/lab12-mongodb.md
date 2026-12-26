@@ -8,7 +8,7 @@ The exercises run **in order**: later exercises use documents inserted or change
 
 ## Setup
 
-Run this block once. It creates three collections in the `AdventureWorksENG` MongoDB database. They do not collide with the lab's `State`, `City`, and `Customer` collections.
+Run this block once. It creates three collections in the `AdventureWorksENG` MongoDB database. They do not collide with the lab's `State`, `City`, `Customer`, and `Catalog` collections.
 
 ```javascript
 use('AdventureWorksENG');

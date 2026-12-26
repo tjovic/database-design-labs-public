@@ -1,12 +1,12 @@
 # Lab 12 – MongoDB and Document Databases
 
-**Database:** `AdventureWorksENG` in **MongoDB** — a small excerpt of the same data (`State`, `City`, `Customer`), stored as documents
+**Database:** `AdventureWorksENG` in **MongoDB** — a small excerpt of the same data (`State`, `City`, `Customer`) and a small product catalog (`Catalog`), stored as documents
 
 Every lab so far has used one kind of database: relational. Data lives in tables with a fixed schema, rows are connected through foreign keys, and SQL Server guards integrity — a wrong column name, a wrong data type or a missing parent row is rejected immediately.
 
 This lab looks at a different design. A **document database** stores each record as a self-describing document. By default it does not require a schema, so many of those checks are left to the application — unless you ask the database to do them. You will work with **MongoDB**, the most widely used document database, and you will use the data you already know: the states, cities and customers of `AdventureWorksENG`.
 
-- **Part A – First documents.** A web shop with products that are all different: store them, read them, and see what a document is.
+- **Part A – First documents.** A web shop with products that are all different: see them in a table and as documents, and compare.
 - **Part B – CRUD in MongoDB.** Insert, read, update and delete documents, see what happens when no schema checks your work, and compare embedded documents with references in practice.
 - **Part C – The bigger picture.** Why NoSQL databases exist, the four families, and how BASE differs from ACID.
 - **Part D – The aggregation pipeline.** `$match`, `$group`, `$lookup`, `$unwind`, `$project` and `$merge`: the MongoDB counterparts of `WHERE`, `GROUP BY`, `JOIN` and `SELECT ... INTO`.
@@ -44,6 +44,33 @@ After completing this lab, you should be able to:
 - flatten the result with `$unwind`, and keep unmatched documents with `preserveNullAndEmptyArrays`;
 - save an aggregation result into a collection with `$merge`;
 - decide when to choose MongoDB and when SQL Server.
+
+---
+
+## What is MongoDB?
+
+MongoDB is a database server, like SQL Server. Applications connect to it, store data in it and query it. The difference is in **what** it stores: not rows in tables, but **documents**. This is one customer:
+
+```javascript
+{ IDCustomer: 1, FirstName: 'Gustavo', LastName: 'Achong', CityID: 9 }
+```
+
+And you do not query it with SQL, but with methods that you call on a collection of documents:
+
+```javascript
+db.Customer.find({ CityID: 9 })    // SELECT * FROM Customer WHERE CityID = 9
+```
+
+You already know the counterparts of the tools you will use:
+
+| SQL Server | In this lab |
+|---|---|
+| SQL Server on your computer | **MongoDB Atlas** — a MongoDB server in the cloud, run for you |
+| SSMS | **Visual Studio Code** with the MongoDB extension |
+| Query window | **Playground** |
+| T-SQL | MongoDB methods, written in JavaScript |
+
+MongoDB is typically used where records differ from each other or change their shape often: product catalogs, user profiles, content of websites, events and logs. It belongs to a larger group called **NoSQL** databases; Part C explains why they appeared and what other kinds there are.
 
 ---
 

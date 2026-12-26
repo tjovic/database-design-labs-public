@@ -565,10 +565,10 @@ The same numbers, two shapes. **`GROUP BY` collapses rows into groups; a window 
 |---|---|---|
 | has a known, stable structure | Relational | — |
 | must obey integrity rules for every caller (keys, constraints) | Relational | [7](lab07-crud-operations.md) |
-| changes shape from record to record (product attributes, logs) | Document | [12, Section 1](lab12-mongodb.md#section-1--why-nosql) |
-| is always read together (an invoice and its items) | Document — **embedded** | [12, Section 3](lab12-mongodb.md#section-3--the-document-model) |
-| is shared by many records and changes on its own (a city) | Relational, or a document **reference** | [12, Section 3](lab12-mongodb.md#section-3--the-document-model) |
-| needs several changes kept together (money) | Relational — ACID transactions | [9](lab09-transactions.md), [12, Section 2](lab12-mongodb.md#section-2--acid-and-base) |
+| changes shape from record to record (product attributes, logs) | Document | [12, Section 1](lab12-mongodb.md#section-1--your-first-documents) |
+| is always read together (an invoice and its items) | Document — **embedded** | [12, Section 6](lab12-mongodb.md#section-6--designing-documents-embedding-or-referencing) |
+| is shared by many records and changes on its own (a city) | Relational, or a document **reference** | [12, Section 6](lab12-mongodb.md#section-6--designing-documents-embedding-or-referencing) |
+| needs several changes kept together (money) | Relational — ACID transactions | [9](lab09-transactions.md), [12, Section 9](lab12-mongodb.md#section-9--acid-and-base) |
 
 What carries over between the two worlds — and what does not:
 
@@ -589,7 +589,7 @@ What carries over between the two worlds — and what does not:
 <summary>Show answers</summary>
 
 1. MongoDB: a filter on a field that no document has simply matches nothing. SQL Server rejects an unknown column name with an error.
-2. Reference: many customers share one city, and a renamed city should be one change ([Lab 12, Section 3.3](lab12-mongodb.md#33-embedding-or-referencing)).
+2. Reference: many customers share one city, and a renamed city should be one change ([Lab 12, Section 6.5](lab12-mongodb.md#65-choosing-the-design)).
 
 </details>
 
@@ -631,7 +631,7 @@ What carries over between the two worlds — and what does not:
 | Using `SERIALIZABLE` "to be safe" | Blocking and deadlocks | The lowest level that prevents the actual problem | [Lab 10, Section 5](lab10-concurrency.md#section-5--the-four-isolation-levels) |
 | Filtering a `ROLLUP` total with `WHERE` | `WHERE` runs before the total exists | Use `GROUPING()` | [Lab 11, Section 3](lab11-grouping-and-window-functions.md#section-3--grouping-finishing-the-report) |
 | `LAST_VALUE` without a frame | Returns the current row | `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` | [Lab 11, Section 10.4](lab11-grouping-and-window-functions.md#104-first_value-and-the-last_value-trap) |
-| Expecting MongoDB to report a wrong field name | No documents, no error | Check names, letter case and types | [Lab 12, Section 6](lab12-mongodb.md#section-6--reading-documents) |
+| Expecting MongoDB to report a wrong field name | No documents, no error | Check names, letter case and types | [Lab 12, Section 4](lab12-mongodb.md#section-4--reading-documents) |
 
 ---
 

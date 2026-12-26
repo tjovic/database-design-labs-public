@@ -54,7 +54,7 @@ Insert product `1`, `Adjustable Race`, product number `AR-5381`, price `0`, into
 <details>
 <summary>Hint</summary>
 
-Use `insertOne`. A value that is `NULL` in SQL Server can simply be left out of the document (Lab 12, Section 5.3).
+Use `insertOne`. A value that is `NULL` in SQL Server can simply be left out of the document (Lab 12, Section 3.3).
 
 </details>
 
@@ -90,7 +90,7 @@ Insert these four products with **one** command:
 <details>
 <summary>Hint</summary>
 
-`insertMany` takes an **array** of documents (Lab 12, Section 5.2).
+`insertMany` takes an **array** of documents (Lab 12, Section 3.2).
 
 </details>
 
@@ -158,7 +158,7 @@ For the products in subcategory `23`, show only the name and the price — witho
 <details>
 <summary>Hint</summary>
 
-The projection is the second argument of `find`. `_id` is included unless you exclude it (Lab 12, Section 6.5).
+The projection is the second argument of `find`. `_id` is included unless you exclude it (Lab 12, Section 4.5).
 
 </details>
 
@@ -252,7 +252,7 @@ List the names of all products that have no `Color` field. Then run `db.Product.
 <details>
 <summary>Hint</summary>
 
-`$exists` tests whether a document has a field (Lab 12, Section 6.3).
+`$exists` tests whether a document has a field (Lab 12, Section 4.3).
 
 </details>
 
@@ -286,7 +286,7 @@ Find the mistakes and fix the query.
 <details>
 <summary>Hint</summary>
 
-MongoDB compares field names and values exactly, including letter case (Lab 12, Section 6.6).
+MongoDB compares field names and values exactly, including letter case (Lab 12, Section 4.6).
 
 </details>
 
@@ -413,7 +413,7 @@ The XL long-sleeve jersey (product `716`) is no longer on sale. Remove its `OnSa
 <details>
 <summary>Hint</summary>
 
-`$unset` removes a field from a document (Lab 12, Section 7.4).
+`$unset` removes a field from a document (Lab 12, Section 5.4).
 
 </details>
 

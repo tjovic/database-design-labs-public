@@ -116,7 +116,7 @@ Two rules for running the examples:
 - **Run one block at a time.** Select the lines of a block and choose **Run Selected Lines From Playground** (right-click menu). The **Run** button (▶) runs the whole file.
 - **The result panel shows the result of the last statement.** Every example in this lab ends with the statement whose result you should look at.
 
-Every block starts with `use('WebShop');`, so you can select and run each block on its own.
+Almost every block starts with `use('WebShop');`, so you can select and run each block on its own.
 
 > [!NOTE]
 > The values in your `_id` fields will be different from the ones in this lab — MongoDB generates them.
@@ -129,11 +129,15 @@ This block creates four collections in the MongoDB database `WebShop`. The state
 use('WebShop');
 
 // Start clean, so that you can run this block again at any time
+// (the last four collections are created later in the lab)
 db.State.drop();
 db.City.drop();
 db.Customer.drop();
 db.Catalog.drop();
 db.CustomerProfile.drop();
+db.CustomerWithCity.drop();
+db.Review.drop();
+db.StatusLog.drop();
 
 db.State.insertMany([
     { IDState: 1, Name: 'Croatia' },
@@ -425,54 +429,12 @@ db.getCollection('Customer-Archive').drop();
 
 Result: `true`.
 
-## 2.6 Capped collections
-
-The web shop wants to show the latest status changes of its orders. Only the last three matter; older ones can disappear. A **capped collection** does this by itself: it has a fixed maximum size, and when it is full, every new document overwrites the oldest one.
-
-```javascript
-use('WebShop');
-db.createCollection('StatusLog', { capped: true, size: 4096, max: 3 });  // NEW: at most 4096 bytes and 3 documents
-```
-
-`size` (in bytes) is required; `max` (the number of documents) is optional. The collection is full when it reaches either of the two limits.
-
-**Predict:** the next block inserts four documents. What does `find` return?
-
-```javascript
-use('WebShop');
-db.StatusLog.insertMany([
-    { Status: 'Order received' },
-    { Status: 'Paid' },
-    { Status: 'Packed' },
-    { Status: 'Shipped' }
-]);
-db.StatusLog.find({}, { _id: 0 });  // _id: 0 hides the _id field (Section 4.5)
-```
-
-Result:
-
-```javascript
-[
-  { Status: 'Paid' },
-  { Status: 'Packed' },
-  { Status: 'Shipped' }
-]
-```
-
-`Order received` is gone, although nobody deleted it.
-
-In Section 2.3, `createCollection` was optional. Here it is not: an insert into a collection that does not exist always creates an ordinary collection, never a capped one.
-
-> [!NOTE]
-> When documents should disappear after a certain **time**, for example after 30 days, use a **TTL index** (*time to live*) instead. The MongoDB manual recommends considering it before a capped collection.
-
-## 2.7 Check your understanding
+## 2.6 Check your understanding
 
 1. How do you create a database in MongoDB?
 2. Is `db.createCollection()` required before inserting documents?
 3. Which of these names can a collection have: `Orders-2026`, `system.users`, `price$`?
-4. A capped collection is full. What happens when a new document is inserted?
-5. How do you read the documents of a collection named `Orders-2026`?
+4. How do you read the documents of a collection named `Orders-2026`?
 
 <details>
 <summary>Show answers</summary>
@@ -480,8 +442,7 @@ In Section 2.3, `createCollection` was optional. Here it is not: an insert into 
 1. Choose it with `use(...)` and store something in it. MongoDB creates the database at the first write.
 2. No. The first insert into a collection creates it.
 3. Only `Orders-2026`. The prefix `system.` is reserved for MongoDB's internal collections, and `$` is not allowed in a collection name.
-4. It overwrites the oldest document. The collection is full when it reaches its maximum size or, if you set `max`, its maximum number of documents.
-5. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
+4. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
 
 </details>
 
@@ -566,12 +527,52 @@ The same freedom has a cost. MongoDB also accepts this document without complain
 > [!NOTE]
 > MongoDB **can** check the structure when you ask it to. A collection can have **schema validation** rules, written as a `$jsonSchema` document — for example, "`FirstName` is required and must be a string" or "`CityID` must be a number". MongoDB then rejects (or reports) documents that break the rules, much like a table definition and a `CHECK` constraint. Validation is optional and off by default; this lab does not set it up, so every document is accepted.
 
-## 3.4 Check your understanding
+## 3.4 Capped collections
+
+The web shop wants to show the latest status changes of its orders. Only the last three matter; older ones can disappear. A **capped collection** does this by itself: it has a fixed maximum size, and when it is full, every new document overwrites the oldest one.
+
+```javascript
+use('WebShop');
+db.createCollection('StatusLog', { capped: true, size: 4096, max: 3 });  // NEW: at most 4096 bytes and 3 documents
+```
+
+`size` (in bytes) is required; `max` (the number of documents) is optional. The collection is full when it reaches either of the two limits.
+
+**Predict:** the next block inserts four documents. What does `find` return?
+
+```javascript
+use('WebShop');
+db.StatusLog.insertMany([
+    { Status: 'Order received' },
+    { Status: 'Paid' },
+    { Status: 'Packed' },
+    { Status: 'Shipped' }
+]);
+db.StatusLog.find({});
+```
+
+Result (the `_id` fields are left out here):
+
+| Status |
+|---|
+| Paid |
+| Packed |
+| Shipped |
+
+`Order received` is gone, although nobody deleted it.
+
+In Section 2.3, `createCollection` was optional. Here it is not: an insert into a collection that does not exist always creates an ordinary collection, never a capped one.
+
+> [!NOTE]
+> When documents should disappear after a certain **time**, for example after 30 days, use a **TTL index** (*time to live*) instead. The MongoDB manual recommends considering it before a capped collection.
+
+## 3.5 Check your understanding
 
 1. What is the difference between the arguments of `insertOne` and `insertMany`?
 2. Customer 19978 has no `CityID` field. What would the same customer look like in SQL Server?
 3. Why does MongoDB accept a document with the field `Firstname` when all other documents use `FirstName`?
 4. A customer document holds `CityID: 99`, and there is no city with `IDCity: 99`. What happens on insert?
+5. A capped collection is full. What happens when a new document is inserted?
 
 <details>
 <summary>Show answers</summary>
@@ -580,6 +581,7 @@ The same freedom has a cost. MongoDB also accepts this document without complain
 2. A row with `NULL` in `CityID` (and in `PhoneNumber`).
 3. The collection has no schema validation, so MongoDB has nothing to compare the field names against. `Firstname` is simply a different field.
 4. The document is inserted. MongoDB does not enforce references, so it does not check that the city exists.
+5. It overwrites the oldest document. The collection is full when it reaches its maximum size or, if you set `max`, its maximum number of documents.
 
 </details>
 
@@ -1654,7 +1656,7 @@ Variety is the property that matters most for this lab, and you have already met
 
 ![Four families of NoSQL databases: key-value, document, graph and column-oriented, each shown with AdventureWorksENG data and the question it answers best](../images/lab12/nosql-families.svg)
 
-The document family is the most widely used, because a document can hold data of almost any shape — it is the one you use in this lab. Additional Reading A–D shows the other three families with data you know from `AdventureWorksENG`, and how they work together in one system.
+The document family is the most widely used, because a document can hold data of almost any shape — it is the one you used in this lab. Additional Reading A–D shows the other three families with data you know from `AdventureWorksENG`, and how they work together in one system.
 
 ## 11.3 Check your understanding
 
@@ -2212,20 +2214,16 @@ The document is rejected, as it would be in SQL Server. `_id` gets such an index
 > [!NOTE]
 > The index belongs to the collection: dropping the collection drops the index too. In a real application, you create the index once, together with the collection.
 
-> **Common mistake:** expecting a business key such as `IDCustomer` to be unique. Only `_id` is unique by default; create a unique index for any other key.
-
 ### Check your understanding
 
-1. Two customer documents both have `IDCustomer: 1`. Can both be inserted?
-2. Why could two documents with `IDCustomer: 1` be inserted, and what prevents it?
-3. Why did the duplicate have to be deleted before the unique index was created?
+1. Why could two documents with `IDCustomer: 1` be inserted, and what prevents it?
+2. Why did the duplicate have to be deleted before the unique index was created?
 
 <details>
 <summary>Show answers</summary>
 
-1. Yes, as long as there is no unique index on `IDCustomer`. Each document gets its own `_id`, and only `_id` must be unique.
-2. Only `_id` is unique by default, and the two documents had different `_id` values. A unique index on `IDCustomer` rejects the second one.
-3. A unique index cannot be built while two documents have the same key — the build fails with a duplicate key error.
+1. Only `_id` is unique by default, and the two documents had different `_id` values. A unique index on `IDCustomer` rejects the second one.
+2. A unique index cannot be built while two documents have the same key — the build fails with a duplicate key error.
 
 </details>
 

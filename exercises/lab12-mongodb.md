@@ -448,7 +448,7 @@ Using `$lookup`, add to every product a field `Subcategory` with its subcategory
 <details>
 <summary>Hint</summary>
 
-`localField` is the field in `Product`, `foreignField` the field in `Subcategory` (Lab 12, Section 11.2).
+`localField` is the field in `Product`, `foreignField` the field in `Subcategory` (Lab 12, Section 8.3).
 
 </details>
 
@@ -482,7 +482,7 @@ Extend Exercise 15 so that the result shows only the product name and the name o
 <details>
 <summary>Hint</summary>
 
-Add `$unwind` and `$project`. A field inside the embedded document is written as `'Subcategory.Name'` (Lab 12, Section 12.3).
+Add `$unwind` and `$project`. A field inside the embedded document is written as `'Subcategory.Name'` (Lab 12, Section 9.3).
 
 </details>
 

@@ -566,9 +566,9 @@ The same numbers, two shapes. **`GROUP BY` collapses rows into groups; a window 
 | has a known, stable structure | Relational | — |
 | must obey integrity rules for every caller (keys, constraints) | Relational | [7](lab07-crud-operations.md) |
 | changes shape from record to record (product attributes, logs) | Document | [12, Section 1](lab12-mongodb.md#section-1--your-first-documents) |
-| is always read together (an invoice and its items) | Document — **embedded** | [12, Section 6](lab12-mongodb.md#section-6--designing-documents-embedding-or-referencing) |
-| is shared by many records and changes on its own (a city) | Relational, or a document **reference** | [12, Section 6](lab12-mongodb.md#section-6--designing-documents-embedding-or-referencing) |
-| needs several changes kept together (money) | Relational — ACID transactions | [9](lab09-transactions.md), [12, Section 9](lab12-mongodb.md#section-9--acid-and-base) |
+| is always read together (an invoice and its items) | Document — **embedded** | [12, Section 7](lab12-mongodb.md#section-7--designing-documents-embedding-or-referencing) |
+| is shared by many records and changes on its own (a city) | Relational, or a document **reference** | [12, Section 7](lab12-mongodb.md#section-7--designing-documents-embedding-or-referencing) |
+| needs several changes kept together (money) | Relational — ACID transactions | [9](lab09-transactions.md), [12, Section 12](lab12-mongodb.md#section-12--acid-and-base) |
 
 What carries over between the two worlds — and what does not:
 
@@ -589,7 +589,7 @@ What carries over between the two worlds — and what does not:
 <summary>Show answers</summary>
 
 1. MongoDB: a filter on a field that no document has simply matches nothing. SQL Server rejects an unknown column name with an error.
-2. Reference: many customers share one city, and a renamed city should be one change ([Lab 12, Section 6.5](lab12-mongodb.md#65-choosing-the-design)).
+2. Reference: many customers share one city, and a renamed city should be one change ([Lab 12, Section 7.5](lab12-mongodb.md#75-choosing-the-design)).
 
 </details>
 

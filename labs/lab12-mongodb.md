@@ -1,6 +1,6 @@
 # Lab 12 – MongoDB and Document Databases
 
-**Database:** `AdventureWorksENG` in **MongoDB** — a small excerpt of the same data (`State`, `City`, `Customer`) and a small product catalog (`Catalog`), stored as documents
+**Database:** `WebShop` in **MongoDB** — a small excerpt of `AdventureWorksENG` (`State`, `City`, `Customer`) and a small product catalog (`Catalog`), stored as documents
 
 Every lab so far has used one kind of database: relational. Data lives in tables with a fixed schema, rows are connected through foreign keys, and SQL Server guards integrity — a wrong column name, a wrong data type or a missing parent row is rejected immediately.
 
@@ -117,17 +117,17 @@ Two rules for running the examples:
 - **Run one block at a time.** Select the lines of a block and choose **Run Selected Lines From Playground** (right-click menu). The **Run** button (▶) runs the whole file.
 - **The result panel shows the result of the last statement.** Every example in this lab ends with the statement whose result you should look at.
 
-Every block starts with `use('AdventureWorksENG');`, so you can select and run each block on its own.
+Every block starts with `use('WebShop');`, so you can select and run each block on its own.
 
 > [!NOTE]
 > The values in your `_id` fields will be different from the ones in this lab — MongoDB generates them.
 
 ### Step 5 – Load the data
 
-This block creates four collections in the database `AdventureWorksENG`. The states, cities and customers are the ones you know from SQL Server; `Catalog` holds three products of a web shop. You will learn the commands in Section 3. For now, just run the whole block:
+This block creates four collections in the MongoDB database `WebShop`. The states, cities and customers are the ones you know from `AdventureWorksENG` in SQL Server; `Catalog` holds three products of a web shop. You will learn the commands in Section 3. For now, just run the whole block:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 
 // Start clean, so that you can run this block again at any time
 db.State.drop();
@@ -211,7 +211,7 @@ Almost half of the table is `NULL`, with only three products. Every new kind of 
 In MongoDB, every product is a **document** that holds only its own attributes. The three products are already in the collection `Catalog`. Read them:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Catalog.find({});               // like SELECT * FROM Catalog
 ```
 
@@ -254,7 +254,7 @@ The shop starts selling a helmet light with a battery life.
 **Predict:** what has to change before you can store it?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Catalog.insertOne(
     { IDProduct: 4, Name: 'Helmet Light', Price: 30, BatteryHours: 12 }  // NEW: a field no other product has
 );
@@ -263,7 +263,7 @@ db.Catalog.insertOne(
 Nothing has to change: the document is stored at once. You can also search by a field that only some of the products have:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Catalog.find({ Size: 'M' });    // like WHERE Size = 'M'
 ```
 
@@ -284,7 +284,7 @@ The last row is the price of the freedom in the first three. Section 3.3 shows w
 
 | Relational (SQL Server) | MongoDB | In the example |
 |---|---|---|
-| Database | Database | `AdventureWorksENG` |
+| Database | Database | `WebShop` |
 | Table | **Collection** | `Catalog`; it has no fixed schema by default |
 | Row | **Document** | One product |
 | Column | **Field** | `Name`, `FrameSize`; can differ from document to document |
@@ -337,19 +337,19 @@ Result (on a new Atlas cluster, after loading the data):
 
 ```javascript
 [
-  { name: 'AdventureWorksENG', sizeOnDisk: NumberInt('40960'), empty: false },
+  { name: 'WebShop', sizeOnDisk: NumberInt('40960'), empty: false },
   { name: 'sample_mflix', sizeOnDisk: NumberInt('131874816'), empty: false },
   { name: 'admin', sizeOnDisk: NumberInt('0'), empty: false },
   { name: 'local', sizeOnDisk: NumberInt('0'), empty: false }
 ]
 ```
 
-`AdventureWorksENG` is there, although no command created it: MongoDB created it when the first document was stored. Your sizes will be different. `admin` and `local` are system databases (Section 2.4). `sample_mflix` is a sample database (movies) that Atlas loads into a new cluster; this lab does not use it.
+`WebShop` is there, although no command created it: MongoDB created it when the first document was stored. Your sizes will be different. `admin` and `local` are system databases (Section 2.4). `sample_mflix` is a sample database (movies) that Atlas loads into a new cluster; this lab does not use it.
 
 ## 2.2 Choose a database and create a collection
 
 ```javascript
-use('AdventureWorksENG');           // NEW: choose the database
+use('WebShop');                     // NEW: choose the database
 db.createCollection('Review');      // NEW: create an empty collection
 ```
 
@@ -358,7 +358,7 @@ db.createCollection('Review');      // NEW: create an empty collection
 ## 2.3 List the collections
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 show collections                    // NEW
 ```
 
@@ -393,14 +393,14 @@ Every MongoDB server also has three **system databases**:
 A collection name may contain characters such as `-`. Create one:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.createCollection('Customer-Archive');
 ```
 
 So far, every collection was reached as `db.<name>`. Try the same here:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer-Archive.find({});
 ```
 
@@ -413,14 +413,14 @@ The playground runs JavaScript, and JavaScript reads `db.Customer-Archive` as `d
 `db.getCollection()` takes the name as text, so any valid name works:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.getCollection('Customer-Archive').find({});   // NEW
 ```
 
 Result: an empty list `[]` — the collection exists but has no documents. Every method you will see in this lab works the same way after `getCollection(...)`. Remove the collection; the rest of the lab does not use it:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.getCollection('Customer-Archive').drop();
 ```
 
@@ -428,7 +428,44 @@ Result: `true`.
 
 ## 2.6 Capped collections
 
-A **capped collection** has a fixed maximum size. When it is full, every new document overwrites the oldest one — like a ring buffer. Capped collections suit data where only the most recent entries matter, such as a log of the latest status changes. Documents in a capped collection cannot be deleted one by one, and an update must not make a document larger.
+The web shop wants to show the latest status changes of its orders. Only the last three matter; older ones can disappear. A **capped collection** does this by itself: it has a fixed maximum size, and when it is full, every new document overwrites the oldest one.
+
+```javascript
+use('WebShop');
+db.createCollection('StatusLog', { capped: true, size: 4096, max: 3 });  // NEW: at most 4096 bytes and 3 documents
+```
+
+`size` (in bytes) is required; `max` (the number of documents) is optional. The collection is full when it reaches either of the two limits.
+
+**Predict:** the next block inserts four documents. What does `find` return?
+
+```javascript
+use('WebShop');
+db.StatusLog.insertMany([
+    { Status: 'Order received' },
+    { Status: 'Paid' },
+    { Status: 'Packed' },
+    { Status: 'Shipped' }
+]);
+db.StatusLog.find({}, { _id: 0 });  // _id: 0 hides the _id field (Section 4.5)
+```
+
+Result:
+
+```javascript
+[
+  { Status: 'Paid' },
+  { Status: 'Packed' },
+  { Status: 'Shipped' }
+]
+```
+
+`Order received` is gone, although nobody deleted it.
+
+In Section 2.3, `createCollection` was optional. Here it is not: an insert into a collection that does not exist always creates an ordinary collection, never a capped one.
+
+> [!NOTE]
+> When documents should disappear after a certain **time**, for example after 30 days, use a **TTL index** (*time to live*) instead. The MongoDB manual recommends considering it before a capped collection.
 
 ## 2.7 Check your understanding
 
@@ -444,7 +481,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 1. Choose it with `use(...)` and store something in it. MongoDB creates the database at the first write.
 2. No. The first insert into a collection creates it.
 3. Only `Orders-2026`. The prefix `system.` is reserved for MongoDB's internal collections, and `$` is not allowed in a collection name.
-4. It overwrites the oldest document; the collection never grows beyond its maximum size.
+4. It overwrites the oldest document. The collection is full when it reaches its maximum size or, if you set `max`, its maximum number of documents.
 5. `db.getCollection('Orders-2026').find({})`. `db.Orders-2026` does not work, because JavaScript reads the `-` as a minus sign.
 
 </details>
@@ -458,7 +495,7 @@ A **capped collection** has a fixed maximum size. When it is full, every new doc
 `insertOne` inserts one document:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.State.insertOne(                 // NEW
     { IDState: 4, Name: 'France' }
 );
@@ -480,7 +517,7 @@ The document had no `_id`, so MongoDB added one and returned it in `insertedId`.
 `insertMany` inserts several documents. Its argument is an **array** — the documents go inside `[ ]`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.City.insertMany([                // NEW: an array of documents
     { IDCity: 14, Name: 'Paris', StateID: 4 },
     { IDCity: 15, Name: 'Lyon',  StateID: 4 }
@@ -508,7 +545,7 @@ You loaded the data for this lab in the same way, with one `insertMany` for each
 In Section 1, products had different fields because the products were different. Customers can differ too. A new customer registers on the website: we know the name and the e-mail address, but not yet the city or the phone number.
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.insertOne(
     { IDCustomer: 19978, FirstName: 'Ivan', LastName: 'Horvat', Email: 'ivan.horvat@example.com' }  // NEW: no PhoneNumber, no CityID
 );
@@ -556,7 +593,7 @@ The same freedom has a cost. MongoDB also accepts this document without complain
 `find` is the counterpart of `SELECT`. Its first argument is the **filter**; an empty filter `{}` returns every document:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({});               // NEW: SELECT * FROM Customer
 ```
 
@@ -595,7 +632,7 @@ The order you see is not a promise. Without a sort (Section 4.7), MongoDB return
 A filter lists field-value pairs. A document is returned when all pairs match:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: 9 });    // NEW: WHERE CityID = 9
 ```
 
@@ -604,7 +641,7 @@ Result: customers 1 (Gustavo Achong) and 6 (Frances Adams), the two customers fr
 Several pairs in one filter are combined with **AND**:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ LastName: 'Adams', CityID: 9 });   // NEW: WHERE LastName = 'Adams' AND CityID = 9
 ```
 
@@ -627,7 +664,7 @@ For anything other than equality, the value becomes a small document with an **o
 Customers in Pula (3) or Milano (9):
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: { $in: [3, 9] } });        // NEW: WHERE CityID IN (3, 9)
 ```
 
@@ -636,7 +673,7 @@ Result: customers 1, 3, 6, 7 — Gustavo Achong, Kim Abercrombie, Frances Adams,
 A range — two operators on the same field:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ IDCustomer: { $gte: 3, $lte: 5 } });   // NEW: WHERE IDCustomer BETWEEN 3 AND 5
 ```
 
@@ -645,7 +682,7 @@ Result: customers 3, 4, 5 — Kim Abercrombie, Humberto Acevedo, Pilar Ackerman.
 `$or` takes an array of filters; a document is returned when at least one of them matches:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({
     $or: [                                                // NEW: WHERE LastName = 'Adams' OR CityID = 3
         { LastName: 'Adams' },
@@ -659,7 +696,7 @@ Result: customers 3, 6, 7, 8 — Kim Abercrombie and Margaret Smith (Pula), Fran
 `$exists` asks whether a document has a field at all — a question that does not exist in SQL Server, where every row has every column:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: { $exists: false } });     // NEW: documents without a CityID field
 ```
 
@@ -672,7 +709,7 @@ Result: one document — Ivan Horvat, customer 19978.
 **Predict:** which of them does `findOne` return?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.findOne({ LastName: 'Adams' });           // NEW
 ```
 
@@ -699,7 +736,7 @@ To get one particular document, filter on a field that identifies it uniquely (`
 The second argument of `find` is the **projection** — the counterpart of the column list in `SELECT`. `1` includes a field:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: 9 }, { FirstName: 1, LastName: 1 });   // NEW: projection
 ```
 
@@ -715,7 +752,7 @@ Result:
 `_id` comes back even though we did not ask for it — it is always included unless you exclude it with `0`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: 9 }, { _id: 0, FirstName: 1, LastName: 1 });   // NEW: _id: 0
 ```
 
@@ -729,7 +766,7 @@ Result:
 `0` excludes a field, and every other field is returned:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: 9 }, { _id: 0, Email: 0, PhoneNumber: 0 });    // NEW: exclusion
 ```
 
@@ -743,7 +780,7 @@ Result:
 A projection is either a list of fields to include or a list of fields to exclude. `_id` is the only field that can be excluded in an inclusion projection; mixing `1` and `0` on other fields is an error:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: 9 }, { FirstName: 1, Email: 0 });
 ```
 
@@ -758,17 +795,17 @@ Section 3.3 warned that MongoDB does not check field names or types on insert. E
 **Predict:** in SQL Server, a wrong column name is an error. What does MongoDB do?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ LastName: 'adams' });      // value in the wrong letter case
 ```
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ Lastname: 'Adams' });      // field name in the wrong letter case
 ```
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ CityID: '9' });            // the text '9' instead of the number 9
 ```
 
@@ -783,7 +820,7 @@ When a MongoDB query returns nothing, check the field name, the letter case and 
 `find` returns a **cursor** — a pointer to the result that you can process further before reading it. `sort` and `limit` are two operations on a cursor:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({}, { _id: 0, FirstName: 1, LastName: 1 })
     .sort({ LastName: 1 })                      // NEW: ORDER BY LastName (1 = ascending, -1 = descending)
     .limit(3);                                  // NEW: TOP 3
@@ -837,7 +874,7 @@ Result:
 `updateOne` takes a filter and an **update document**. The `$set` operator lists the fields to change:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(              // NEW
     { IDCustomer: 3 },              // filter: which document
     { $set: { CityID: 1 } }         // update: Kim Abercrombie moves from Pula to Zagreb
@@ -868,7 +905,7 @@ Two customers are named Adams, and the filter below matches both.
 **Predict:** how many documents does `updateOne` change — and which one?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { LastName: 'Adams' },
     { $set: { Newsletter: false } } // NEW: a field the document does not have yet
@@ -878,7 +915,7 @@ db.Customer.updateOne(
 Result: `matchedCount: 1`, `modifiedCount: 1`. `updateOne` stops after the first document it finds. Look at both customers:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({ LastName: 'Adams' }, { _id: 0, FirstName: 1, LastName: 1, Newsletter: 1 });
 ```
 
@@ -903,7 +940,7 @@ To change exactly one particular document, filter on a field that identifies it 
 `updateMany` changes every matching document. All customers in Croatian cities (`CityID` 1–5) subscribe to the newsletter:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateMany(             // NEW
     { CityID: { $in: [1, 2, 3, 4, 5] } },
     { $set: { Newsletter: true } }
@@ -917,7 +954,7 @@ Result: `matchedCount: 4`, `modifiedCount: 4` — Kim Abercrombie (now in Zagreb
 `$set` adds or changes fields; **`$unset`** removes them. Customer 1, Gustavo Achong, no longer wants his phone number stored:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { IDCustomer: 1 },
     { $unset: { PhoneNumber: '' } } // NEW: remove the field
@@ -927,7 +964,7 @@ db.Customer.updateOne(
 Result: `matchedCount: 1`, `modifiedCount: 1`. The value after the field name (`''`) is ignored — only the name matters.
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.findOne({ IDCustomer: 1 });
 ```
 
@@ -951,7 +988,7 @@ The document is still there; only the field is gone. Compare this with `$set: { 
 The update document must contain update operators such as `$set`. Without one, `updateOne` stops with an error:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { IDCustomer: 3 },
     { CityID: 2 }                   // no $set
@@ -992,7 +1029,7 @@ So far, `Customer` has looked like a table: one document per row, with `CityID` 
 The customer page of the web shop shows a customer together with their city and country, and it is opened thousands of times a day. Look at Gustavo Achong as he is stored now:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.findOne({ IDCustomer: 1 }, { _id: 0, FirstName: 1, LastName: 1, CityID: 1 });
 ```
 
@@ -1009,7 +1046,7 @@ The document says only "city 9". To show *Milano, Italy*, the application needs 
 Store the customers with the city — and its state — **inside** the customer document. A separate collection, `CustomerProfile`, keeps `Customer` unchanged for the rest of the lab:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerProfile.insertMany([
     { IDCustomer: 1, FirstName: 'Gustavo',   LastName: 'Achong', City: { Name: 'Milano', State: { Name: 'Italy' } } },    // NEW: embedded documents
     { IDCustomer: 2, FirstName: 'Catherine', LastName: 'Abel',   City: { Name: 'Venice', State: { Name: 'Italy' } } },
@@ -1021,7 +1058,7 @@ db.CustomerProfile.insertMany([
 `City` is a document inside the customer, and `State` is a document inside the city. Read Gustavo again:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerProfile.findOne({ IDCustomer: 1 }, { _id: 0 });
 ```
 
@@ -1043,7 +1080,7 @@ One read returns everything the customer page needs — no second read, no join.
 *Which customers live in Italy?* A field inside an embedded document is named with a **dot**, from the outside in — `City.State.Name` — and the name must be in quotes:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerProfile.find(
     { 'City.State.Name': 'Italy' },                          // NEW: dot notation
     { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 }
@@ -1077,7 +1114,7 @@ db.City.updateOne({ IDCity: 9 }, { $set: { Name: 'Milan' } });
 In the embedded design, every customer from Milano carries a copy of the name:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerProfile.updateMany(
     { 'City.Name': 'Milano' },
     { $set: { 'City.Name': 'Milan' } }        // NEW: $set on an embedded field
@@ -1139,7 +1176,7 @@ Designs often combine both: the customer embeds the city **name**, which the cus
 `deleteOne` deletes one document. Like `updateOne` (Section 5.2), it takes the first document it finds, so give it a filter that matches exactly one — here, customer 6, Frances Adams:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.deleteOne({ IDCustomer: 6 });         // NEW
 ```
 
@@ -1154,14 +1191,14 @@ Frances is deleted; Carla Adams stays.
 `deleteMany` deletes every matching document. Remove all newsletter subscribers:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.deleteMany({ Newsletter: true });     // NEW
 ```
 
 Result: `deletedCount: 4`. Four customers remain:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find({}, { _id: 0, FirstName: 1, LastName: 1 });
 ```
 
@@ -1180,7 +1217,7 @@ db.Customer.find({}, { _id: 0, FirstName: 1, LastName: 1 });
 `drop` removes the whole collection, with its indexes — the counterpart of `DROP TABLE`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.drop();                               // NEW
 ```
 
@@ -1189,14 +1226,14 @@ Result: `true`.
 `dropDatabase` removes the database that `use` chose, with all its collections — including `CustomerProfile` from Section 6 — the counterpart of `DROP DATABASE`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.dropDatabase();                                // NEW
 ```
 
 Result:
 
 ```javascript
-{ ok: 1, dropped: 'AdventureWorksENG' }
+{ ok: 1, dropped: 'WebShop' }
 ```
 
 There is no confirmation and no undo. Make sure `use` chose the right database.
@@ -1340,7 +1377,7 @@ Part D starts with fresh data and runs in order: it groups the customers, joins 
 Part B ended by dropping the database. Load the data again: run the block from [Step 5](#step-5--load-the-data) in *Before you start*. Then add Ivan Horvat, the customer without a city:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.insertOne(
     { IDCustomer: 19978, FirstName: 'Ivan', LastName: 'Horvat', Email: 'ivan.horvat@example.com' }
 );
@@ -1380,7 +1417,7 @@ flowchart LR
 ### $match: filtering in the pipeline
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([             // NEW: aggregation pipeline
     {
         $match: { CityID: { $ne: null } }   // NEW: WHERE CityID IS NOT NULL
@@ -1397,7 +1434,7 @@ Result: 8 documents — every customer except Ivan Horvat.
 Add a second stage. It receives the eight documents from `$match`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $match: { CityID: { $ne: null } }
@@ -1481,7 +1518,7 @@ This section uses one stage, `$lookup`. Section 12 adds the other two. MongoDB h
 **Predict:** Ivan Horvat has no `CityID`. Will he be in the result?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {                  // NEW
@@ -1558,7 +1595,7 @@ Three things differ from a SQL `JOIN`:
 **Predict:** Ivan Horvat's `City` array is empty. How many documents come out?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1598,7 +1635,7 @@ Count the documents: there are **8**, not 9. Ivan Horvat's array was empty, so `
 To keep customers without a city, write `$unwind` in its longer form and set `preserveNullAndEmptyArrays`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1642,7 +1679,7 @@ His document has no `City` field at all — where SQL would show `NULL`, MongoDB
 `$project` is the projection from Section 4.5 as a pipeline stage. A field inside an embedded document is named with a dot — `'City.Name'` — and the name must be in quotes:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1684,7 +1721,7 @@ Result:
 This is the SQL query from Section 11.1. The city name is still inside a small `City` object. To get a flat field, give the new field a name and take its value from `'$City.Name'`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1747,7 +1784,7 @@ Result:
 `$merge` writes the documents that reach it into a collection — the counterpart of `SELECT ... INTO` or `INSERT ... SELECT`. It must be the **last** stage. Save all customers, with or without a city:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -1776,7 +1813,7 @@ db.Customer.aggregate([
 The `aggregate` itself returns no documents — they went into the collection. `CustomerWithCity` did not exist, so `$merge` created it. Read it:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerWithCity.find({}, { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 });
 ```
 
@@ -2144,7 +2181,7 @@ So "SQL = ACID, NoSQL = BASE" is too simple. Every Atlas cluster — the free on
 A field can hold an **array** — a list of values — as naturally as a number or a text. The shop asks its customers which sports they do, to recommend products. Gustavo names three, Carla one:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { IDCustomer: 1 },
     { $set: { Interests: ['Cycling', 'Running', 'Swimming'] } }     // NEW: an array value
@@ -2160,7 +2197,7 @@ Result (of the last statement): `matchedCount: 1`, `modifiedCount: 1`.
 Who cycles? **Predict:** `Interests` holds an array, and the filter compares it with one text. Does it find Gustavo?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.find(
     { Interests: 'Cycling' },                                   // NEW: a value inside an array
     { _id: 0, FirstName: 1, Interests: 1 }
@@ -2181,7 +2218,7 @@ A filter on an array field matches when **any element** of the array equals the 
 `$push` adds an element to the end of an array:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { IDCustomer: 1 },
     { $push: { Interests: 'Hiking' } }      // NEW: add an element
@@ -2191,7 +2228,7 @@ db.Customer.updateOne(
 `$pull` removes every element equal to the value:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.updateOne(
     { IDCustomer: 1 },
     { $pull: { Interests: 'Running' } }     // NEW: remove an element
@@ -2227,7 +2264,7 @@ Gustavo Achong registers a second time, with a new e-mail address, and the appli
 **Predict:** a customer with `IDCustomer: 1` already exists. Will MongoDB accept the document?
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.insertOne(
     { IDCustomer: 1, FirstName: 'Gustavo', LastName: 'Achong', Email: 'gustavo.achong@example.com' }
 );
@@ -2236,7 +2273,7 @@ db.Customer.insertOne(
 Result: `acknowledged: true` and a new `insertedId`. Count the documents with this customer number:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.countDocuments({ IDCustomer: 1 });    // NEW: SELECT COUNT(*) ... WHERE IDCustomer = 1
 ```
 
@@ -2247,14 +2284,14 @@ The two documents have different `_id` values, so MongoDB sees nothing wrong —
 The MongoDB counterpart is a **unique index** — the same idea as the unique indexes in [Lab 6](lab06-indexes.md): the index does not accept a second entry with the same key. A unique index cannot be created while the collection still holds two equal keys — the attempt fails with a duplicate key error. So delete the duplicate first; the filter on both fields matches exactly one document:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.deleteOne({ IDCustomer: 1, Email: 'gustavo.achong@example.com' });
 ```
 
 Result: `deletedCount: 1`. Now create the index:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.createIndex(            // NEW: create an index
     { IDCustomer: 1 },              // the indexed field, in ascending order
     { unique: true }                // NEW: no two documents may have the same IDCustomer
@@ -2264,14 +2301,14 @@ db.Customer.createIndex(            // NEW: create an index
 Result: `IDCustomer_1` — the name MongoDB gave the index. Try the duplicate again:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.insertOne(
     { IDCustomer: 1, FirstName: 'Gustavo', LastName: 'Achong', Email: 'gustavo.achong@example.com' }
 );
 ```
 
 ```text
-MongoServerError: E11000 duplicate key error collection: AdventureWorksENG.Customer index: IDCustomer_1 dup key: { IDCustomer: 1 }
+MongoServerError: E11000 duplicate key error collection: WebShop.Customer index: IDCustomer_1 dup key: { IDCustomer: 1 }
 ```
 
 The document is rejected, as it would be in SQL Server. `_id` gets such an index automatically; every other uniqueness rule is one you create yourself.
@@ -2301,7 +2338,7 @@ The document is rejected, as it would be in SQL Server. `_id` gets such an index
 `$lookup` works the same way from the other side. Start from `City` and collect its customers:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.City.aggregate([                 // the same stage, starting from City
     {
         $lookup: {
@@ -2334,7 +2371,7 @@ An array is the natural shape for a one-to-many relationship: one city document 
 Stages can be repeated. After the first `$unwind`, `City` is an object, so a second `$lookup` can use `City.StateID` as its `localField`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -2412,7 +2449,7 @@ Each SQL `JOIN` became a `$lookup` + `$unwind` pair.
 The report should now contain only customers **with** a known city. Run the `INNER JOIN` version into the same collection:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -2436,7 +2473,7 @@ db.Customer.aggregate([
 ```
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerWithCity.find({}, { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 });
 ```
 
@@ -2451,7 +2488,7 @@ The options `whenMatched` and `whenNotMatched` do not change this. They decide w
 When the collection should hold **exactly** the result of the pipeline, end the pipeline with `$out` instead:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Customer.aggregate([
     {
         $lookup: {
@@ -2471,7 +2508,7 @@ db.Customer.aggregate([
 ```
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.CustomerWithCity.find({}, { _id: 0, FirstName: 1, LastName: 1, 'City.Name': 1 });
 ```
 

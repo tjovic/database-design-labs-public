@@ -4,7 +4,7 @@ Practical SQL Server lab materials for the **Database Design** course, with a cl
 
 The repository is expanded during the course as new topics are introduced.
 
-Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases, Lab 11 adds a small practice database of its own, and Lab 12 uses a small excerpt of `AdventureWorksENG` in MongoDB (see [About the database](#about-the-database)).
+Most exercises use the `AdventureWorksENG` training database; Labs 05–06 and Labs 09–10 use their own separate, dedicated databases, Lab 11 adds a small practice database of its own, and Lab 12 uses `WebShop`, a small MongoDB database with an excerpt of `AdventureWorksENG` (see [About the database](#about-the-database)).
 
 > Each lab contains explanations, SQL examples, short knowledge checks, exercises, and hidden solutions.
 
@@ -138,7 +138,7 @@ Lab 10 continues to use `TransactionsLab` — its own *Before you start* section
 
 Lab 11 shows every new tool first on `SalesLab`, a small practice database with two tables (seven sales and six products) whose results you can check by hand. The setup script is at the start of the lab, and the lab drops the database at the end. Each part of the lab then runs the same tools on `AdventureWorksENG`, and the exercises use `AdventureWorksENG` only.
 
-Lab 12 does not use SQL Server. It builds a small MongoDB database, also called `AdventureWorksENG`, with an excerpt of the same data (states, cities, and the first customers; the exercises add part of the product catalog), with the same IDs and values as in SQL Server. The lab and its exercises create all of it themselves.
+Lab 12 does not use SQL Server. It builds a small MongoDB database called `WebShop`. Its states, cities and first customers are an excerpt of `AdventureWorksENG`, with the same IDs and values as in SQL Server; the exercises add part of the product catalog. The lab and its exercises create all of it themselves.
 
 The two optional live demos linked from Lab 8 (see [demos/README.md](demos/README.md)) each use their own separate, dedicated database — neither touches `AdventureWorksENG`.
 

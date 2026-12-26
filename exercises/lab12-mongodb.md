@@ -1,6 +1,6 @@
 # Lab 12 – MongoDB Exercises
 
-**Database:** `AdventureWorksENG` in **MongoDB** — collections `Category`, `Subcategory`, and `Product`
+**Database:** `WebShop` in **MongoDB** — collections `Category`, `Subcategory`, and `Product`
 
 These exercises build on [Lab 12 – MongoDB and Document Databases](../labs/lab12-mongodb.md). They use a small excerpt of the product catalog of `AdventureWorksENG` — the same IDs, names and prices as in SQL Server. Part A practises inserting and reading documents, Part B updating them (adding, changing and removing fields), Part C joining collections, and Part D deleting documents and collections.
 
@@ -8,10 +8,10 @@ The exercises run **in order**: later exercises use documents inserted or change
 
 ## Setup
 
-Run this block once. It creates three collections in the `AdventureWorksENG` MongoDB database. They do not collide with the lab's `State`, `City`, `Customer`, and `Catalog` collections.
+Run this block once. It creates three collections in the MongoDB database `WebShop`. They do not collide with the lab's `State`, `City`, `Customer`, and `Catalog` collections.
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Category.insertMany([
     { IDCategory: 1, Name: 'Bicycles' },
     { IDCategory: 2, Name: 'Parts' },
@@ -62,7 +62,7 @@ Use `insertOne`. A value that is `NULL` in SQL Server can simply be left out of 
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.insertOne(
     { IDProduct: 1, Name: 'Adjustable Race', ProductNumber: 'AR-5381', PriceWithoutVAT: 0 }
 );
@@ -98,7 +98,7 @@ Insert these four products with **one** command:
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.insertMany([
     { IDProduct: 709, Name: 'Mountain Bike Socks, M', ProductNumber: 'SO-B909-M', Color: 'Bijela', PriceWithoutVAT: 9.50, SubcategoryID: 23 },
     { IDProduct: 710, Name: 'Mountain Bike Socks, L', ProductNumber: 'SO-B909-L', Color: 'Bijela', PriceWithoutVAT: 9.50, SubcategoryID: 23 },
@@ -123,7 +123,7 @@ List all products in the `Jerseys` subcategory (`SubcategoryID` 21). How many ar
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ SubcategoryID: 21 });
 ```
 
@@ -141,7 +141,7 @@ Return only the **first** product whose color is `Žuta`. Which product is it, a
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.findOne({ Color: 'Žuta' });
 ```
 
@@ -166,7 +166,7 @@ The projection is the second argument of `find`. `_id` is included unless you ex
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ SubcategoryID: 23 }, { _id: 0, Name: 1, PriceWithoutVAT: 1 });
 ```
 
@@ -200,7 +200,7 @@ Use `$lt` in the filter and an **exclusion** projection: fields with `0`, and no
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find(
     { PriceWithoutVAT: { $lt: 9 } },
     { _id: 0, ProductNumber: 0 }
@@ -225,14 +225,14 @@ List the names and colors of all products whose color is `Šarena` or `Žuta`, w
 With `$in`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ Color: { $in: ['Šarena', 'Žuta'] } }, { _id: 0, Name: 1, Color: 1 });
 ```
 
 With `$or`:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find(
     { $or: [ { Color: 'Šarena' }, { Color: 'Žuta' } ] },
     { _id: 0, Name: 1, Color: 1 }
@@ -260,7 +260,7 @@ List the names of all products that have no `Color` field. Then run `db.Product.
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ Color: { $exists: false } }, { _id: 0, Name: 1 });
 ```
 
@@ -277,7 +277,7 @@ Expected result: 4 documents — `Water Bottle - 30 oz.`, `Mountain Bottle Cage`
 A colleague runs this query to find the white socks, gets an empty result and concludes that there are no white products:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ color: 'bijela' });
 ```
 
@@ -296,7 +296,7 @@ MongoDB compares field names and values exactly, including letter case (Lab 12, 
 There are two mistakes: the field is called `Color`, not `color`, and the value is `'Bijela'`, not `'bijela'`. Neither is an error in MongoDB — the filter simply matches no document.
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ Color: 'Bijela' });
 ```
 
@@ -314,7 +314,7 @@ List the names and prices of all products priced from `9` to `10`, including bot
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find(
     { PriceWithoutVAT: { $gte: 9, $lte: 10 } },
     { _id: 0, Name: 1, PriceWithoutVAT: 1 }
@@ -345,7 +345,7 @@ Change the price of product `874` (`Racing Socks, M`) to `9.49`. Read `matchedCo
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.updateOne(
     { IDProduct: 874 },
     { $set: { PriceWithoutVAT: 9.49 } }
@@ -368,7 +368,7 @@ Find the product named `AWC Logo Cap`, change its name to `AWC Logo Cap, Black`,
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.updateOne(
     { Name: 'AWC Logo Cap' },
     { $set: { Name: 'AWC Logo Cap, Black', Color: 'Crna' } }
@@ -389,7 +389,7 @@ Mark all jerseys (`SubcategoryID` 21) as on sale by adding the field `OnSale: tr
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.updateMany(
     { SubcategoryID: 21 },
     { $set: { OnSale: true } }
@@ -421,7 +421,7 @@ The XL long-sleeve jersey (product `716`) is no longer on sale. Remove its `OnSa
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.updateOne(
     { IDProduct: 716 },
     { $unset: { OnSale: '' } }
@@ -429,7 +429,7 @@ db.Product.updateOne(
 ```
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.find({ OnSale: { $exists: true } }, { _id: 0, Name: 1 });
 ```
 
@@ -456,7 +456,7 @@ Using `$lookup`, add to every product a field `Subcategory` with its subcategory
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -490,7 +490,7 @@ Add `$unwind` and `$project`. A field inside the embedded document is written as
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -527,7 +527,7 @@ Change Exercise 16 so that `Adjustable Race` is also in the result. What does it
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -574,7 +574,7 @@ The same `$lookup`, from the other side: `from` is `Product`. Do not use `$unwin
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Subcategory.aggregate([
     {
         $lookup: {
@@ -615,7 +615,7 @@ Join `Subcategory`, unwind it, then join `Category` using the field `Subcategory
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -675,7 +675,7 @@ Expected result: 16 documents. Caps, jerseys and socks belong to `Clothes`; the 
 Step 1:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -707,7 +707,7 @@ Expected result: 17 documents.
 Step 2:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.aggregate([
     {
         $lookup: {
@@ -736,7 +736,7 @@ Expected result: still 17 documents. The pipeline produced 16, and each replaced
 Step 3 — drop the collection first:
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.ProductWithSubcategory.drop();
 db.Product.aggregate([
     {
@@ -777,7 +777,7 @@ Delete the first product whose color is `Bijela`. Which product was deleted?
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.deleteOne({ Color: 'Bijela' });
 ```
 
@@ -795,7 +795,7 @@ Delete every product that has no `Color` field. How many products remain in `Pro
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.Product.deleteMany({ Color: { $exists: false } });
 ```
 
@@ -809,24 +809,24 @@ Expected result: `deletedCount: 4` — the three bottle products and `Adjustable
 
 ## Exercise 23 — Remove the collections [BEGINNER]
 
-Remove the collection `ProductWithSubcategory`, and then the whole `AdventureWorksENG` MongoDB database.
+Remove the collection `ProductWithSubcategory`, and then the whole MongoDB database `WebShop`.
 
 <details>
 <summary>Solution</summary>
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.ProductWithSubcategory.drop();
 ```
 
 Expected result: `true`.
 
 ```javascript
-use('AdventureWorksENG');
+use('WebShop');
 db.dropDatabase();
 ```
 
-Expected result: `{ ok: 1, dropped: 'AdventureWorksENG' }`. The database is removed together with all its collections, including the lab's `State`, `City`, and `Customer` if they still exist. There is no undo.
+Expected result: `{ ok: 1, dropped: 'WebShop' }`. The database is removed together with all its collections, including the lab's collections, such as `Customer`, if they still exist. There is no undo.
 
 </details>
 
